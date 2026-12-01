@@ -201,6 +201,12 @@ register_dataplane() { # ctx
     \"dataplaneId\":\"siglet-$ctx\",\"endpoint\":\"http://siglet-$ctx:8081/api/v1/$ctx/dataflows\",
     \"profiles\":[\"HttpData-PULL\"]}" -H 'x-api-key: password' >/dev/null
   ok "$ctx: siglet-$ctx registered as data plane"
+  # push transfers: siglet moves no data, tx-data-proxy does (see tx-data-proxy/proxy.py)
+  call PUT "$(mgmt "$ctx")/v4/dataplanes" "{
+    \"@context\":[\"https://w3id.org/edc/connector/management/v2\"],
+    \"dataplaneId\":\"tx-pusher-$ctx\",\"endpoint\":\"http://tx-data-proxy:8080/signaling/$ctx\",
+    \"profiles\":[\"HttpData-PUSH\"]}" -H 'x-api-key: password' >/dev/null
+  ok "$ctx: tx-data-proxy registered as push data plane"
 }
 
 up() {

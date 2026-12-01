@@ -8,6 +8,7 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 ./stack.sh up      # infrastructure, onboarding, connectors (about 1 minute)
 ./e2e.sh           # offer -> catalog -> negotiation -> transfer -> EDR -> data -> refusals -> POST /v4/edrs (18 checks)
 ./tck.sh           # the 4 Tractus-X EDC E2E TCK tests via TestLab (SDK dialect "neptune", Management API v4)
+./smoke.sh         # TestLab's connector-dtr-smoke suite: connector, DTR, Industry Core journey (17 tests)
 ./stack.sh down    # the stack is ephemeral: IdentityHub and IssuerService keep their keys in memory
 ```
 
@@ -20,6 +21,8 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 | tx-data-proxy | `tx-data-proxy/proxy.py` | the data endpoint behind siglet: verifies the token with siglet, forwards to the asset's `baseUrl` |
 | bdrs | `tractusx/bdrs-server-memory:0.7.0` | BPN to DID directory |
 | backend | `mendhak/http-https-echo` | provider backend, echoes every request |
+| dtr | `tractusx/sldt-digital-twin-registry:0.12.0` | the provider's Digital Twin Registry (`local` profile, no OAuth2), AAS API on `localhost:14243/api/v3` |
+| tck-submodel, tck-stub | `repos/tractusx-testlab/.../connector-dtr-smoke/ci` (profile `tck`) | helpers of the TestLab smoke suite |
 | submodelserver | `tractusx/simple-data-backend:main` | provider submodel store used by the Bruno collection `bruno/tractusx-edc10-data-exchange` (`localhost:19080`) |
 | postgres, vault | | IdentityHub/IssuerService stores and attestation table; transit key of siglet |
 
@@ -57,4 +60,18 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 - **Presentation cache:**
   - EDC 1.0 validates cached presentations again, including the JWT `exp`.
   - Before fork commit `f2e4137e`, every DSP request failed with 401 once the cached presentation had expired (a few minutes after the first exchange).
+- **`Edc-Bpn` header:**
+  - The Digital Twin Registry decides on `Edc-Bpn` which twins a partner may see.
+  - Tractus-X 0.12 put the consumer BPN into the data flow (`TxDataFlowPropertiesProvider`). The EDC 1.0 signaling
+    flow controller has no such hook: it passes only the asset's `dataplaneMetadata`.
+  - `tx-data-proxy` maps the token's `counterPartyId` (DID) to the BPN (`BPN_BY_DID`) and sets `Edc-Bpn` and
+    `Edc-Contract-Agreement-Id`.
+- **Push transfers:**
+  - `tx-data-proxy` is registered as `HttpData-PUSH` data plane on both sides (`/signaling/<side>`).
+  - EDC 1.0 drops the `dataDestination` of a v4 transfer request; the consumer's data plane chooses the destination
+    on `prepare`. A destination the client names (TestLab's `push_transfer.yaml`) therefore never reaches a data plane.
+    Open: carry it in `dataplaneMetadata`, or a consumer data plane with its own inbox.
+- **Agreement retirement:** `POST /v4/contractagreements/{id}/retire` (204, 409 when retired already) replaces
+  `/v3/contractagreements/retirements`.
+- **Data plane answers:** like the Tractus-X data plane, `tx-data-proxy` answers 200 for any 2xx of the backend.
 - **Base image:** the Java services run on the glibc Temurin image, because the BouncyCastle LTS native library does not load on Alpine (musl).

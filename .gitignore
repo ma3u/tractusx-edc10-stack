@@ -4,3 +4,4 @@ config/consumer.properties
 jars/
 runtimes/**/build/
 runtimes/.gradle/
+logs/

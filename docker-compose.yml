@@ -159,10 +159,13 @@ services:
       PROVIDER_DID: did:web:identityhub%3A7083:provider
       PROVIDER_MANAGEMENT_URL: http://provider:8081/management
       PROVIDER_API_KEY: password
+      PROVIDER_SIGNALING_URL: http://provider:8085/api/signaling
       CONSUMER_SIGLET_URL: http://siglet-consumer:8080
       CONSUMER_DID: did:web:identityhub%3A7083:consumer
       CONSUMER_MANAGEMENT_URL: http://consumer:8081/management
       CONSUMER_API_KEY: password
+      CONSUMER_SIGNALING_URL: http://consumer:8085/api/signaling
+      BPN_BY_DID: did:web:identityhub%3A7083:provider=BPNL000000000001,did:web:identityhub%3A7083:consumer=BPNL000000000002
     volumes:
       - ./tx-data-proxy/proxy.py:/app/proxy.py:ro
     ports:
@@ -173,6 +176,42 @@ services:
     image: tractusx/simple-data-backend:main
     ports:
       - "19080:8080"
+
+  # the provider's Digital Twin Registry, configured as in the umbrella: `local` profile (no OAuth2), no granular
+  # access control, PUBLIC_READABLE wildcard. The provider offers it as a cx-taxo:DigitalTwinRegistry asset
+  dtr:
+    image: tractusx/sldt-digital-twin-registry:0.12.0
+    platform: linux/amd64
+    restart: unless-stopped
+    command: ["--spring.profiles.active=local"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/dtr
+      SPRING_DATASOURCE_USERNAME: dtr
+      SPRING_DATASOURCE_PASSWORD: dtr
+      SPRING_DATASOURCE_DRIVERCLASSNAME: org.postgresql.Driver
+      SPRING_SQL_INIT_PLATFORM: pg
+      REGISTRY_USE_GRANULAR_ACCESS_CONTROL: "false"
+      REGISTRY_EXTERNAL_SUBJECT_ID_WILDCARD_PREFIX: PUBLIC_READABLE
+      REGISTRY_EXTERNAL_SUBJECT_ID_WILDCARD_ALLOWED_TYPES: manufacturerPartId,digitalTwinType
+      REGISTRY_IDM_OWNING_TENANT_ID: BPNL000000000001
+    ports:
+      - "14243:4243" # AAS registry API under /api/v3
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # helpers of TestLab's connector-dtr-smoke suite (from repos/tractusx-testlab, tests/e2e/connector-dtr-smoke/ci):
+  # the engine's submodel store and a stand-in SUT that calls back later. Started by ./smoke.sh
+  tck-submodel: &tckhelper
+    image: python:3.12-alpine
+    profiles: ["tck"]
+    command: ["python", "/ci/submodel_server.py", "--port", "8080"]
+    volumes:
+      - ../repos/tractusx-testlab/tests/e2e/connector-dtr-smoke/ci:/ci:ro
+
+  tck-stub:
+    <<: *tckhelper
+    command: ["python", "/ci/stub_caller.py", "--port", "8080"]
 
   # the provider's backend: echoes every request
   backend:
