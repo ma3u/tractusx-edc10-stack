@@ -10,6 +10,7 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 ./tck.sh           # the 4 Tractus-X EDC E2E TCK tests via TestLab (SDK dialect "neptune", Management API v4)
 ./smoke.sh         # TestLab's connector-dtr-smoke suite: connector, DTR, Industry Core journey (17 tests)
 ./cx0126.sh        # seeds a part type (industry-core/seed_part_type.py) and runs the CX-0126 Part Type TCK
+./security-scan.sh # trivy over every image and jar of the stack (see SECURITY.md)
 ./stack.sh down    # the stack is ephemeral: IdentityHub and IssuerService keep their keys in memory
 ```
 
@@ -21,11 +22,11 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 | siglet-provider, siglet-consumer | `ghcr.io/eclipse-dataplane-core/siglet:0.1.7` | data planes over Data Plane Signaling: issue (provider) and cache (consumer) the access tokens of pull transfers |
 | tx-data-proxy | `tx-data-proxy/proxy.py` | the data endpoint behind siglet: verifies the token with siglet, forwards to the asset's `baseUrl` |
 | bdrs | `bdrs-server-memory.jar` of `repos/bpn-did-resolution-service`, branch `feat/vcdm2-presentations` | BPN to DID directory; accepts VCDM 2.0 presentations and status lists |
-| backend | `mendhak/http-https-echo` | provider backend, echoes every request |
-| dtr | `tractusx/sldt-digital-twin-registry:0.12.0` | the provider's Digital Twin Registry (`local` profile, no OAuth2), AAS API on `localhost:14243/api/v3` |
+| backend | `mendhak/http-https-echo:43` | provider backend, echoes every request |
+| dtr | `images/dtr`: `sldt-digital-twin-registry:0.12.0` with the fixed brotli | the provider's Digital Twin Registry (`local` profile, no OAuth2), AAS API on `localhost:14243/api/v3` |
 | tck-submodel, tck-stub | `repos/tractusx-testlab/.../connector-dtr-smoke/ci` (profile `tck`) | helpers of the TestLab smoke suite |
-| submodelserver | `tractusx/simple-data-backend:main` | provider submodel store used by the Bruno collection `bruno/tractusx-edc10-data-exchange` (`localhost:19080`) |
-| postgres, vault | | IdentityHub/IssuerService stores and attestation table; transit key of siglet |
+| submodelserver | TestLab's `submodel_server.py` (stdlib) on `python:3.13-alpine` | provider submodel store used by the Bruno collection `bruno/tractusx-edc10-data-exchange` (`localhost:19080`) |
+| postgres, vault | `images/postgres` (`postgres:17.12-alpine` without `gosu`), `hashicorp/vault:2.2` | IdentityHub/IssuerService stores and attestation table; transit key of siglet |
 
 ## What `stack.sh up` does
 
@@ -80,3 +81,5 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
   `/v3/contractagreements/retirements`.
 - **Data plane answers:** like the Tractus-X data plane, `tx-data-proxy` answers 200 for any 2xx of the backend.
 - **Base image:** the Java services run on the glibc Temurin image, because the BouncyCastle LTS native library does not load on Alpine (musl).
+- **Security:** see [SECURITY.md](SECURITY.md). Every port is bound to `127.0.0.1`; three images were replaced or
+  hardened, which brought the critical findings from 21 to 2 (both not exploitable in the registry).

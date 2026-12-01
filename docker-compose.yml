@@ -17,7 +17,9 @@ x-java: &java
 
 services:
   postgres:
-    image: postgres:17.7-alpine
+    # postgres:17.12-alpine without gosu, running as the postgres user (images/postgres/Dockerfile)
+    build: images/postgres
+    image: tx-edc10/postgres:17.12
     environment:
       POSTGRES_PASSWORD: postgres
     volumes:
@@ -32,7 +34,7 @@ services:
     command: server -dev -dev-root-token-id=root -dev-listen-address=0.0.0.0:8200
     cap_add: [IPC_LOCK]
     ports:
-      - "18200:8200"
+      - "127.0.0.1:18200:8200"
     healthcheck:
       test: ["CMD-SHELL", "VAULT_ADDR=http://127.0.0.1:8200 vault status"]
       interval: 5s
@@ -62,8 +64,8 @@ services:
       - ./runtimes/identity-hub/build/libs/identity-hub.jar:/jars/identity-hub.jar:ro
       - ./config/identityhub.properties:/config/identityhub.properties:ro
     ports:
-      - "17081:7081" # identity API (admin)
-      - "17083:7083" # DIDs
+      - "127.0.0.1:17081:7081" # identity API (admin)
+      - "127.0.0.1:17083:7083" # DIDs
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:7080/api/check/health || exit 1"]
       interval: 5s
@@ -81,8 +83,8 @@ services:
       - ./runtimes/issuerservice/build/libs/issuerservice.jar:/jars/issuerservice.jar:ro
       - ./config/issuerservice.properties:/config/issuerservice.properties:ro
     ports:
-      - "10013:10013" # issuer admin API
-      - "10015:10015" # identity API (participant contexts)
+      - "127.0.0.1:10013:10013" # issuer admin API
+      - "127.0.0.1:10015:10015" # identity API (participant contexts)
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:10010/api/check/health || exit 1"]
       interval: 5s
@@ -102,6 +104,10 @@ services:
     command: ["java", "-jar", "/jars/bdrs-server-memory.jar"]
     volumes:
       - ./jars/bdrs-server-memory.jar:/jars/bdrs-server-memory.jar:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/api/check/health || exit 1"]
+      interval: 5s
+      retries: 40
     environment:
       EDC_PARTICIPANT_ID: BDRS
       EDC_CONNECTOR_NAME: BDRS
@@ -117,7 +123,7 @@ services:
       EDC_IAM_DID_WEB_USE_HTTPS: "false"
       EDC_IAM_TRUSTEDISSUER_ISSUER_ID: did:web:issuerservice%3A10016:issuer
     ports:
-      - "18581:8081" # BPN-DID management API
+      - "127.0.0.1:18581:8081" # BPN-DID management API
 
   siglet-provider: &siglet
     image: ghcr.io/eclipse-dataplane-core/siglet:0.1.7
@@ -155,7 +161,7 @@ services:
     volumes:
       - ./config/siglet-consumer.toml:/config/siglet.toml:ro
     ports:
-      - "29280:8080" # token API: the consumer's cached access tokens (GET /tokens/consumer/<transfer id>)
+      - "127.0.0.1:29280:8080" # token API: the consumer's cached access tokens (GET /tokens/consumer/<transfer id>)
 
   # the data endpoint behind siglet (see tx-data-proxy/proxy.py)
   tx-data-proxy:
@@ -177,18 +183,26 @@ services:
     volumes:
       - ./tx-data-proxy/proxy.py:/app/proxy.py:ro
     ports:
-      - "19190:8080"
+      - "127.0.0.1:19190:8080"
 
-  # the provider's submodel store (as in the umbrella): POST /{id} stores, GET /{id} returns the document
+  # the provider's submodel store: POST /{id} stores, GET /{id} returns the document. TestLab's stdlib submodel
+  # server (ci/submodel_server.py) instead of tractusx/simple-data-backend:main, which carries critical Tomcat and
+  # Spring findings (see SECURITY.md)
   submodelserver:
-    image: tractusx/simple-data-backend:main
+    image: python:3.13-alpine
+    restart: unless-stopped
+    command: ["python", "/ci/submodel_server.py", "--port", "8080"]
+    volumes:
+      - ../repos/tractusx-testlab/tests/e2e/connector-dtr-smoke/ci:/ci:ro
     ports:
-      - "19080:8080"
+      - "127.0.0.1:19080:8080"
 
   # the provider's Digital Twin Registry, configured as in the umbrella: `local` profile (no OAuth2), no granular
   # access control, PUBLIC_READABLE wildcard. The provider offers it as a cx-taxo:DigitalTwinRegistry asset
   dtr:
-    image: tractusx/sldt-digital-twin-registry:0.12.0
+    # sldt-digital-twin-registry 0.12.0 with the fixed brotli library (images/dtr/Dockerfile)
+    build: images/dtr
+    image: tx-edc10/dtr:0.12.0
     platform: linux/amd64
     restart: unless-stopped
     command: ["--spring.profiles.active=local"]
@@ -203,7 +217,7 @@ services:
       REGISTRY_EXTERNAL_SUBJECT_ID_WILDCARD_ALLOWED_TYPES: manufacturerPartId,digitalTwinType
       REGISTRY_IDM_OWNING_TENANT_ID: BPNL000000000001
     ports:
-      - "14243:4243" # AAS registry API under /api/v3
+      - "127.0.0.1:14243:4243" # AAS registry API under /api/v3
     depends_on:
       postgres:
         condition: service_healthy
@@ -211,7 +225,7 @@ services:
   # helpers of TestLab's connector-dtr-smoke suite (from repos/tractusx-testlab, tests/e2e/connector-dtr-smoke/ci):
   # the engine's submodel store and a stand-in SUT that calls back later. Started by ./smoke.sh
   tck-submodel: &tckhelper
-    image: python:3.12-alpine
+    image: python:3.13-alpine
     profiles: ["tck"]
     command: ["python", "/ci/submodel_server.py", "--port", "8080"]
     volumes:
@@ -223,7 +237,7 @@ services:
 
   # the provider's backend: echoes every request
   backend:
-    image: mendhak/http-https-echo:38
+    image: mendhak/http-https-echo:43
     environment:
       HTTP_PORT: "8080"
 
@@ -235,8 +249,8 @@ services:
       - ./jars/edc-runtime-memory.jar:/jars/edc-runtime-memory.jar:ro
       - ./config/provider.properties:/config/connector.properties:ro
     ports:
-      - "19181:8081" # management API
-      - "19182:8082" # DSP
+      - "127.0.0.1:19181:8081" # management API
+      - "127.0.0.1:19182:8082" # DSP
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/api/check/health || exit 1"]
       interval: 5s
@@ -248,5 +262,5 @@ services:
       - ./jars/edc-runtime-memory.jar:/jars/edc-runtime-memory.jar:ro
       - ./config/consumer.properties:/config/connector.properties:ro
     ports:
-      - "29181:8081"
-      - "29182:8082"
+      - "127.0.0.1:29181:8081"
+      - "127.0.0.1:29182:8082"
