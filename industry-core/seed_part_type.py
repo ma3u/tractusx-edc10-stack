@@ -16,7 +16,8 @@ On the provider it creates, with fresh ids per run:
   - two assets: the Digital Twin Registry (dct:type cx-taxo:DigitalTwinRegistry) and the submodel
   - an access policy (Membership, DataExchangeGovernance, the consumer's BPN) and two usage policies
     (cx.core.digitalTwinRegistry:1, cx.core.industrycore:1), and one contract definition per asset
-  - two twins in the registry: a PartType twin with the PartTypeInformation submodel descriptor, and a PartInstance
+  - two twins in the registry: a PartType twin with the PartTypeInformation submodel descriptor (and a customerPartId
+    released to another customer only), and a PartInstance
     twin of a part of that type (TC-16 checks it never shows up in a digitalTwinType=PartType search)
 Earlier registry offers of this script are withdrawn first, so the catalog holds exactly one registry offer.
 
@@ -119,6 +120,7 @@ def main():
     p.add_argument("--owner-bpn", required=True, help="the registry's owning tenant (sent as Edc-Bpn when writing)")
     p.add_argument("--provider-bpn", required=True)
     p.add_argument("--consumer-bpn", required=True)
+    p.add_argument("--other-bpn", default="BPNL000000000099", help="a customer other than the consumer (TC-17)")
     p.add_argument("--base-config", required=True, help="TestLab run config to extend")
     p.add_argument("--out", required=True, help="where to write the CX-0126 run config")
     args = p.parse_args()
@@ -164,9 +166,13 @@ def main():
     call("POST", f"{args.dtr.rstrip('/')}/shell-descriptors", {
         "id": twin, "idShort": f"sensor-housing-{run}", "globalAssetId": twin,
         "specificAssetIds": [
-            {"name": "manufacturerId", "value": args.provider_bpn, "externalSubjectId": public},
+            # released to the consumer: the registry's wildcard (PUBLIC_READABLE) covers only the id types in
+            # REGISTRY_EXTERNAL_SUBJECT_ID_WILDCARD_ALLOWED_TYPES (manufacturerPartId, digitalTwinType in both stacks)
+            {"name": "manufacturerId", "value": args.provider_bpn, "externalSubjectId": external_subject(args.consumer_bpn)},
             {"name": "manufacturerPartId", "value": part, "externalSubjectId": external_subject(args.consumer_bpn)},
-            {"name": "digitalTwinType", "value": "PartType", "externalSubjectId": public}],
+            {"name": "digitalTwinType", "value": "PartType", "externalSubjectId": public},
+            # released to another customer only: TC-17 checks the consumer does not see it
+            {"name": "customerPartId", "value": f"OTHER-{run.upper()}", "externalSubjectId": external_subject(args.other_bpn)}],
         "submodelDescriptors": [{
             "id": submodel, "idShort": "PartTypeInformation",
             "semanticId": {"type": "ExternalReference", "keys": [{"type": "GlobalReference", "value": PTI}]},

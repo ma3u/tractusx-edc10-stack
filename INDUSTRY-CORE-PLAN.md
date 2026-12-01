@@ -113,13 +113,19 @@ flow in part.
 | 4 Tractus-X EDC E2E TCK tests | | 4/4 |
 | Bruno `tractusx-edc10-data-exchange` | | 18/18 requests |
 | Bruno `tractusx-edc10-industry-core` (positive and negative) | | 38/38 requests, 73/73 tests |
-| CX-0126 Part Type TCK v2.1.1 (TC-16, 10 checks), data seeded by `industry-core/seed_part_type.py` | 1/1 | 1/1 |
+| CX-0126 Part Type TCK v2.1.1 (4 tests, 35 checks), data seeded by `industry-core/seed_part_type.py` | 4/4 | 4/4 |
 
 Open on 1.0:
 - `bpn_discovery.yaml`: connector discovery answers 500 (BDRS 0.7.0 rejects VCDM 2.0 presentations). Phase 4.
-- CX-0126: the published TCK (`docs/examples/industry-core-part-type-v2.1.1`) holds only TC-16 (search by
-  `digitalTwinType`). TC-17 (visibility of specificAssetIds) and the Unique ID Push cases named in its description
-  are not in it. The Bruno Industry Core collection covers the part type journey and the visibility rules on 1.0.
+- CX-0126: the published TCK held only TC-16 (search by `digitalTwinType`). TestLab commit `b2d74f2` adds three
+  cases: the part type twin (mandatory specificAssetIds, urn:uuid globalAssetId, PartTypeInformation descriptor over
+  DSP), PartTypeInformation (negotiated as the twin says, checked against the aspect model, the twin's ids and the
+  BoM/usage split) and TC-17 (a partner sees only ids public or released to it). Not covered: TC-17 from an
+  unreleased partner's side (needs a second engine connector), SingleLevelBomAsPlanned / SingleLevelUsageAsPlanned
+  and Unique ID Push.
+- Registry config: `PUBLIC_READABLE` covers only the id types in `REGISTRY_EXTERNAL_SUBJECT_ID_WILDCARD_ALLOWED_TYPES`
+  (manufacturerPartId, digitalTwinType in umbrella and stack), so a public `manufacturerId` is hidden from partners.
+  The seed releases it to the consumer.
 
 Push fixed: EDC 1.0 drops a v4 transfer request's `dataDestination`, so the SDK dialect `neptune` also sends it as
 `dataplaneMetadata` property `dataDestination`, which reaches the consumer data plane on prepare.
