@@ -9,6 +9,7 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 ./e2e.sh           # offer -> catalog -> negotiation -> transfer -> EDR -> data -> refusals -> POST /v4/edrs (18 checks)
 ./tck.sh           # the 4 Tractus-X EDC E2E TCK tests via TestLab (SDK dialect "neptune", Management API v4)
 ./smoke.sh         # TestLab's connector-dtr-smoke suite: connector, DTR, Industry Core journey (17 tests)
+./cx0126.sh        # seeds a part type (industry-core/seed_part_type.py) and runs the CX-0126 Part Type TCK
 ./stack.sh down    # the stack is ephemeral: IdentityHub and IssuerService keep their keys in memory
 ```
 
