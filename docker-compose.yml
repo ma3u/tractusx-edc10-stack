@@ -93,10 +93,18 @@ services:
       vault:
         condition: service_healthy
 
+  # BDRS 0.7.0 verifies only VCDM 1.1 JWT presentations; EDC 1.0 connectors present VCDM 2.0 (JOSE). This runs the
+  # memory runtime of repos/bpn-did-resolution-service, branch feat/vcdm2-presentations, which accepts both
+  # (cp ../repos/bpn-did-resolution-service/runtimes/bdrs-server-memory/build/libs/bdrs-server-memory.jar jars/)
   bdrs:
-    image: tractusx/bdrs-server-memory:0.7.0
-    platform: linux/amd64
+    image: eclipse-temurin:21-jre
+    restart: unless-stopped
+    command: ["java", "-jar", "/jars/bdrs-server-memory.jar"]
+    volumes:
+      - ./jars/bdrs-server-memory.jar:/jars/bdrs-server-memory.jar:ro
     environment:
+      EDC_PARTICIPANT_ID: BDRS
+      EDC_CONNECTOR_NAME: BDRS
       WEB_HTTP_PORT: "8080"
       WEB_HTTP_PATH: /api
       WEB_HTTP_MANAGEMENT_PORT: "8081"

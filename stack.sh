@@ -256,5 +256,7 @@ case "${1:-}" in
   down) down ;;
   # after the connectors were recreated (memory runtimes forget their data planes)
   dataplanes) for ctx in provider consumer; do register_dataplane "$ctx"; done ;;
-  *) echo "usage: $0 up|status|dataplanes|down"; exit 2 ;;
+  # after BDRS was recreated (the memory runtime forgets its BPN entries)
+  bdrs) for ctx in provider consumer; do register_bpn "$ctx"; done ;;
+  *) echo "usage: $0 up|status|dataplanes|bdrs|down"; exit 2 ;;
 esac

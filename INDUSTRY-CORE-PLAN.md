@@ -109,14 +109,18 @@ flow in part.
 
 | Test | Umbrella 0.12.3 | EDC 1.0 stack |
 |---|---|---|
-| TestLab connector-dtr-smoke (17 tests, offer guard skipped by design) | 17/17 | 16/17 |
+| TestLab connector-dtr-smoke (17 tests, offer guard skipped by design) | 17/17 | 17/17 |
 | 4 Tractus-X EDC E2E TCK tests | | 4/4 |
 | Bruno `tractusx-edc10-data-exchange` | | 18/18 requests |
 | Bruno `tractusx-edc10-industry-core` (positive and negative) | | 38/38 requests, 73/73 tests |
 | CX-0126 Part Type TCK v2.1.1 (4 tests, 35 checks), data seeded by `industry-core/seed_part_type.py` | 4/4 | 4/4 |
 
 Open on 1.0:
-- `bpn_discovery.yaml`: connector discovery answers 500 (BDRS 0.7.0 rejects VCDM 2.0 presentations). Phase 4.
+- BDRS (Phase 4) fixed on BDRS's EDC 0.18.2 line, local branch `feat/vcdm2-presentations` of
+  `repos/bpn-did-resolution-service`: VCDM 2.0 presentations are verified as `VC2_0_JOSE`, and bitstring status
+  lists secured as `application/vc+jwt` are read (claim set instead of the `vc` claim, as in EDC 1.0). A full port of
+  BDRS to EDC 1.0 (Jackson 3, the new artifact layout, trusted issuers in dataspace profiles) is still open. The
+  VCDM 1.1 path is covered by unit tests, not yet run against the 0.12.3 umbrella.
 - CX-0126: the published TCK held only TC-16 (search by `digitalTwinType`). TestLab commit `b2d74f2` adds three
   cases: the part type twin (mandatory specificAssetIds, urn:uuid globalAssetId, PartTypeInformation descriptor over
   DSP), PartTypeInformation (negotiated as the twin says, checked against the aspect model, the twin's ids and the

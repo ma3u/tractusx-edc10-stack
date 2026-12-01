@@ -20,7 +20,7 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 | issuerservice | `runtimes/issuerservice` (upstream `issuerservice-bom` 1.0.0-RC8 + SQL) | issues MembershipCredential, BpnCredential and DataExchangeGovernanceCredential over DCP issuance (database attestation) |
 | siglet-provider, siglet-consumer | `ghcr.io/eclipse-dataplane-core/siglet:0.1.7` | data planes over Data Plane Signaling: issue (provider) and cache (consumer) the access tokens of pull transfers |
 | tx-data-proxy | `tx-data-proxy/proxy.py` | the data endpoint behind siglet: verifies the token with siglet, forwards to the asset's `baseUrl` |
-| bdrs | `tractusx/bdrs-server-memory:0.7.0` | BPN to DID directory |
+| bdrs | `bdrs-server-memory.jar` of `repos/bpn-did-resolution-service`, branch `feat/vcdm2-presentations` | BPN to DID directory; accepts VCDM 2.0 presentations and status lists |
 | backend | `mendhak/http-https-echo` | provider backend, echoes every request |
 | dtr | `tractusx/sldt-digital-twin-registry:0.12.0` | the provider's Digital Twin Registry (`local` profile, no OAuth2), AAS API on `localhost:14243/api/v3` |
 | tck-submodel, tck-stub | `repos/tractusx-testlab/.../connector-dtr-smoke/ci` (profile `tck`) | helpers of the TestLab smoke suite |
@@ -45,7 +45,10 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
   - The HashiCorp vault is configured per participant context in 1.0, so this stack uses in-memory vaults.
 - **Credential format:**
   - The IssuerService 1.0 signs credentials as **VCDM 2.0 JOSE**, and holders must request `VC2_0_JOSE`.
-  - BDRS 0.7.0 (EDC 0.18.2) rejects VCDM 2.0 presentations ("No verifier could handle the input data"). BPN lookups therefore fail until BDRS moves to EDC 1.0.
+  - BDRS 0.7.0 (EDC 0.18.2) rejects VCDM 2.0 presentations ("No verifier could handle the input data"), and its
+    revocation check cannot read VCDM 2.0 status list credentials (`application/vc+jwt`). The stack runs BDRS from
+    the local branch `feat/vcdm2-presentations` (still EDC 0.18.2), which fixes both; `./stack.sh bdrs` registers
+    the BPNs again after BDRS was recreated.
 - **Scope alias:**
   - Tractus-X connectors ask for `org.eclipse.tractusx.vc.type:<Type>:read`.
   - IdentityHub 1.0 only knows `org.eclipse.dspace.dcp.vc.type`.
