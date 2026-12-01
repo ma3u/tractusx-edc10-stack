@@ -1,8 +1,17 @@
-# Digital Twin Registry 0.12.0 (as in the umbrella) with the Alpine brotli library upgraded to the fixed 1.2.1
-# (CVE-2026-111497, critical). spring-webmvc 6.2.18 (CVE-2026-47884/-47890) stays: the fix is Spring 7.0.9, which
-# needs a registry on Spring Boot 4, and the registry renders no XsltView, so the RCE cannot be triggered.
-# See ../../SECURITY.md.
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+# SPDX-License-Identifier: Apache-2.0
+#
+# Digital Twin Registry 0.12.0 with upgraded Alpine packages (brotli, OpenSSL, expat, musl, sqlite, zlib, p11-kit) and
+# its Java libraries raised to the fixed patch release of the same line (patch_libs.py: Spring 6.2.19, Spring Data
+# 3.5.13, Jetty 12.0.41, Micrometer 1.15.12, PostgreSQL 42.7.15, Jackson 2.21.9, Guava 33.8.0). The Spring MVC
+# criticals CVE-2026-47884/-47890 are fixed only in Spring 7.0.9 (Spring Boot 4): see ../../SECURITY.md.
+FROM tractusx/sldt-digital-twin-registry:0.12.0 AS registry
+FROM python:3.13-alpine AS patch
+COPY --from=registry /service/app.jar /work/app.jar
+COPY patch_libs.py /work/
+RUN python /work/patch_libs.py /work/app.jar /work/patched.jar
 FROM tractusx/sldt-digital-twin-registry:0.12.0
 USER root
-RUN apk upgrade --no-cache brotli-libs
+RUN apk upgrade --no-cache
+COPY --from=patch --chown=spring /work/patched.jar /service/app.jar
 USER spring

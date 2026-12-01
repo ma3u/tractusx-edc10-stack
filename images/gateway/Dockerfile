@@ -1,6 +1,8 @@
-# nginx (unprivileged) for provider-gw with the Alpine brotli library upgraded to the fixed 1.2.1
-# (CVE-2026-111497, critical). See ../../SECURITY.md.
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
+# SPDX-License-Identifier: Apache-2.0
+#
+# provider-gw: nginx (unprivileged) with upgraded Alpine packages.
 FROM nginxinc/nginx-unprivileged:alpine
 USER root
-RUN apk upgrade --no-cache brotli-libs
+RUN apk upgrade --no-cache
 USER 101

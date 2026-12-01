@@ -33,10 +33,16 @@ if [ -n "${REBUILD:-}" ] || ! docker --context orbstack image inspect "$IMAGE" >
   done
   cat > "$WORK/image/Dockerfile" <<'EOF'
 FROM python:3.13-slim
+RUN apt-get update -q && apt-get upgrade -y -q && rm -rf /var/lib/apt/lists/*
 COPY tractusx-testlab /src/tractusx-testlab
 COPY tractusx-sdk /src/tractusx-sdk
-# TestLab pins tractusx-sdk <0.9; the local SDK branch (neptune) replaces the released one
-RUN pip install -q --no-cache-dir /src/tractusx-testlab && pip install -q --no-cache-dir --no-deps /src/tractusx-sdk
+# TestLab pins tractusx-sdk <0.9; the local SDK branch (neptune) replaces the released one. filelock: the SDK
+# branch's own floors (filelock 4.2.1, fastapi 0.143.2 and so starlette 1.x: CVE fixes), which --no-deps does not
+# apply; the released SDK 0.8.x that TestLab resolves first caps fastapi at 0.120. pip goes last: the runner needs none.
+RUN pip install -q --no-cache-dir --root-user-action=ignore /src/tractusx-testlab \
+ && pip install -q --no-cache-dir --root-user-action=ignore --no-deps /src/tractusx-sdk \
+ && pip install -q --no-cache-dir --root-user-action=ignore "filelock>=4.2.1,<5" "fastapi>=0.143.2,<1" "starlette>=1.3.1,<2" \
+ && python -m pip uninstall -y -q --root-user-action=ignore pip && rm -rf /usr/local/lib/python3.13/ensurepip
 WORKDIR /work
 EOF
   docker --context orbstack build -q -t "$IMAGE" "$WORK/image" >/dev/null

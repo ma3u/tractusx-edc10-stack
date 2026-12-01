@@ -3,6 +3,9 @@
 Two Tractus-X EDC control planes ported to Eclipse EDC **1.0.0-RC8** (fork `ma3u/tractusx-edc`, branch `edc-1.0`)
 exchanging data over DSP 2025-1 with DCP, next to the 0.12.3 umbrella on OrbStack. Local test credentials only.
 
+The Industry Core on this stack (onboarding and ICHub data exchange as BPMN, TCK and regression results, Bruno
+collections, security): [docs/industry-core-on-edc10.md](docs/industry-core-on-edc10.md).
+
 ```bash
 cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runtime-memory.jar jars/
 ./stack.sh up      # infrastructure, onboarding, connectors (about 1 minute)
@@ -21,17 +24,17 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 | provider, consumer | `edc-runtime-memory.jar` of the `edc-1.0` branch | Tractus-X control planes, single participant runtime, Management API v4 (`x-api-key: password`) on `localhost:19181` / `29181` |
 | identityhub | `runtimes/identity-hub` (upstream `identityhub-bom` 1.0.0-RC8 + SQL) | wallets, DIDs (`did:web:identityhub%3A7083:<participant>`) and STS of provider and consumer |
 | issuerservice | `runtimes/issuerservice` (upstream `issuerservice-bom` 1.0.0-RC8 + SQL) | issues MembershipCredential, BpnCredential and DataExchangeGovernanceCredential over DCP issuance (database attestation) |
-| siglet-provider, siglet-consumer | `ghcr.io/eclipse-dataplane-core/siglet:0.1.7` | data planes over Data Plane Signaling: issue (provider) and cache (consumer) the access tokens of pull transfers |
-| tx-data-proxy | `tx-data-proxy/proxy.py` | the data endpoint behind siglet: verifies the token with siglet, forwards to the asset's `baseUrl` |
+| siglet-provider, siglet-consumer | `images/siglet`: siglet 0.1.7 on distroless with the fixed libssl3 | data planes over Data Plane Signaling: issue (provider) and cache (consumer) the access tokens of pull transfers |
+| tx-data-proxy | `tx-data-proxy/proxy.py` on `images/python` | the data endpoint behind siglet: verifies the token with siglet, forwards to the asset's `baseUrl` |
 | bdrs | `bdrs-server-memory.jar` of `repos/bpn-did-resolution-service`, branch `feat/vcdm2-presentations` | BPN to DID directory; accepts VCDM 2.0 presentations and status lists |
-| backend | `mendhak/http-https-echo:43` | provider backend, echoes every request |
-| dtr | `images/dtr`: `sldt-digital-twin-registry:0.12.0` with the fixed brotli | the provider's Digital Twin Registry (`local` profile, no OAuth2), AAS API on `localhost:14243/api/v3` |
+| backend | `images/echo`: `mendhak/http-https-echo:43`, upgraded | provider backend, echoes every request |
+| dtr | `images/dtr`: `sldt-digital-twin-registry:0.12.0`, upgraded, libraries on fixed patch releases | the provider's Digital Twin Registry (`local` profile, no OAuth2), AAS API on `localhost:14243/api/v3` |
 | tck-submodel, tck-stub | `repos/tractusx-testlab/.../connector-dtr-smoke/ci` (profile `tck`) | helpers of the TestLab smoke suite |
-| submodelserver | TestLab's `submodel_server.py` (stdlib) on `python:3.13-alpine` | provider submodel store used by the Bruno collection `bruno/tractusx-edc10-data-exchange` (`localhost:19080`) |
-| ichub-backend, ichub-frontend | backend built from `repos/industry-core-hub` (branch `feat/edc-1.0-local-stack`) with the SDK branch `feat/edc-1.0-neptune-0.8.x`; frontend `tractusx/industry-core-hub-frontend:main` | Industry Core Hub as Bob: shares part types through the provider connector and registry, discovers and reads partners' twins through the consumer connector (profile `ichub`) |
+| submodelserver | TestLab's `submodel_server.py` (stdlib) on `images/python` (`python:3.13-alpine`, upgraded, no pip, non-root) | provider submodel store used by the Bruno collection `bruno/tractusx-edc10-data-exchange` (`localhost:19080`) |
+| ichub-backend, ichub-frontend | backend built from `repos/industry-core-hub` (branch `feat/edc-1.0-local-stack`) with the SDK branch `feat/edc-1.0-neptune-0.8.x`; frontend `images/ichub-frontend` (`tractusx/industry-core-hub-frontend:main`, upgraded) | Industry Core Hub as Bob: shares part types through the provider connector and registry, discovers and reads partners' twins through the consumer connector (profile `ichub`) |
 | discovery-mock | `industry-core/discovery-mock/discovery_mock.py` (stdlib) | the central IdP, Discovery Finder and EDC Discovery ICHub's consumer side calls |
 | provider-gw | `images/gateway` (nginx) | the provider connector under one hostname (`/management`, `/api/v1/dsp`), as ICHub expects |
-| postgres, vault | `images/postgres` (`postgres:17.12-alpine` without `gosu`), `hashicorp/vault:2.2` | IdentityHub/IssuerService stores and attestation table; transit key of siglet |
+| postgres, vault | `images/postgres` (`postgres:17.12-alpine`, upgraded, without `gosu`), `images/vault` (`hashicorp/vault:2.2`, upgraded) | IdentityHub/IssuerService stores and attestation table; transit key of siglet |
 
 ## What `stack.sh up` does
 

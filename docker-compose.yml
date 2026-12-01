@@ -30,7 +30,8 @@ services:
       retries: 20
 
   vault:
-    image: hashicorp/vault:2.2
+    build: images/vault
+    image: tx-edc10/vault:2.2
     command: server -dev -dev-root-token-id=root -dev-listen-address=0.0.0.0:8200
     cap_add: [IPC_LOCK]
     ports:
@@ -44,7 +45,8 @@ services:
   # 'signing-siglet' whatever vault.signing_key_name says, so both siglets share it here; each siglet still only
   # accepts tokens whose jti is in its own store
   vault-init:
-    image: hashicorp/vault:2.2
+    build: images/vault
+    image: tx-edc10/vault:2.2
     environment:
       VAULT_ADDR: http://vault:8200
       VAULT_TOKEN: root
@@ -126,7 +128,8 @@ services:
       - "127.0.0.1:18581:8081" # BPN-DID management API
 
   siglet-provider: &siglet
-    image: ghcr.io/eclipse-dataplane-core/siglet:0.1.7
+    build: images/siglet
+    image: tx-edc10/siglet:0.1.7
     restart: unless-stopped
     environment:
       SIGLET_CONFIG_FILE: /config/siglet.toml
@@ -165,7 +168,8 @@ services:
 
   # the data endpoint behind siglet (see tx-data-proxy/proxy.py)
   tx-data-proxy:
-    image: python:3.13-alpine
+    build: images/python
+    image: tx-edc10/python:3.13-alpine
     restart: unless-stopped
     command: ["python", "-u", "/app/proxy.py"]
     environment:
@@ -189,7 +193,8 @@ services:
   # server (ci/submodel_server.py) instead of tractusx/simple-data-backend:main, which carries critical Tomcat and
   # Spring findings (see SECURITY.md)
   submodelserver:
-    image: python:3.13-alpine
+    build: images/python
+    image: tx-edc10/python:3.13-alpine
     restart: unless-stopped
     command: ["python", "/ci/submodel_server.py", "--port", "8080"]
     volumes:
@@ -225,7 +230,8 @@ services:
   # helpers of TestLab's connector-dtr-smoke suite (from repos/tractusx-testlab, tests/e2e/connector-dtr-smoke/ci):
   # the engine's submodel store and a stand-in SUT that calls back later. Started by ./smoke.sh
   tck-submodel: &tckhelper
-    image: python:3.13-alpine
+    build: images/python
+    image: tx-edc10/python:3.13-alpine
     profiles: ["tck"]
     command: ["python", "/ci/submodel_server.py", "--port", "8080"]
     volumes:
@@ -238,7 +244,8 @@ services:
   # --- Industry Core Hub (profile "ichub", ./ichub.sh up) -------------------------------------------------------
   # the central discovery services ICHub's consumer side calls (IdP, Discovery Finder, EDC Discovery), as a mock
   discovery-mock:
-    image: python:3.13-alpine
+    build: images/python
+    image: tx-edc10/python:3.13-alpine
     profiles: ["ichub"]
     restart: unless-stopped
     command: ["python", "-u", "/app/discovery_mock.py"]
@@ -268,7 +275,8 @@ services:
       - "127.0.0.1:19800:8000" # ICHub API (/docs)
 
   ichub-frontend:
-    image: tractusx/industry-core-hub-frontend:main
+    build: images/ichub-frontend
+    image: tx-edc10/ichub-frontend:main
     profiles: ["ichub"]
     restart: unless-stopped
     environment:
@@ -284,7 +292,8 @@ services:
 
   # the provider's backend: echoes every request
   backend:
-    image: mendhak/http-https-echo:43
+    build: images/echo
+    image: tx-edc10/echo:43
     environment:
       HTTP_PORT: "8080"
 

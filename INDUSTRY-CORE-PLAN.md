@@ -55,7 +55,17 @@ Status of 1 Dec 2026. All fixes are local commits under the ma3u identity; nothi
   - [x] All images and jars scanned (`./security-scan.sh`): 21 critical → 2, and both remaining ones are not exploitable
   - [x] CVE-2026-126086 checked: its fixes are in EDC 1.0.0-RC8 and in EDC 0.18.2 (BDRS)
   - [x] Host ports bound to `127.0.0.1`
-  - [ ] HIGH findings: Jackson 2.x pin in the fork and `runtimes/`, registry on Spring Boot 4 (upstream)
+  - [x] HIGH findings with a fix: Jackson 2.23.0 in the fork and `runtimes/`, upgraded base images, ICHub and TestLab
+    Python dependencies, pip removed from the helper images (see [SECURITY.md](SECURITY.md))
+  - [ ] HIGH findings without a fix in reach: registry on Spring Boot 4, Debian packages without a fixed version (upstream)
+- [x] **Dataspace Protocol and DCP TCKs** against the fork (commit `c006ac86`), see
+  [docs/industry-core-on-edc10.md](docs/industry-core-on-edc10.md#dataspace-protocol-and-dcp-tcks)
+  - [x] DSP TCK 1.0.3: 65/65
+  - [x] DCP TCK 1.2.2, verifier suite (the connector's DCP verification): 22/22
+  - [ ] DCP TCK credential service and issuer suites against IdentityHub and IssuerService
+- [x] **Documentation** ([docs/industry-core-on-edc10.md](docs/industry-core-on-edc10.md)): BPMN of the onboarding
+  and of the ICHub data exchange, test results, security
+  - [ ] Screenshots of the Industry Core collection in the Bruno app
 
 ## Results
 
@@ -65,6 +75,8 @@ Status of 1 Dec 2026. All fixes are local commits under the ma3u identity; nothi
 | CX-0126 Part Type TCK v2.1.1 (4 tests, 35 checks), data from `industry-core/seed_part_type.py` | 4/4 | 4/4 |
 | 4 Tractus-X EDC E2E TCK tests (`./tck.sh`) | – | 4/4 |
 | `./e2e.sh` (data exchange, EDR, refusals) | – | 18/18 |
+| Dataspace Protocol TCK 1.0.3 (fork harness, embedded runtime) | – | 65/65 |
+| DCP TCK 1.2.2, verifier suite (fork harness) | – | 22/22 |
 | Bruno `tractusx-edc10-data-exchange` | – | 18/18 requests, 41/41 tests |
 | Bruno `tractusx-edc10-industry-core` (positive and negative) | – | 38/38 requests, 73/73 tests |
 | Industry Core Hub journey (`./ichub-journey.sh`) | not deployed | 9/9 |
@@ -84,8 +96,8 @@ All rows were run again on the hardened stack after a full reset.
 | Industry Core Hub | ✅ | backend on the `neptune` SDK (0.8.x line), released frontend; central discovery services mocked |
 | **Connector Fabric Manager (CFM)** | ❌ not installed | `eclipse-cfm/cfm` (v0.1.0, 24 Nov 2026) provisions *virtual* connectors and their components. This stack runs classic single participant runtimes (decision "target Management API v4"), so CFM is not needed here; it becomes relevant with the virtual connector and Management API v5 |
 | Virtual connector / Management API v5 | ❌ | v5 needs OAuth2 principals; TestLab/SDK target v4 |
-| **Dataspace Protocol TCK** (`eclipse-dataspacetck/dsp-tck`, v1.0.3) | ❌ not run | Would certify the connectors' DSP 2025-1 endpoints. Recommended next check of the fork |
-| **Decentralized Claims Protocol TCK** (`eclipse-dataspacetck/dcp-tck`) | ❌ not run | Would certify IdentityHub and the connectors' DCP flows |
+| **Dataspace Protocol TCK** (`eclipse-dataspacetck/dsp-tck`, v1.0.3) | ✅ 65/65 | Run by the fork's harness (`edc-tests/e2e/dsp-tck-tests`) against an embedded runtime of the fork's control plane with PostgreSQL, not against the stack's containers |
+| **Decentralized Claims Protocol TCK** (`eclipse-dataspacetck/dcp-tck`, v1.2.2) | ✅ verifier 22/22; ❌ credential service, issuer | The fork's harness runs the verifier suite against the connector. The credential service and issuer suites against IdentityHub and IssuerService are not run yet |
 | Tractus-X TCKs via TestLab | ✅ | smoke suite, Tractus-X EDC E2E, CX-0126 |
 
 ## What "the whole Industry Core" means here
@@ -133,7 +145,7 @@ All rows were run again on the hardened stack after a full reset.
 
 ## Next
 
-1. Run the Dataspace Protocol TCK and the DCP TCK against the fork's connectors and IdentityHub.
+1. DCP TCK credential service and issuer suites against IdentityHub and IssuerService 1.0.
 2. ICHub: serialized parts (PartInstance twins) and its own test suite on the `neptune` SDK.
-3. BDRS on EDC 1.0, and the HIGH findings of [SECURITY.md](SECURITY.md).
+3. BDRS on EDC 1.0; the remaining HIGH findings of [SECURITY.md](SECURITY.md) need upstream releases.
 4. Push the branches (fork, SDK ×2, TestLab, BDRS, ICHub) to ma3u forks and open PRs, after review.
