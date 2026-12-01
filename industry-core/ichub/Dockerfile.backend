@@ -1,0 +1,14 @@
+# Industry Core Hub backend (repos/industry-core-hub, ichub-backend) with the local tractusx-sdk branch
+# feat/edc-1.0-management-api-v4 (dialect "neptune" = EDC 1.0 Management API v4) instead of the pinned 0.8.2.
+# Build context: assembled by ../../ichub.sh (ichub-backend/ and tractusx-sdk/).
+FROM python:3.12-slim
+WORKDIR /industry-core-hub
+COPY ichub-backend/requirements.txt .
+RUN pip install --no-cache-dir -q -r requirements.txt
+COPY tractusx-sdk /tmp/tractusx-sdk
+RUN pip install --no-cache-dir -q --no-deps /tmp/tractusx-sdk && rm -rf /tmp/tractusx-sdk
+COPY ichub-backend/ ./
+RUN mkdir -p data/submodels logs && useradd -u 10000 -M ichub && chown -R 10000 /industry-core-hub
+USER 10000
+EXPOSE 8000
+CMD ["python3", "./main.py", "--host", "0.0.0.0", "--port", "8000"]

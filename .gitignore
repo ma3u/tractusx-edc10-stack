@@ -5,3 +5,4 @@ jars/
 runtimes/**/build/
 runtimes/.gradle/
 logs/
+config/ichub-configuration.yml

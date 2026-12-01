@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+#  Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+#  See the NOTICE file(s) distributed with this work for additional
+#  information regarding copyright ownership.
+#
+#  This program and the accompanying materials are made available under the
+#  terms of the Apache License, Version 2.0 which is available at
+#  https://www.apache.org/licenses/LICENSE-2.0.
+#
+#  SPDX-License-Identifier: Apache-2.0
+#
+# The Industry Core Hub on the EDC 1.0 stack (profile "ichub"): backend built from repos/industry-core-hub with the
+# local SDK branch feat/edc-1.0-neptune-0.8.x (SDK 0.8.5 + dialect "neptune"), the released frontend, and discovery-mock for the central discovery services.
+# Needs ./stack.sh up first.
+#
+#   ./ichub.sh up        build the backend, write its config, start backend, frontend and discovery-mock
+#   ./ichub.sh down      stop them (the stack keeps running)
+#
+# Backend API: http://localhost:19800/docs · Frontend: http://localhost:19300
+set -euo pipefail
+cd "$(dirname "$0")"
+ROOT=$(cd .. && pwd)
+DC="docker --context orbstack compose -p tx-edc10 --profile ichub"
+SDK_BRANCH=${SDK_BRANCH:-feat/edc-1.0-neptune-0.8.x}
+
+up() {
+  local work; work=$(mktemp -d)
+  trap 'rm -rf "$work"' RETURN
+  rsync -a --exclude .git --exclude '.venv*' --exclude __pycache__ --exclude '.*_cache' --exclude tests \
+    "$ROOT/repos/industry-core-hub/ichub-backend" "$work/"
+  # the SDK of ICHub's line (0.8.x) with the neptune dialect, not the working tree (TestLab uses the 0.9 branch)
+  mkdir -p "$work/tractusx-sdk"
+  git -C "$ROOT/repos/tractusx-sdk" archive "$SDK_BRANCH" | tar -x -C "$work/tractusx-sdk"
+  docker --context orbstack build -q -f industry-core/ichub/Dockerfile.backend -t tx-edc10/ichub-backend:local "$work" >/dev/null
+  mkdir -p config
+  docker --context orbstack run --rm -v "$PWD/industry-core/ichub:/tool:ro" -v "$ROOT/repos/industry-core-hub/ichub-backend/config:/src:ro" \
+    -v "$PWD/config:/out" python:3.13-alpine sh -c "pip install -q --root-user-action=ignore pyyaml && python /tool/make_config.py /src/configuration.yml /out/ichub-configuration.yml"
+  docker --context orbstack compose -p tx-edc10 exec -T postgres psql -U postgres -tc "SELECT 1 FROM pg_database WHERE datname='ichub'" | grep -q 1 \
+    || docker --context orbstack compose -p tx-edc10 exec -T postgres psql -U postgres -c "CREATE USER ichub WITH PASSWORD 'ichub'" -c "CREATE DATABASE ichub OWNER ichub" >/dev/null
+  $DC up -d --no-deps --force-recreate discovery-mock provider-gw ichub-backend ichub-frontend
+}
+
+case "${1:-}" in
+  up) up ;;
+  down) $DC stop discovery-mock provider-gw ichub-backend ichub-frontend ;;
+  *) echo "usage: $0 up|down"; exit 2 ;;
+esac

@@ -33,10 +33,19 @@ Status of 1 Dec 2026. All fixes are local commits under the ma3u identity; nothi
   - [x] `bpn_discovery.yaml` passes on 1.0
   - [ ] BDRS ported to EDC 1.0 (Jackson 3, new artifact layout, trusted issuers in dataspace profiles)
   - [ ] Patched BDRS run against 0.12.3 connectors (VCDM 1.1 path; covered by unit tests only)
-- [ ] **Phase 5: Industry Core Hub on 1.0**
-  - [ ] ICHub backend with the local SDK branch (`neptune`; ICHub pins `tractusx_sdk==0.8.2`)
-  - [ ] Provider journey: catalog part → twin → share
-  - [ ] Consumer journey: discover the registry, look up the twin, read the submodel
+- [x] **Phase 5: Industry Core Hub on 1.0** (`./ichub.sh up`, `./ichub-journey.sh`: 9/9)
+  - [x] SDK `neptune` on ICHub's SDK line: branch `feat/edc-1.0-neptune-0.8.x` (v0.8.5 + neptune, `2320949`)
+  - [x] SDK `neptune` fixes found by ICHub, on both SDK branches: Catena-X policies in the form v4 validates
+    (`9060e35`), a single filter criterion (`be6d2b8`), default proxy parameters of assets (`6802449`)
+  - [x] ICHub (`repos/industry-core-hub`, branch `feat/edc-1.0-local-stack`, `52cd1061`): `require_https` switch,
+    re-sharing a twin, dependency fixes
+  - [x] Stack: discovery-mock (IdP, Discovery Finder, EDC Discovery), provider-gw (one hostname for management and DSP),
+    generated ICHub config (`industry-core/ichub/make_config.py`)
+  - [x] Provider journey: business partner → catalog part → share: twin with PartTypeInformation,
+    SingleLevelBomAsPlanned, SingleLevelUsageAsPlanned; registry and submodel offers on the EDC 1.0 provider
+  - [x] Consumer journey: registries by BPN → twin by part number → 3 submodels read over EDC 1.0 contracts
+  - [x] Frontend: the Catalog Parts page shows the shared parts (`localhost:19300`)
+  - [ ] Serialized parts (PartInstance twins), the other KIT add-ons (PCF, CCM, Ecopass), ICHub's own test suite
 - [x] **Phase 6: results** (table below)
 - [x] **Bruno E2E for the Industry Core** (`bruno/tractusx-edc10-industry-core`, in the Bruno app's workspace)
   - [x] Positive journey and 8 refusals: 38 requests, 73 tests, in Bruno's safe script mode
@@ -58,6 +67,7 @@ Status of 1 Dec 2026. All fixes are local commits under the ma3u identity; nothi
 | `./e2e.sh` (data exchange, EDR, refusals) | – | 18/18 |
 | Bruno `tractusx-edc10-data-exchange` | – | 18/18 requests, 41/41 tests |
 | Bruno `tractusx-edc10-industry-core` (positive and negative) | – | 38/38 requests, 73/73 tests |
+| Industry Core Hub journey (`./ichub-journey.sh`) | not deployed | 9/9 |
 
 All rows were run again on the hardened stack after a full reset.
 
@@ -71,6 +81,7 @@ All rows were run again on the hardened stack after a full reset.
 | Data plane | ✅ siglet 0.1.7 + `tx-data-proxy` | siglet issues tokens over Data Plane Signaling; the proxy serves pull data and moves push data. The Tractus-X data plane on the dataplane SDK (M4d) is not built yet |
 | BDRS | ✅ patched (EDC 0.18.2) | Not yet on EDC 1.0 (Phase 4) |
 | Digital Twin Registry, submodel server | ✅ | DTR 0.12.0 hardened; TestLab's submodel server |
+| Industry Core Hub | ✅ | backend on the `neptune` SDK (0.8.x line), released frontend; central discovery services mocked |
 | **Connector Fabric Manager (CFM)** | ❌ not installed | `eclipse-cfm/cfm` (v0.1.0, 24 Nov 2026) provisions *virtual* connectors and their components. This stack runs classic single participant runtimes (decision "target Management API v4"), so CFM is not needed here; it becomes relevant with the virtual connector and Management API v5 |
 | Virtual connector / Management API v5 | ❌ | v5 needs OAuth2 principals; TestLab/SDK target v4 |
 | **Dataspace Protocol TCK** (`eclipse-dataspacetck/dsp-tck`, v1.0.3) | ❌ not run | Would certify the connectors' DSP 2025-1 endpoints. Recommended next check of the fork |
@@ -88,7 +99,7 @@ All rows were run again on the hardened stack after a full reset.
 | BPN → DID resolution | CX-0018 | ✅ BDRS 0.7.0 | ✅ patched BDRS |
 | Push transfer (`HttpData-PUSH`) | CX-0018 | ✅ | ✅ `tx-data-proxy` |
 | Notifications through the data plane | IC notifications | ✅ | ✅ |
-| Industry Core Hub | IC KIT | not deployed | ❌ Phase 5 |
+| Industry Core Hub | IC KIT | not deployed | ✅ backend and frontend, journey 9/9 |
 | IRS, Discovery Finder, BPN Discovery | IC KIT | not deployed | not in scope |
 
 ## Findings on EDC 1.0 (from this plan)
@@ -105,9 +116,24 @@ All rows were run again on the hardened stack after a full reset.
   (manufacturerPartId, digitalTwinType in umbrella and stack), so a public `manufacturerId` is hidden from partners.
 - **CX-0126 TCK:** the published TCK held only TC-16; TestLab commit `b2d74f2` adds three cases.
 
+### Phase 5: what the Industry Core Hub needed on EDC 1.0
+
+| Finding | Where it belongs | Done here |
+|---|---|---|
+| ICHub pins SDK 0.8.2; `neptune` existed only on the SDK's 0.9 line, which has breaking API changes for ICHub | SDK | `neptune` carried onto v0.8.5 |
+| Tractus-X EDC validates v4 policy definitions against the Catena-X JSON schemas on the JSON as written (since tractusx-edc 0.13.0, #2960): full-IRI left operands (`https://w3id.org/catenax/2025/9/policy/UsagePurpose`) and a single value for `isAnyOf` are rejected with 400, although they mean the same | SDK (`neptune` writes the schema form) | yes |
+| `neptune` sent a single filter criterion as the list of its keys, and dropped the default proxy parameters of assets | SDK | yes |
+| The connector-discovery API (`/v4/connectordiscovery/dspversionparams`) wants the unversioned DSP base address; a twin's `dspEndpoint` must be that address, not the `/2025-1` one | ICHub config, IC KIT guidance | config |
+| ICHub accepts only https for `href` and `dspEndpoint`, and builds the DSP endpoint from the management hostname | ICHub | `require_https` switch, provider-gw |
+| ICHub's sample config does not start: the file system adapter takes `root_path` (not `path`), agreements for SingleLevelBomAsPlanned / SingleLevelUsageAsPlanned 3.0.0 are missing, `hostname` must end in `/v1`; the frontend's `ICHUB_BACKEND_URL` too, and it validates `PARTICIPANT_ID` and a 32-character `API_KEY` even without authorisation | ICHub | stack config |
+| Re-sharing a twin fails: the registry returns `supplementalSemanticIds: []` and rejects it on write (minItems 1) | ICHub | yes |
+| ICHub answers a duplicate business partner with 500 | ICHub | no |
+| Reading submodels needs a `governance` (accepted policies per aspect) from the caller | ICHub API | in the journey |
+| The consumer side needs the central IdP, Discovery Finder and EDC Discovery | Catena-X core services | discovery-mock |
+
 ## Next
 
-1. Phase 5: Industry Core Hub on 1.0.
-2. Run the Dataspace Protocol TCK and the DCP TCK against the fork's connectors and IdentityHub.
+1. Run the Dataspace Protocol TCK and the DCP TCK against the fork's connectors and IdentityHub.
+2. ICHub: serialized parts (PartInstance twins) and its own test suite on the `neptune` SDK.
 3. BDRS on EDC 1.0, and the HIGH findings of [SECURITY.md](SECURITY.md).
-4. Push the branches (fork, SDK, TestLab, BDRS) to ma3u forks and open PRs, after review.
+4. Push the branches (fork, SDK ×2, TestLab, BDRS, ICHub) to ma3u forks and open PRs, after review.

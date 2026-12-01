@@ -11,6 +11,8 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 ./smoke.sh         # TestLab's connector-dtr-smoke suite: connector, DTR, Industry Core journey (17 tests)
 ./cx0126.sh        # seeds a part type (industry-core/seed_part_type.py) and runs the CX-0126 Part Type TCK
 ./security-scan.sh # trivy over every image and jar of the stack (see SECURITY.md)
+./ichub.sh up      # Industry Core Hub on the stack: backend (localhost:19800/docs) and frontend (localhost:19300)
+./ichub-journey.sh # ICHub journey on EDC 1.0: share a part type, then discover and read it as a partner (9 checks)
 ./stack.sh down    # the stack is ephemeral: IdentityHub and IssuerService keep their keys in memory
 ```
 
@@ -26,6 +28,9 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 | dtr | `images/dtr`: `sldt-digital-twin-registry:0.12.0` with the fixed brotli | the provider's Digital Twin Registry (`local` profile, no OAuth2), AAS API on `localhost:14243/api/v3` |
 | tck-submodel, tck-stub | `repos/tractusx-testlab/.../connector-dtr-smoke/ci` (profile `tck`) | helpers of the TestLab smoke suite |
 | submodelserver | TestLab's `submodel_server.py` (stdlib) on `python:3.13-alpine` | provider submodel store used by the Bruno collection `bruno/tractusx-edc10-data-exchange` (`localhost:19080`) |
+| ichub-backend, ichub-frontend | backend built from `repos/industry-core-hub` (branch `feat/edc-1.0-local-stack`) with the SDK branch `feat/edc-1.0-neptune-0.8.x`; frontend `tractusx/industry-core-hub-frontend:main` | Industry Core Hub as Bob: shares part types through the provider connector and registry, discovers and reads partners' twins through the consumer connector (profile `ichub`) |
+| discovery-mock | `industry-core/discovery-mock/discovery_mock.py` (stdlib) | the central IdP, Discovery Finder and EDC Discovery ICHub's consumer side calls |
+| provider-gw | `images/gateway` (nginx) | the provider connector under one hostname (`/management`, `/api/v1/dsp`), as ICHub expects |
 | postgres, vault | `images/postgres` (`postgres:17.12-alpine` without `gosu`), `hashicorp/vault:2.2` | IdentityHub/IssuerService stores and attestation table; transit key of siglet |
 
 ## What `stack.sh up` does
@@ -83,3 +88,5 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 - **Base image:** the Java services run on the glibc Temurin image, because the BouncyCastle LTS native library does not load on Alpine (musl).
 - **Security:** see [SECURITY.md](SECURITY.md). Every port is bound to `127.0.0.1`; three images were replaced or
   hardened, which brought the critical findings from 21 to 2 (both not exploitable in the registry).
+- **Industry Core Hub:** runs on the stack with the SDK dialect `neptune` carried onto ICHub's SDK line (0.8.5). What it
+  took is in [INDUSTRY-CORE-PLAN.md](INDUSTRY-CORE-PLAN.md), Phase 5.

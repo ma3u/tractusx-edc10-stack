@@ -18,12 +18,12 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 OUT="../security/edc10-stack-$(date +%Y-%m-%d)/current"
-mkdir -p "$OUT"
+rm -rf "$OUT" && mkdir -p "$OUT"
 export DOCKER_HOST
 DOCKER_HOST=$(docker context inspect orbstack --format '{{.Endpoints.docker.Host}}')
 
-docker --context orbstack compose -p tx-edc10 --profile connectors --profile tck build -q >/dev/null
-IMAGES=$(docker --context orbstack compose -p tx-edc10 --profile connectors --profile tck config --images | sort -u)
+docker --context orbstack compose -p tx-edc10 --profile connectors --profile tck --profile ichub build -q >/dev/null
+IMAGES=$(docker --context orbstack compose -p tx-edc10 --profile connectors --profile tck --profile ichub config --images | sort -u)
 JARS="jars/edc-runtime-memory.jar jars/bdrs-server-memory.jar runtimes/identity-hub/build/libs/identity-hub.jar runtimes/issuerservice/build/libs/issuerservice.jar"
 
 for image in $IMAGES tx-testlab-neptune:local; do

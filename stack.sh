@@ -246,7 +246,7 @@ except Exception as e: print("-")')"
 }
 
 down() {
-  $DC --profile connectors down -v --remove-orphans
+  $DC --profile connectors --profile tck --profile ichub down -v --remove-orphans
   rm -rf .secrets config/provider.properties config/consumer.properties
 }
 

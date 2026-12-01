@@ -5,6 +5,8 @@ CREATE USER issuer WITH PASSWORD 'issuer';
 CREATE DATABASE issuer OWNER issuer;
 CREATE USER dtr WITH PASSWORD 'dtr';
 CREATE DATABASE dtr OWNER dtr;
+CREATE USER ichub WITH PASSWORD 'ichub';
+CREATE DATABASE ichub OWNER ichub;
 \connect issuer
 -- Claims of the database attestation the IssuerService reads when it issues the Catena-X credentials
 CREATE TABLE custom_attestation_claims (
