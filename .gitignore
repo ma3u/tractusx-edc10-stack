@@ -1,0 +1,6 @@
+.secrets/
+config/provider.properties
+config/consumer.properties
+jars/
+runtimes/**/build/
+runtimes/.gradle/

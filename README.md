@@ -1,0 +1,60 @@
+# Tractus-X EDC 1.0 local stack
+
+Two Tractus-X EDC control planes ported to Eclipse EDC **1.0.0-RC8** (fork `ma3u/tractusx-edc`, branch `edc-1.0`)
+exchanging data over DSP 2025-1 with DCP, next to the 0.12.3 umbrella on OrbStack. Local test credentials only.
+
+```bash
+cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runtime-memory.jar jars/
+./stack.sh up      # infrastructure, onboarding, connectors (about 1 minute)
+./e2e.sh           # offer -> catalog -> negotiation -> transfer -> EDR -> data -> refusals -> POST /v4/edrs (18 checks)
+./tck.sh           # the 4 Tractus-X EDC E2E TCK tests via TestLab (SDK dialect "neptune", Management API v4)
+./stack.sh down    # the stack is ephemeral: IdentityHub and IssuerService keep their keys in memory
+```
+
+| Component | Image / build | Role |
+|---|---|---|
+| provider, consumer | `edc-runtime-memory.jar` of the `edc-1.0` branch | Tractus-X control planes, single participant runtime, Management API v4 (`x-api-key: password`) on `localhost:19181` / `29181` |
+| identityhub | `runtimes/identity-hub` (upstream `identityhub-bom` 1.0.0-RC8 + SQL) | wallets, DIDs (`did:web:identityhub%3A7083:<participant>`) and STS of provider and consumer |
+| issuerservice | `runtimes/issuerservice` (upstream `issuerservice-bom` 1.0.0-RC8 + SQL) | issues MembershipCredential, BpnCredential and DataExchangeGovernanceCredential over DCP issuance (database attestation) |
+| siglet-provider, siglet-consumer | `ghcr.io/eclipse-dataplane-core/siglet:0.1.7` | data planes over Data Plane Signaling: issue (provider) and cache (consumer) the access tokens of pull transfers |
+| tx-data-proxy | `tx-data-proxy/proxy.py` | the data endpoint behind siglet: verifies the token with siglet, forwards to the asset's `baseUrl` |
+| bdrs | `tractusx/bdrs-server-memory:0.7.0` | BPN to DID directory |
+| backend | `mendhak/http-https-echo` | provider backend, echoes every request |
+| submodelserver | `tractusx/simple-data-backend:main` | provider submodel store used by the Bruno collection `bruno/tractusx-edc10-data-exchange` (`localhost:19080`) |
+| postgres, vault | | IdentityHub/IssuerService stores and attestation table; transit key of siglet |
+
+## What `stack.sh up` does
+
+1. **Issuer:** participant context and DID, database attestation over `custom_attestation_claims`, and credential definitions for the three Catena-X credentials.
+2. **Provider and consumer in the IdentityHub:** participant context, EC key, STS account, and a published DID document with CredentialService and DataService endpoints.
+3. **Holders at the issuer:** a holder entry plus attestation claims (BPN, Catena-X membership, DataExchangeGovernance 1.0) for each participant.
+4. **Credential requests:** the IdentityHub sends a DCP credential request, and the IssuerService delivers VCDM 2.0 JOSE credentials.
+5. **BDRS:** registers the BPN → DID entries.
+6. **Connector config:** writes `config/<participant>.properties` with the STS client secret and the trusted issuer, then starts both connectors.
+7. **Data planes:** registers each siglet with its control plane (`PUT /v4/dataplanes`).
+
+## Findings on EDC 1.0 (status of this stack)
+
+- **Management API v3 → v4:** a Tractus-X connector runs as an EDC 1.0 single participant runtime with Management API v4 and API key auth. v5 needs OAuth2 principals.
+- **IdentityHub/IssuerService launchers:**
+  - The upstream 1.0 bundles have no super-user seeding any more; `runtimes/superuser-seed` adds it back.
+  - The HashiCorp vault is configured per participant context in 1.0, so this stack uses in-memory vaults.
+- **Credential format:**
+  - The IssuerService 1.0 signs credentials as **VCDM 2.0 JOSE**, and holders must request `VC2_0_JOSE`.
+  - BDRS 0.7.0 (EDC 0.18.2) rejects VCDM 2.0 presentations ("No verifier could handle the input data"). BPN lookups therefore fail until BDRS moves to EDC 1.0.
+- **Scope alias:**
+  - Tractus-X connectors ask for `org.eclipse.tractusx.vc.type:<Type>:read`.
+  - IdentityHub 1.0 only knows `org.eclipse.dspace.dcp.vc.type`.
+  - `config/identityhub.properties` maps the alias with `edc.identityhub.scope.*`.
+- **Data plane:**
+  - siglet issues and verifies tokens but serves no data; `tx-data-proxy` stands in for the Tractus-X data plane.
+  - siglet 0.1.7 signs access tokens with the transit key `signing-siglet` regardless of `vault.signing_key_name`.
+- **EDR token:**
+  - On the consumer, the access token stays in the data plane (siglet's token cache, `GET /tokens/<participant>/<transfer id>`).
+  - Since fork commit `1b570967` the EDR API reads it from there when `tx.edc.edr.dataplane.token.url` is set; `stack.sh` sets it.
+  - `/v4/edrs/{id}/dataaddress` returns the endpoint and the token again, and siglet renews the token.
+- **EDR negotiation:** `POST /v4/edrs` resolves the requested profile among the runtime's profiles (fork commit `02f37a77`).
+- **Presentation cache:**
+  - EDC 1.0 validates cached presentations again, including the JWT `exp`.
+  - Before fork commit `f2e4137e`, every DSP request failed with 401 once the cached presentation had expired (a few minutes after the first exchange).
+- **Base image:** the Java services run on the glibc Temurin image, because the BouncyCastle LTS native library does not load on Alpine (musl).

@@ -1,0 +1,205 @@
+# Local Tractus-X EDC 1.0 stack: the Tractus-X EDC control plane ported to upstream Eclipse EDC 1.0.0-RC8
+# (fork ma3u/tractusx-edc, branch edc-1.0), next to the 0.12.3 umbrella on OrbStack Kubernetes.
+#
+#   ./stack.sh up        infrastructure, onboarding, then the two connectors
+#   ./stack.sh down
+#
+# Local test credentials only (Vault dev root token, API keys "password"). Nothing here is fit for production.
+
+name: tx-edc10
+
+x-java: &java
+  # glibc based: the native library of BouncyCastle LTS does not load on musl (Alpine)
+  image: eclipse-temurin:21-jre
+  restart: unless-stopped
+  environment:
+    JAVA_TOOL_OPTIONS: "-Xmx512m"
+
+services:
+  postgres:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 20
+
+  vault:
+    image: hashicorp/vault:2.2
+    command: server -dev -dev-root-token-id=root -dev-listen-address=0.0.0.0:8200
+    cap_add: [IPC_LOCK]
+    ports:
+      - "18200:8200"
+    healthcheck:
+      test: ["CMD-SHELL", "VAULT_ADDR=http://127.0.0.1:8200 vault status"]
+      interval: 5s
+      retries: 20
+
+  # transit key of the siglets (created before siglet starts). siglet 0.1.7 signs access tokens with
+  # 'signing-siglet' whatever vault.signing_key_name says, so both siglets share it here; each siglet still only
+  # accepts tokens whose jti is in its own store
+  vault-init:
+    image: hashicorp/vault:2.2
+    environment:
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN: root
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        vault secrets enable transit 2>/dev/null || true
+        vault write -f transit/keys/signing-siglet type=ed25519
+    depends_on:
+      vault:
+        condition: service_healthy
+
+  identityhub:
+    <<: *java
+    command: ["java", "-Dedc.fs.config=/config/identityhub.properties", "-jar", "/jars/identity-hub.jar", "--log-level=DEBUG"]
+    volumes:
+      - ./runtimes/identity-hub/build/libs/identity-hub.jar:/jars/identity-hub.jar:ro
+      - ./config/identityhub.properties:/config/identityhub.properties:ro
+    ports:
+      - "17081:7081" # identity API (admin)
+      - "17083:7083" # DIDs
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:7080/api/check/health || exit 1"]
+      interval: 5s
+      retries: 40
+    depends_on:
+      postgres:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
+
+  issuerservice:
+    <<: *java
+    command: ["java", "-Dedc.fs.config=/config/issuerservice.properties", "-jar", "/jars/issuerservice.jar", "--log-level=DEBUG"]
+    volumes:
+      - ./runtimes/issuerservice/build/libs/issuerservice.jar:/jars/issuerservice.jar:ro
+      - ./config/issuerservice.properties:/config/issuerservice.properties:ro
+    ports:
+      - "10013:10013" # issuer admin API
+      - "10015:10015" # identity API (participant contexts)
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:10010/api/check/health || exit 1"]
+      interval: 5s
+      retries: 40
+    depends_on:
+      postgres:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
+
+  bdrs:
+    image: tractusx/bdrs-server-memory:0.7.0
+    platform: linux/amd64
+    environment:
+      WEB_HTTP_PORT: "8080"
+      WEB_HTTP_PATH: /api
+      WEB_HTTP_MANAGEMENT_PORT: "8081"
+      WEB_HTTP_MANAGEMENT_PATH: /api/management
+      WEB_HTTP_MANAGEMENT_AUTH_TYPE: tokenbased
+      WEB_HTTP_MANAGEMENT_AUTH_KEY: password
+      WEB_HTTP_DIRECTORY_PORT: "8082"
+      WEB_HTTP_DIRECTORY_PATH: /api/directory
+      EDC_IAM_ISSUER_ID: did:web:bdrs
+      EDC_IAM_DID_WEB_USE_HTTPS: "false"
+      EDC_IAM_TRUSTEDISSUER_ISSUER_ID: did:web:issuerservice%3A10016:issuer
+    ports:
+      - "18581:8081" # BPN-DID management API
+
+  siglet-provider: &siglet
+    image: ghcr.io/eclipse-dataplane-core/siglet:0.1.7
+    restart: unless-stopped
+    environment:
+      SIGLET_CONFIG_FILE: /config/siglet.toml
+      SIGLET__STORAGE_BACKEND__TYPE: memory
+      SIGLET__VAULT__URL: http://vault:8200
+      SIGLET__VAULT__TOKEN: root
+      SIGLET__VAULT__USE_HTTP_RESOLUTION: "true"
+      SIGLET__TOKEN__ISSUER: siglet-provider
+      SIGLET__TOKEN__REFRESH_ENDPOINT: http://siglet-provider:8082/token
+      SIGLET__SIGNALING_AUTH__MODE: disabled
+      SIGLET__TOKEN_API_AUTH__MODE: disabled
+      SIGLET__MANAGEMENT_API_AUTH__MODE: disabled
+    volumes:
+      - ./config/siglet-provider.toml:/config/siglet.toml:ro
+    depends_on:
+      vault-init:
+        condition: service_completed_successfully
+
+  siglet-consumer:
+    <<: *siglet
+    environment:
+      SIGLET_CONFIG_FILE: /config/siglet.toml
+      SIGLET__STORAGE_BACKEND__TYPE: memory
+      SIGLET__VAULT__URL: http://vault:8200
+      SIGLET__VAULT__TOKEN: root
+      SIGLET__VAULT__USE_HTTP_RESOLUTION: "true"
+      SIGLET__TOKEN__ISSUER: siglet-consumer
+      SIGLET__TOKEN__REFRESH_ENDPOINT: http://siglet-consumer:8082/token
+      SIGLET__SIGNALING_AUTH__MODE: disabled
+      SIGLET__TOKEN_API_AUTH__MODE: disabled
+      SIGLET__MANAGEMENT_API_AUTH__MODE: disabled
+    volumes:
+      - ./config/siglet-consumer.toml:/config/siglet.toml:ro
+    ports:
+      - "29280:8080" # token API: the consumer's cached access tokens (GET /tokens/consumer/<transfer id>)
+
+  # the data endpoint behind siglet (see tx-data-proxy/proxy.py)
+  tx-data-proxy:
+    image: python:3.13-alpine
+    restart: unless-stopped
+    command: ["python", "-u", "/app/proxy.py"]
+    environment:
+      PROVIDER_SIGLET_URL: http://siglet-provider:8080
+      PROVIDER_DID: did:web:identityhub%3A7083:provider
+      PROVIDER_MANAGEMENT_URL: http://provider:8081/management
+      PROVIDER_API_KEY: password
+      CONSUMER_SIGLET_URL: http://siglet-consumer:8080
+      CONSUMER_DID: did:web:identityhub%3A7083:consumer
+      CONSUMER_MANAGEMENT_URL: http://consumer:8081/management
+      CONSUMER_API_KEY: password
+    volumes:
+      - ./tx-data-proxy/proxy.py:/app/proxy.py:ro
+    ports:
+      - "19190:8080"
+
+  # the provider's submodel store (as in the umbrella): POST /{id} stores, GET /{id} returns the document
+  submodelserver:
+    image: tractusx/simple-data-backend:main
+    ports:
+      - "19080:8080"
+
+  # the provider's backend: echoes every request
+  backend:
+    image: mendhak/http-https-echo:38
+    environment:
+      HTTP_PORT: "8080"
+
+  provider: &connector
+    <<: *java
+    profiles: ["connectors"]
+    command: ["java", "-Dedc.fs.config=/config/connector.properties", "-jar", "/jars/edc-runtime-memory.jar", "--log-level=${CONNECTOR_LOG_LEVEL:-INFO}"]
+    volumes:
+      - ./jars/edc-runtime-memory.jar:/jars/edc-runtime-memory.jar:ro
+      - ./config/provider.properties:/config/connector.properties:ro
+    ports:
+      - "19181:8081" # management API
+      - "19182:8082" # DSP
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/api/check/health || exit 1"]
+      interval: 5s
+      retries: 40
+
+  consumer:
+    <<: *connector
+    volumes:
+      - ./jars/edc-runtime-memory.jar:/jars/edc-runtime-memory.jar:ro
+      - ./config/consumer.properties:/config/connector.properties:ro
+    ports:
+      - "29181:8081"
+      - "29182:8082"
