@@ -68,9 +68,10 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
     `Edc-Contract-Agreement-Id`.
 - **Push transfers:**
   - `tx-data-proxy` is registered as `HttpData-PUSH` data plane on both sides (`/signaling/<side>`).
-  - EDC 1.0 drops the `dataDestination` of a v4 transfer request; the consumer's data plane chooses the destination
-    on `prepare`. A destination the client names (TestLab's `push_transfer.yaml`) therefore never reaches a data plane.
-    Open: carry it in `dataplaneMetadata`, or a consumer data plane with its own inbox.
+  - EDC 1.0 keeps no `dataDestination` of a v4 transfer request: the consumer's data plane chooses the destination on
+    `prepare`, and the request's `dataplaneMetadata` is what reaches it there. The SDK dialect `neptune` therefore also
+    sends the destination as `dataplaneMetadata` property `dataDestination` (SDK commit on the local branch), and the
+    consumer side of `tx-data-proxy` returns it on prepare. The provider side reads the source and posts it there.
 - **Agreement retirement:** `POST /v4/contractagreements/{id}/retire` (204, 409 when retired already) replaces
   `/v3/contractagreements/retirements`.
 - **Data plane answers:** like the Tractus-X data plane, `tx-data-proxy` answers 200 for any 2xx of the backend.

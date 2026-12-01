@@ -134,6 +134,23 @@ def address_headers(address):
     return headers
 
 
+def metadata_destination(metadata):
+    """The dataDestination property of a data flow's metadata (full IRI or short key; JSON text or object)."""
+    for key, value in metadata.items():
+        if key == "dataDestination" or key.endswith("/dataDestination") or key.endswith(":dataDestination"):
+            if isinstance(value, list) and value:
+                value = value[0]
+            if isinstance(value, dict) and "@value" in value:
+                value = value["@value"]
+            if isinstance(value, str):
+                try:
+                    value = json.loads(value)
+                except ValueError:
+                    return None
+            return value if isinstance(value, dict) else None
+    return None
+
+
 def to_dsp_address(address):
     """An EDC data address (JSON-LD, any form) as a signaling DataAddress: endpoint plus endpoint properties."""
     props = {}
@@ -271,7 +288,8 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("content-length") or 0)
         raw = self.rfile.read(length) if length else b""
         message = json.loads(raw) if raw else {}
-        sys.stderr.write(f"tx-data-proxy signaling {side} {rest}: {json.dumps(message)[:600]}\n")
+        sys.stderr.write(f"tx-data-proxy signaling {side} {rest}: flow {message.get('dataFlowId')}, "
+                         f"metadata {json.dumps(message.get('metadata'))[:400]}, address {json.dumps(message.get('dataAddress'))[:400]}\n")
         if rest == "prepare":
             return self.prepare(cfg, message)
         if rest == "start":
@@ -279,16 +297,23 @@ class Handler(BaseHTTPRequestHandler):
         return self.reply(200, {})
 
     def prepare(self, cfg, message):
-        """Consumer side: the destination is the one the client named in its transfer request."""
-        flow_id = message.get("dataFlowId") or message.get("processId")
-        try:
-            process = http_json("GET", f"{cfg['management']}/v4/transferprocesses/{urllib.parse.quote(flow_id, safe='')}",
-                                headers={"x-api-key": cfg["api_key"]})
-        except urllib.error.HTTPError as e:
-            return self.reply(502, {"error": f"transfer process {flow_id} not readable ({e.code})"})
-        destination = process.get("dataDestination") or {}
+        """Consumer side: deliver to the destination the client named in its transfer request.
+
+        EDC 1.0 keeps no dataDestination of a v4 transfer request, but it hands the request's dataplaneMetadata to
+        the data plane: the destination travels there as property `dataDestination` (an HttpData data address, as
+        JSON text or object). As a fallback the transfer process is read from the Management API.
+        """
+        destination = metadata_destination(message.get("metadata") or {})
         if not destination:
-            return self.reply(400, {"error": "a push transfer needs a dataDestination in its transfer request"})
+            flow_id = message.get("dataFlowId") or message.get("processId")
+            try:
+                process = http_json("GET", f"{cfg['management']}/v4/transferprocesses/{urllib.parse.quote(flow_id, safe='')}",
+                                    headers={"x-api-key": cfg["api_key"]})
+                destination = process.get("dataDestination") or {}
+            except urllib.error.HTTPError:
+                destination = {}
+        if not destination:
+            return self.reply(400, {"error": "a push transfer needs a destination: dataplaneMetadata property dataDestination"})
         return self.reply(200, {"state": "PREPARED", "dataAddress": to_dsp_address(destination)})
 
     def start(self, side, cfg, message):
