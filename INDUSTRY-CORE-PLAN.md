@@ -104,3 +104,22 @@ flow in part.
 - **ICHub:** it may depend on SDK behaviour that `neptune` does not cover yet, and on the central discovery services.
 - **Stack resets:** IdentityHub keeps keys in memory, so every compose change means `./stack.sh down && ./stack.sh up`.
   DTR and seed data must be recreated by script, not by hand.
+
+## Status (1 Dec 2026)
+
+| Test | Umbrella 0.12.3 | EDC 1.0 stack |
+|---|---|---|
+| TestLab connector-dtr-smoke (17 tests, offer guard skipped by design) | 17/17 | 15/17 |
+| 4 Tractus-X EDC E2E TCK tests | | 4/4 |
+| Bruno `tractusx-edc10-data-exchange` | | 18/18 requests |
+| Bruno `tractusx-edc10-industry-core` (positive and negative) | | 38/38 requests, 73/73 tests |
+
+Open on 1.0:
+- `bpn_discovery.yaml`: connector discovery answers 500 (BDRS 0.7.0 rejects VCDM 2.0 presentations). Phase 4.
+- `push_transfer.yaml`: EDC 1.0 drops a v4 transfer request's `dataDestination`; the consumer data plane picks the
+  destination on prepare. `tx-data-proxy` has the push data plane, but the client's destination never reaches it.
+- CX-0126 TCK not run yet: it needs seeded part type data on both sides (Phase 3). The Bruno Industry Core collection
+  now covers the part type journey on 1.0.
+
+Fixes from Phases 0 and 1 (local commits, not pushed): SDK `neptune` retire/unretire (`a4e5d23`), TestLab v4
+retirement and a version-neutral `dataplane_callback.yaml` (`b7d4387`), stack: DTR, `Edc-Bpn`, push data plane.
