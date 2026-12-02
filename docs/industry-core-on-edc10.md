@@ -231,6 +231,11 @@ The Tractus-X TCKs run through TestLab: see the next table.
 
 ### Regression of the stack
 
+![Bruno regression](image.png)
+EDC 1.0 Tests for EDC 1.0 overview
+
+
+
 Every suite ran twice after a full reset: once after the critical fixes, and once more with all images of the HIGH
 fixes (patched registry, siglet, Python helpers, Vault, echo, ICHub on FastAPI 0.165 / Starlette 1.10, TestLab runner
 on Starlette 1.x).
