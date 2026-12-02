@@ -119,3 +119,5 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
   took is in [INDUSTRY-CORE-PLAN.md](INDUSTRY-CORE-PLAN.md), Phase 5.
 - **Contributing upstream:** what goes to which Eclipse repository, and in which order, is in
   [CONTRIBUTION-PLAN.md](CONTRIBUTION-PLAN.md).
+- **Demo:** preparation, a 15-minute flow and troubleshooting for the Tractus-X Community Days are in
+  [DEMO-RUNBOOK.md](DEMO-RUNBOOK.md).
