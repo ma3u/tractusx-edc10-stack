@@ -36,6 +36,21 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 | provider-gw | `images/gateway` (nginx) | the provider connector under one hostname (`/management`, `/api/v1/dsp`), as ICHub expects |
 | postgres, vault | `images/postgres` (`postgres:17.12-alpine`, upgraded, without `gosu`), `images/vault` (`hashicorp/vault:2.2`, upgraded) | IdentityHub/IssuerService stores and attestation table; transit key of siglet |
 
+## Repositories
+
+The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../bruno`). The work is on these branches:
+
+| Repository | Branch | What |
+|---|---|---|
+| [ma3u/tractusx-edc10-stack](https://github.com/ma3u/tractusx-edc10-stack) (private) | `main` | this stack |
+| [ma3u/tractusx-edc](https://github.com/ma3u/tractusx-edc/tree/edc-1.0) | `edc-1.0` | Tractus-X EDC on Eclipse EDC 1.0.0-RC8 |
+| [ma3u/bpn-did-resolution-service](https://github.com/ma3u/bpn-did-resolution-service/tree/feat/vcdm2-presentations) | `feat/vcdm2-presentations` | BDRS with VCDM 2.0 presentations and status lists |
+| [ma3u/tractusx-sdk](https://github.com/ma3u/tractusx-sdk/tree/feat/edc-1.0-management-api-v4) | `feat/edc-1.0-management-api-v4`, `feat/edc-1.0-neptune-0.8.x` | SDK dialect `neptune` (Management API v4), on `main` and on ICHub's 0.8 line |
+| [ma3u/tractusx-testlab](https://github.com/ma3u/tractusx-testlab/tree/feat/edc-1.0-management-api-v4) | `feat/edc-1.0-management-api-v4` | TestLab on Management API v4, CX-0126 cases |
+| [ma3u/industry-core-hub](https://github.com/ma3u/industry-core-hub/tree/feat/edc-1.0-local-stack) | `feat/edc-1.0-local-stack` | Industry Core Hub on the stack |
+| [ma3u/tractusx-edc10-industry-core](https://github.com/ma3u/tractusx-edc10-industry-core) (private) | `main` | Bruno collection: Industry Core end to end |
+| [ma3u/tractusx-edc10-data-exchange](https://github.com/ma3u/tractusx-edc10-data-exchange) (private) | `main` | Bruno collection: data exchange |
+
 ## What `stack.sh up` does
 
 1. **Issuer:** participant context and DID, database attestation over `custom_attestation_claims`, and credential definitions for the three Catena-X credentials.

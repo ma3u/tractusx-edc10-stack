@@ -239,8 +239,8 @@ Two collections, both in the Bruno app's workspace and runnable from the command
 
 | Collection | Content | Run |
 |---|---|---|
-| [`bruno/tractusx-edc10-industry-core`](../../bruno/tractusx-edc10-industry-core) | Industry Core end to end: Bob provides a registry and a PartTypeInformation submodel as connector assets with an Alice-only access policy and the Industry Core usage policy; Alice finds the registry in Bob's catalog, the twin by part number and reads the submodel; 8 refusals; cleanup | `bru run --env edc10-local --sandbox safe -r` |
-| [`bruno/tractusx-edc10-data-exchange`](../../bruno/tractusx-edc10-data-exchange) | Data exchange on EDC 1.0: catalog, negotiation, EDR, pull, push, refusals | `bru run -r --env edc10-local` |
+| [`bruno/tractusx-edc10-industry-core`](https://github.com/ma3u/tractusx-edc10-industry-core) | Industry Core end to end: Bob provides a registry and a PartTypeInformation submodel as connector assets with an Alice-only access policy and the Industry Core usage policy; Alice finds the registry in Bob's catalog, the twin by part number and reads the submodel; 8 refusals; cleanup | `bru run --env edc10-local --sandbox safe -r` |
+| [`bruno/tractusx-edc10-data-exchange`](https://github.com/ma3u/tractusx-edc10-data-exchange) | Data exchange on EDC 1.0: catalog, negotiation, EDR, pull, push, refusals | `bru run -r --env edc10-local` |
 
 The Industry Core collection is organised in five folders. Each request carries its own documentation (Bruno's
 *Docs* tab) and tests; the collection's documentation explains the roles and the journey.
