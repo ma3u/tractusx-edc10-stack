@@ -12,8 +12,9 @@
 #
 # Local Tractus-X EDC 1.0 stack: start, onboard and stop.
 #
-#   ./stack.sh up       start the infrastructure, onboard provider + consumer, start the two connectors
+#   ./stack.sh up       start the infrastructure, onboard provider, consumer and partner, start the three connectors
 #   ./stack.sh status   what is running, credentials held, data planes registered
+#   ./stack.sh partner  onboard and start the partner on a stack started without it
 #   ./stack.sh dataplanes  register the siglets again after the connectors were recreated
 #   ./stack.sh down     stop and remove everything (the stack is ephemeral: in-memory vaults)
 #
@@ -31,8 +32,10 @@ ISSUER_CTX=issuer
 ISSUER_DID='did:web:issuerservice%3A10016:issuer'
 CX_CONTEXT='https://w3id.org/catenax/credentials/v1.0.0'
 
-bpn() { case $1 in provider) echo BPNL000000000001 ;; consumer) echo BPNL000000000002 ;; esac; }
-mgmt() { case $1 in provider) echo http://localhost:19181/management ;; consumer) echo http://localhost:29181/management ;; esac; }
+bpn() { case $1 in provider) echo BPNL000000000001 ;; consumer) echo BPNL000000000002 ;; partner) echo BPNL000000000003 ;; esac; }
+mgmt() { case $1 in provider) echo http://localhost:19181/management ;; consumer) echo http://localhost:29181/management ;; partner) echo http://localhost:39181/management ;; esac; }
+# provider (Bob), consumer (Alice), and partner (Charlie): a third participant nothing is released to (CX-0126 TC-17)
+PARTICIPANTS="provider consumer partner"
 
 did() { echo "did:web:identityhub%3A7083:$1"; }
 log() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
@@ -201,7 +204,8 @@ register_dataplane() { # ctx
     \"dataplaneId\":\"siglet-$ctx\",\"endpoint\":\"http://siglet-$ctx:8081/api/v1/$ctx/dataflows\",
     \"profiles\":[\"HttpData-PULL\"]}" -H 'x-api-key: password' >/dev/null
   ok "$ctx: siglet-$ctx registered as data plane"
-  # push transfers: siglet moves no data, tx-data-proxy does (see tx-data-proxy/proxy.py)
+  # push transfers: siglet moves no data, tx-data-proxy does (see tx-data-proxy/proxy.py); the partner only pulls
+  [ "$ctx" = partner ] && return 0
   call PUT "$(mgmt "$ctx")/v4/dataplanes" "{
     \"@context\":[\"https://w3id.org/edc/connector/management/v2\"],
     \"dataplaneId\":\"tx-pusher-$ctx\",\"endpoint\":\"http://tx-data-proxy:8080/signaling/$ctx\",
@@ -218,25 +222,27 @@ up() {
   log "issuer"
   onboard_issuer
   log "participants"
-  for ctx in provider consumer; do onboard_participant "$ctx"; register_holder "$ctx"; done
+  for ctx in $PARTICIPANTS; do onboard_participant "$ctx"; register_holder "$ctx"; done
   log "credentials (DCP issuance; the 1.0 IssuerService signs VCDM 2.0 JOSE)"
-  for ctx in provider consumer; do request_credentials "$ctx"; done
+  for ctx in $PARTICIPANTS; do request_credentials "$ctx"; done
   log "BPN directory"
-  for ctx in provider consumer; do register_bpn "$ctx"; done
+  for ctx in $PARTICIPANTS; do register_bpn "$ctx"; done
   log "connectors"
-  for ctx in provider consumer; do write_connector_config "$ctx"; done
-  $DC --profile connectors up -d provider consumer >/dev/null
-  wait_healthy provider consumer
-  for ctx in provider consumer; do register_dataplane "$ctx"; done
+  for ctx in $PARTICIPANTS; do write_connector_config "$ctx"; done
+  $DC --profile connectors up -d $PARTICIPANTS >/dev/null
+  # shellcheck disable=SC2086
+  wait_healthy $PARTICIPANTS
+  for ctx in $PARTICIPANTS; do register_dataplane "$ctx"; done
   log "ready"
   echo "  provider management  http://localhost:19181/management  (x-api-key: password)"
   echo "  consumer management  http://localhost:29181/management  (x-api-key: password)"
+  echo "  partner management   http://localhost:39181/management  (x-api-key: password)"
   echo "  data proxy           http://localhost:19190/provider/..."
 }
 
 status() {
   $DC --profile connectors ps --format 'table {{.Service}}\t{{.State}}\t{{.Health}}'
-  for ctx in provider consumer; do
+  for ctx in $PARTICIPANTS; do
     echo "$ctx credentials: $(ALLOW=1 call GET "$IH/v1/participants/$ctx/credentials" "" -H "x-api-key: $SU" \
       | python3 -c 'import json,sys
 try: print(", ".join(sorted(t for c in json.load(sys.stdin) for t in c["verifiableCredential"]["credential"]["type"] if t != "VerifiableCredential")))
@@ -247,7 +253,7 @@ except Exception as e: print("-")')"
 
 down() {
   $DC --profile connectors --profile tck --profile ichub down -v --remove-orphans
-  rm -rf .secrets config/provider.properties config/consumer.properties
+  rm -rf .secrets config/provider.properties config/consumer.properties config/partner.properties
 }
 
 case "${1:-}" in
@@ -255,8 +261,17 @@ case "${1:-}" in
   status) status ;;
   down) down ;;
   # after the connectors were recreated (memory runtimes forget their data planes)
-  dataplanes) for ctx in provider consumer; do register_dataplane "$ctx"; done ;;
+  dataplanes) for ctx in $PARTICIPANTS; do register_dataplane "$ctx"; done ;;
   # after BDRS was recreated (the memory runtime forgets its BPN entries)
-  bdrs) for ctx in provider consumer; do register_bpn "$ctx"; done ;;
-  *) echo "usage: $0 up|status|dataplanes|bdrs|down"; exit 2 ;;
+  bdrs) for ctx in $PARTICIPANTS; do register_bpn "$ctx"; done ;;
+  # onboard the partner on a stack that was started before it existed
+  partner)
+    log "partner"
+    onboard_participant partner; register_holder partner; request_credentials partner; register_bpn partner
+    write_connector_config partner
+    $DC up -d siglet-partner tx-data-proxy >/dev/null
+    $DC --profile connectors up -d partner >/dev/null
+    wait_healthy partner
+    register_dataplane partner ;;
+  *) echo "usage: $0 up|status|partner|dataplanes|bdrs|down"; exit 2 ;;
 esac

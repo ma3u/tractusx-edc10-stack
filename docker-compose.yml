@@ -166,6 +166,23 @@ services:
     ports:
       - "127.0.0.1:29280:8080" # token API: the consumer's cached access tokens (GET /tokens/consumer/<transfer id>)
 
+  # the third participant (Charlie, BPNL000000000003): a partner nothing is released to (CX-0126 TC-17)
+  siglet-partner:
+    <<: *siglet
+    environment:
+      SIGLET_CONFIG_FILE: /config/siglet.toml
+      SIGLET__STORAGE_BACKEND__TYPE: memory
+      SIGLET__VAULT__URL: http://vault:8200
+      SIGLET__VAULT__TOKEN: root
+      SIGLET__VAULT__USE_HTTP_RESOLUTION: "true"
+      SIGLET__TOKEN__ISSUER: siglet-partner
+      SIGLET__TOKEN__REFRESH_ENDPOINT: http://siglet-partner:8082/token
+      SIGLET__SIGNALING_AUTH__MODE: disabled
+      SIGLET__TOKEN_API_AUTH__MODE: disabled
+      SIGLET__MANAGEMENT_API_AUTH__MODE: disabled
+    volumes:
+      - ./config/siglet-partner.toml:/config/siglet.toml:ro
+
   # the data endpoint behind siglet (see tx-data-proxy/proxy.py)
   tx-data-proxy:
     build: images/python
@@ -183,7 +200,7 @@ services:
       CONSUMER_MANAGEMENT_URL: http://consumer:8081/management
       CONSUMER_API_KEY: password
       CONSUMER_SIGNALING_URL: http://consumer:8085/api/signaling
-      BPN_BY_DID: did:web:identityhub%3A7083:provider=BPNL000000000001,did:web:identityhub%3A7083:consumer=BPNL000000000002
+      BPN_BY_DID: did:web:identityhub%3A7083:provider=BPNL000000000001,did:web:identityhub%3A7083:consumer=BPNL000000000002,did:web:identityhub%3A7083:partner=BPNL000000000003
     volumes:
       - ./tx-data-proxy/proxy.py:/app/proxy.py:ro
     ports:
@@ -320,3 +337,12 @@ services:
     ports:
       - "127.0.0.1:29181:8081"
       - "127.0.0.1:29182:8082"
+
+  partner:
+    <<: *connector
+    volumes:
+      - ./jars/edc-runtime-memory.jar:/jars/edc-runtime-memory.jar:ro
+      - ./config/partner.properties:/config/connector.properties:ro
+    ports:
+      - "127.0.0.1:39181:8081"
+      - "127.0.0.1:39182:8082"

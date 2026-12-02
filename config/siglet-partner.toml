@@ -1,0 +1,11 @@
+# siglet as the partner's data plane (the third participant) (Data Plane Signaling). It issues the access tokens of pull transfers;
+# the data endpoint is tx-data-proxy, which verifies them with this siglet before it forwards to the backend.
+[[transfer_types]]
+transfer_type = "HttpData-PULL"
+endpoint_type = "HTTP"
+token_source = "provider"
+endpoint = "http://tx-data-proxy:8080/partner"
+
+# partner side: the provider's refresh endpoint is plain HTTP inside compose
+[token.refresh_endpoint_policy]
+allow_http = true

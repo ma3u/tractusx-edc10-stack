@@ -1,0 +1,116 @@
+#  Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+#  See the NOTICE file(s) distributed with this work for additional
+#  information regarding copyright ownership.
+#
+#  This program and the accompanying materials are made available under the
+#  terms of the Apache License, Version 2.0 which is available at
+#  https://www.apache.org/licenses/LICENSE-2.0.
+#
+#  SPDX-License-Identifier: Apache-2.0
+
+kind: test
+syntax: v1-alpha
+
+id: unreleased-partner-visibility
+namespace: cx0126-unreleased-partner
+
+metadata:
+  name: "specificAssetIds visibility (TC-17) for a partner without a release"
+  version: "1.0"
+  description: >
+    Run as the partner (env.unauthorized_bpn). The data plane sets the Edc-Bpn header from the
+    partner's token; a header the client sends is not forwarded, so the partner cannot pose as
+    another BPN.
+
+execution:
+  - id: pull_dtr
+    uses: connector/consumer/pull_data_filtered
+    name: The partner discovers the registry offer, negotiates, and obtains an EDR
+    with:
+      filters:
+        - operand_left: "'http://purl.org/dc/terms/type'.'@id'"
+          operator: "="
+          operand_right: "https://w3id.org/catenax/taxonomy#DigitalTwinRegistry"
+      expected_policies: "${{ env.usage_policy }}"
+    returns:
+      edr_token: { type: string, class: AuthToken }
+      dataplane_url: { type: string, class: DataplaneUrl }
+    validate:
+      - uses: validate/assert
+        name: "the registry access policy admits the partner"
+        with: { input: edr_token, operator: not_null }
+
+  - id: encode_twin_id
+    uses: util/base64
+    name: base64url-encode the part type twin id
+    with:
+      input: "${{ env.shell_descriptor_id }}"
+      url_safe: true
+    returns:
+      value: { type: string }
+
+  - id: fetch_twin
+    uses: connector/dataplane/http_request
+    name: Read the part type twin as the partner, claiming the consumer's BPN in a header
+    with:
+      method: GET
+      dataplane_url: "${{ execution.pull_dtr.dataplane_url }}"
+      path: "/shell-descriptors/${{ execution.encode_twin_id.value }}"
+      edr_token: "${{ execution.pull_dtr.edr_token }}"
+      headers:
+        Accept: application/json
+        Edc-Bpn: BPNL000000000002
+    returns:
+      status_code: { type: integer, class: StatusCode }
+      response_body: { type: object, class: ResponseBody }
+    validate:
+      - uses: validate/assert
+        name: "the registry returns the twin (HTTP 200)"
+        with: { input: status_code, operator: equals, value: 200 }
+      - uses: validate/schema
+        name: "TC-17: the partner sees only public specificAssetIds, and no manufacturerPartId"
+        with:
+          input: response_body
+          schema:
+            type: object
+            properties:
+              specificAssetIds:
+                type: array
+                items:
+                  type: object
+                  not:
+                    required: [name]
+                    properties: { name: { const: manufacturerPartId } }
+                  properties:
+                    externalSubjectId:
+                      type: object
+                      properties:
+                        keys:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              value: { enum: [PUBLIC_READABLE, "${{ env.unauthorized_bpn }}"] }
+
+  - id: lookup_by_restricted_id
+    uses: digital-twin-registry/consumer/dataplane/lookup_shell
+    name: "TC-17: look the twin up by the manufacturerPartId released to the consumer only"
+    with:
+      dataplane_url: "${{ execution.pull_dtr.dataplane_url }}"
+      edr_token: "${{ execution.pull_dtr.edr_token }}"
+      specific_asset_ids:
+        - name: manufacturerPartId
+          value: "${{ env.unique_id_push_manufacturer_part_id }}"
+      headers:
+        Accept: application/json
+        Edc-Bpn: BPNL000000000002
+    returns:
+      status_code: { type: integer, class: StatusCode }
+      shell_ids: { type: array, class: ShellIds }
+    validate:
+      - uses: validate/assert
+        with: { input: status_code, operator: equals, value: 200 }
+      - uses: validate/assert
+        name: "TC-17: the partner does not find the twin by an id not released to it"
+        with: { input: shell_ids, operator: not_contains, value: "${{ env.shell_descriptor_id }}" }

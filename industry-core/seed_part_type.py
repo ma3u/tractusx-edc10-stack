@@ -121,6 +121,8 @@ def main():
     p.add_argument("--provider-bpn", required=True)
     p.add_argument("--consumer-bpn", required=True)
     p.add_argument("--other-bpn", default="BPNL000000000099", help="a customer other than the consumer (TC-17)")
+    p.add_argument("--partner-bpn", default="", help="a partner that may use the registry but has no twin ids released "
+                   "(TC-17 from the unreleased side); without it the registry is offered to the consumer only")
     p.add_argument("--base-config", required=True, help="TestLab run config to extend")
     p.add_argument("--out", required=True, help="where to write the CX-0126 run config")
     args = p.parse_args()
@@ -128,7 +130,7 @@ def main():
     run = format(int(time.time()), "x")
     twin, instance, submodel = (f"urn:uuid:{uuid.uuid4()}" for _ in range(3))
     part = f"CX0126-PART-{run.upper()}"
-    ids = {k: f"{PREFIX}{k}-{run}" for k in ("dtr", "pti", "access", "dtr-usage", "pti-usage", "dtr-contract", "pti-contract")}
+    ids = {k: f"{PREFIX}{k}-{run}" for k in ("dtr", "pti", "access", "dtr-access", "dtr-usage", "pti-usage", "dtr-contract", "pti-contract")}
     owner = {"Edc-Bpn": args.owner_bpn}
 
     provider = Provider(args)
@@ -158,7 +160,11 @@ def main():
                                               membership, framework])
     provider.policy(ids["pti-usage"], "use", [membership, framework,
                                               {"leftOperand": "UsagePurpose", "operator": "isAnyOf", "rightOperand": ["cx.core.industrycore:1"]}])
-    provider.contract(ids["dtr-contract"], ids["access"], ids["dtr-usage"], ids["dtr"])
+    # the registry is open to every partner named here; which twin ids a partner sees is the registry's decision
+    provider.policy(ids["dtr-access"], "access", [membership, framework,
+                                                  {"leftOperand": "BusinessPartnerNumber", "operator": "isAnyOf",
+                                                   "rightOperand": [b for b in (args.consumer_bpn, args.partner_bpn) if b]}])
+    provider.contract(ids["dtr-contract"], ids["dtr-access"], ids["dtr-usage"], ids["dtr"])
     provider.contract(ids["pti-contract"], ids["access"], ids["pti-usage"], ids["pti"])
 
     public = external_subject("PUBLIC_READABLE")
@@ -196,7 +202,7 @@ def main():
         f.write(base + f"""
   # --- CX-0126 Part Type TCK: data seeded by edc-1.0-stack/industry-core/seed_part_type.py (run {run}) ---
   valid_bpn: {args.consumer_bpn}
-  unauthorized_bpn: BPNL00000000NONE
+  unauthorized_bpn: {args.partner_bpn or 'BPNL00000000NONE'}
   shell_descriptor_id: {twin}
   shell_descriptor_id_part_instance: {instance}
   digital_twin_type_filter:

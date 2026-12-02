@@ -12,6 +12,8 @@
 #
 # Seeds Industry Core part type data on the provider (industry-core/seed_part_type.py) and runs the CX-0126
 # Industry Core: Part Type TCK (repos/tractusx-testlab/docs/examples/industry-core-part-type-v2.1.1) against this stack.
+# Then runs industry-core/cx0126-partner, TC-17 from the side of the partner (Charlie) that the registry admits but
+# no part id is released to: the published TCK leaves it out, since it needs a second engine connector.
 # Needs ./stack.sh up first and the runner image of ./tck.sh. The TCK is "all rights reserved": run it locally only.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -26,10 +28,20 @@ python3 industry-core/seed_part_type.py --api v4 \
   --management http://localhost:19181/management --dtr http://localhost:14243/api/v3 --dtr-internal http://dtr:4243/api/v3 \
   --data-server http://localhost:19080 --data-server-internal http://submodelserver:8080 \
   --dataplane-public http://tx-data-proxy:8080/provider --dsp http://provider:8082/api/v1/dsp/2025-1 \
-  --owner-bpn BPNL000000000001 --provider-bpn BPNL000000000001 --consumer-bpn BPNL000000000002 \
+  --owner-bpn BPNL000000000001 --provider-bpn BPNL000000000001 --consumer-bpn BPNL000000000002 --partner-bpn BPNL000000000003 \
   --base-config "$ROOT/practice/edc10-run-config.yaml" --out "$LOGS/run-config.yaml"
 
 docker --context orbstack run --rm --network tx-edc10_default \
   -v "$TCK":/tck:ro -v "$LOGS":/logs "$IMAGE" \
   sh -c "cp -r /tck /work/cx0126 && cd /work/cx0126 && testlab validate index.yaml >/dev/null && testlab compile index.yaml -o /tmp/cx0126.tck >/dev/null \
     && testlab run /tmp/cx0126.tck --config /logs/run-config.yaml --yes --logs-dir /logs --data-dir /logs/data"
+
+# TC-17 as the partner: the engine connector is the partner's, the SUT stays the provider
+mkdir -p "$LOGS/partner"
+docker --context orbstack run --rm --network tx-edc10_default \
+  -v "$PWD/industry-core/cx0126-partner":/suite:ro -v "$LOGS":/logs "$IMAGE" \
+  sh -c "cp -r /suite /work/partner && cd /work/partner && testlab validate index.yaml >/dev/null && testlab compile index.yaml -o /tmp/partner.tck >/dev/null \
+    && testlab run /tmp/partner.tck --config /logs/run-config.yaml --yes --logs-dir /logs/partner --data-dir /logs/partner/data \
+       --var infrastructure.engine.connector.management_url=http://partner:8081/management \
+       --var infrastructure.engine.connector.dsp_url=http://partner:8082/api/v1/dsp/2025-1 \
+       --var infrastructure.engine.connector.participant_id=did:web:identityhub%3A7083:partner"

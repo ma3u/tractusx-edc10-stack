@@ -1,0 +1,99 @@
+#  Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+#  See the NOTICE file(s) distributed with this work for additional
+#  information regarding copyright ownership.
+#
+#  This program and the accompanying materials are made available under the
+#  terms of the Apache License, Version 2.0 which is available at
+#  https://www.apache.org/licenses/LICENSE-2.0.
+#
+#  SPDX-License-Identifier: Apache-2.0
+#
+# CX-0126 TC-17 from the other side: a partner the provider let into its registry, but released no part ids to.
+# The published TCK (repos/tractusx-testlab/docs/examples/industry-core-part-type-v2.1.1) leaves this check out,
+# because it needs a second engine connector. Here the engine is the stack's partner connector (Charlie,
+# BPNL000000000003); ../cx0126.sh runs it with the engine variables pointed at it.
+
+kind: tck
+syntax: v1-alpha
+
+id: cx0126-unreleased-partner
+
+metadata:
+  name: "CX-0126 TC-17: a partner without a release sees no restricted specificAssetIds"
+  version: "1.0"
+  description: >
+    The provider's registry access policy admits the partner, but no specificAssetId of the
+    part type twin is released to it. The partner sees only public specificAssetIds and cannot
+    find the twin by the manufacturerPartId released to others.
+  authors:
+    - name: Matthias Buchhorn
+  copyright_holders:
+    - "2026 Contributors to the Eclipse Foundation"
+  license: Apache-2.0
+  standards:
+    - id: CX-0126
+      version: "2.1.1"
+  tags:
+    - IndustryCore
+    - PartType
+
+dataspace:
+  ecosystem: Catena-X
+  version: saturn
+
+infrastructure:
+  engine:
+    connector:
+      required: true
+      standard:
+        id: CX-0018
+        version: "4.1.1"
+  sut:
+    connector:
+      required: true
+
+env:
+  variables:
+    - id: unauthorized_bpn
+      uses: variable/type/string
+      with: { source: input, scope: engine }
+      returns:
+        value: { type: string }
+
+    - id: shell_descriptor_id
+      uses: variable/type/string
+      with: { source: input, scope: sut }
+      returns:
+        value: { type: string }
+
+    # the manufacturerPartId of the twin, released to the consumer only
+    - id: unique_id_push_manufacturer_part_id
+      uses: variable/type/string
+      with: { source: input, scope: sut }
+      returns:
+        value: { type: string }
+
+    - id: usage_policy
+      uses: config/connector/policy
+      name: usage_policy
+      with:
+        value: |
+          {
+            "permission": [{
+              "action": "use",
+              "constraint": [{ "and": [
+                { "leftOperand": "UsagePurpose", "operator": "isAnyOf", "rightOperand": "cx.core.digitalTwinRegistry:1" },
+                { "leftOperand": "Membership", "operator": "eq", "rightOperand": "active" },
+                { "leftOperand": "FrameworkAgreement", "operator": "eq", "rightOperand": "DataExchangeGovernance:1.0" }
+              ]}]
+            }],
+            "prohibition": [],
+            "obligation": []
+          }
+      returns:
+        value: { type: object, class: Policy }
+
+tests:
+  - id: validate_unreleased_partner_visibility.yaml
+    name: "specificAssetIds visibility (TC-17) for a partner without a release"

@@ -1,8 +1,10 @@
 .secrets/
 config/provider.properties
 config/consumer.properties
+config/partner.properties
 jars/
 runtimes/**/build/
 runtimes/.gradle/
 logs/
 config/ichub-configuration.yml
+runtimes/*/bin/
