@@ -13,12 +13,15 @@ Seeds Industry Core part type data (CX-0126) on a provider and writes the TestLa
 
 On the provider it creates, with fresh ids per run:
   - a PartTypeInformation 1.0.0 submodel in the submodel server
-  - two assets: the Digital Twin Registry (dct:type cx-taxo:DigitalTwinRegistry) and the submodel
+  - assets: the Digital Twin Registry (dct:type cx-taxo:DigitalTwinRegistry) and one per submodel
   - an access policy (Membership, DataExchangeGovernance, the consumer's BPN) and two usage policies
     (cx.core.digitalTwinRegistry:1, cx.core.industrycore:1), and one contract definition per asset
   - two twins in the registry: a PartType twin with the PartTypeInformation submodel descriptor (and a customerPartId
     released to another customer only), and a PartInstance
     twin of a part of that type (TC-16 checks it never shows up in a digitalTwinType=PartType search)
+  - a bill of material as planned: a second PartType twin, a child part built into the first one twice, with its own
+    PartTypeInformation and SingleLevelUsageAsPlanned 2.0.0, and SingleLevelBomAsPlanned 3.0.0 on the first twin
+    (each aspect is a submodel, an asset and a contract of its own, offered like PartTypeInformation)
 Earlier registry offers of this script are withdrawn first, so the catalog holds exactly one registry offer.
 
 Runs with the standard library only, wherever the provider's URLs resolve (on the host for the EDC 1.0 stack, in a pod
@@ -41,6 +44,8 @@ import urllib.request
 import uuid
 
 PTI = "urn:samm:io.catenax.part_type_information:1.0.0#PartTypeInformation"
+BOM = "urn:samm:io.catenax.single_level_bom_as_planned:3.0.0#SingleLevelBomAsPlanned"
+USAGE = "urn:samm:io.catenax.single_level_usage_as_planned:2.0.0#SingleLevelUsageAsPlanned"
 EDC = "https://w3id.org/edc/v0.0.1/ns/"
 POLICY_CONTEXT = ["https://w3id.org/catenax/2025/9/policy/odrl.jsonld", "https://w3id.org/catenax/2025/9/policy/context.jsonld"]
 PREFIX = "cx0126-"
@@ -128,30 +133,18 @@ def main():
     args = p.parse_args()
 
     run = format(int(time.time()), "x")
-    twin, instance, submodel = (f"urn:uuid:{uuid.uuid4()}" for _ in range(3))
-    part = f"CX0126-PART-{run.upper()}"
-    ids = {k: f"{PREFIX}{k}-{run}" for k in ("dtr", "pti", "access", "dtr-access", "dtr-usage", "pti-usage", "dtr-contract", "pti-contract")}
+    twin, instance, submodel, child = (f"urn:uuid:{uuid.uuid4()}" for _ in range(4))
+    part, child_part = f"CX0126-PART-{run.upper()}", f"CX0126-SCREW-{run.upper()}"
+    ids = {k: f"{PREFIX}{k}-{run}" for k in ("dtr", "access", "dtr-access", "dtr-usage", "pti-usage", "dtr-contract")}
     owner = {"Edc-Bpn": args.owner_bpn}
 
     provider = Provider(args)
     provider.withdraw_earlier_registry_offers()
 
-    call("POST", f"{args.data_server.rstrip('/')}/{submodel}", {
-        "catenaXId": twin,
-        "partTypeInformation": {"manufacturerPartId": part, "nameAtManufacturer": "Sensor housing",
-                                "partClassification": [{"classificationStandard": "IEC", "classificationID": "61360-2:2012",
-                                                        "classificationDescription": "Generic part classification"}]},
-        "partSitesInformationAsPlanned": [{"catenaXsiteId": "BPNS000000000001", "function": "production"}]})
-
     provider.asset(ids["dtr"], {"description": "Digital Twin Registry (CX-0126 seed)",
                                 "http://purl.org/dc/terms/type": {"@id": "https://w3id.org/catenax/taxonomy#DigitalTwinRegistry"},
                                 "https://w3id.org/catenax/ontology/common#version": "3.0"},
                    {"baseUrl": args.dtr_internal, "proxyPath": "true", "proxyQueryParams": "true", "proxyMethod": "true", "proxyBody": "true"})
-    provider.asset(ids["pti"], {"description": f"PartTypeInformation of {part}",
-                                "http://purl.org/dc/terms/type": {"@id": "https://w3id.org/catenax/taxonomy#Submodel"},
-                                "https://admin-shell.io/aas/3/0/HasSemantics/semanticId": {"@id": PTI}},
-                   {"baseUrl": f"{args.data_server_internal.rstrip('/')}/{submodel}", "proxyPath": "false",
-                    "proxyQueryParams": "false", "proxyMethod": "false", "proxyBody": "false"})
     membership = {"leftOperand": "Membership", "operator": "eq", "rightOperand": "active"}
     framework = {"leftOperand": "FrameworkAgreement", "operator": "eq", "rightOperand": "DataExchangeGovernance:1.0"}
     provider.policy(ids["access"], "access", [membership, framework,
@@ -165,10 +158,54 @@ def main():
                                                   {"leftOperand": "BusinessPartnerNumber", "operator": "isAnyOf",
                                                    "rightOperand": [b for b in (args.consumer_bpn, args.partner_bpn) if b]}])
     provider.contract(ids["dtr-contract"], ids["dtr-access"], ids["dtr-usage"], ids["dtr"])
-    provider.contract(ids["pti-contract"], ids["access"], ids["pti-usage"], ids["pti"])
+
+    href_base = (args.dataplane_public or args.dsp).rstrip("/")
+
+    def aspect(key, semantic_id, id_short, payload, submodel_id=None):
+        """An aspect of a twin: its submodel in the submodel server, an asset and a contract, and the descriptor."""
+        submodel_id = submodel_id or f"urn:uuid:{uuid.uuid4()}"
+        asset_id = ids.setdefault(key, f"{PREFIX}{key}-{run}")
+        call("POST", f"{args.data_server.rstrip('/')}/{submodel_id}", payload)
+        provider.asset(asset_id, {"description": f"{id_short} ({PREFIX}seed {run})",
+                                  "http://purl.org/dc/terms/type": {"@id": "https://w3id.org/catenax/taxonomy#Submodel"},
+                                  "https://admin-shell.io/aas/3/0/HasSemantics/semanticId": {"@id": semantic_id}},
+                       {"baseUrl": f"{args.data_server_internal.rstrip('/')}/{submodel_id}", "proxyPath": "false",
+                        "proxyQueryParams": "false", "proxyMethod": "false", "proxyBody": "false"})
+        provider.contract(f"{PREFIX}{key}-contract-{run}", ids["access"], ids["pti-usage"], asset_id)
+        return {
+            "id": submodel_id, "idShort": id_short,
+            "semanticId": {"type": "ExternalReference", "keys": [{"type": "GlobalReference", "value": semantic_id}]},
+            "endpoints": [{"interface": "SUBMODEL-3.0", "protocolInformation": {
+                "href": f"{href_base}/{submodel_id}/submodel", "endpointProtocol": "HTTP", "endpointProtocolVersion": ["1.1"],
+                "subprotocol": "DSP", "subprotocolBody": f"id={asset_id};dspEndpoint={args.dsp}",
+                "subprotocolBodyEncoding": "plain", "securityAttributes": [{"type": "NONE", "key": "NONE", "value": "NONE"}]}}]}
+
+    def part_type_information(catena_x_id, part_id, name, key, submodel_id=None):
+        return aspect(key, PTI, "PartTypeInformation", {
+            "catenaXId": catena_x_id,
+            "partTypeInformation": {"manufacturerPartId": part_id, "nameAtManufacturer": name,
+                                    "partClassification": [{"classificationStandard": "IEC", "classificationID": "61360-2:2012",
+                                                            "classificationDescription": "Generic part classification"}]},
+            "partSitesInformationAsPlanned": [{"catenaXsiteId": "BPNS000000000001", "function": "production"}]}, submodel_id)
+
+    created = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
+    quantity = {"value": 2.0, "unit": "unit:piece"}
+    validity = {"validFrom": "2026-01-01T00:00:00.000Z", "validTo": "2030-12-31T23:59:59.000Z"}
+    parent_descriptors = [
+        part_type_information(twin, part, "Sensor housing", "pti", submodel),
+        aspect("bom", BOM, "SingleLevelBomAsPlanned", {
+            "catenaXId": twin,
+            "childItems": [{"catenaXId": child, "quantity": quantity, "businessPartner": args.provider_bpn,
+                            "createdOn": created, "lastModifiedOn": created, "validityPeriod": validity}]})]
+    child_descriptors = [
+        part_type_information(child, child_part, "Sensor housing screw", "child-pti"),
+        aspect("usage", USAGE, "SingleLevelUsageAsPlanned", {
+            "catenaXId": child,
+            "parentItems": [{"catenaXId": twin, "quantity": quantity, "businessPartner": args.provider_bpn,
+                             "createdOn": created, "lastModifiedOn": created, "validityPeriod": validity}],
+            "customers": [args.consumer_bpn]})]
 
     public = external_subject("PUBLIC_READABLE")
-    href_base = (args.dataplane_public or args.dsp).rstrip("/")
     call("POST", f"{args.dtr.rstrip('/')}/shell-descriptors", {
         "id": twin, "idShort": f"sensor-housing-{run}", "globalAssetId": twin,
         "specificAssetIds": [
@@ -179,13 +216,15 @@ def main():
             {"name": "digitalTwinType", "value": "PartType", "externalSubjectId": public},
             # released to another customer only: TC-17 checks the consumer does not see it
             {"name": "customerPartId", "value": f"OTHER-{run.upper()}", "externalSubjectId": external_subject(args.other_bpn)}],
-        "submodelDescriptors": [{
-            "id": submodel, "idShort": "PartTypeInformation",
-            "semanticId": {"type": "ExternalReference", "keys": [{"type": "GlobalReference", "value": PTI}]},
-            "endpoints": [{"interface": "SUBMODEL-3.0", "protocolInformation": {
-                "href": f"{href_base}/{submodel}/submodel", "endpointProtocol": "HTTP", "endpointProtocolVersion": ["1.1"],
-                "subprotocol": "DSP", "subprotocolBody": f"id={ids['pti']};dspEndpoint={args.dsp}",
-                "subprotocolBodyEncoding": "plain", "securityAttributes": [{"type": "NONE", "key": "NONE", "value": "NONE"}]}}]}]},
+        "submodelDescriptors": parent_descriptors},
+        owner)
+    call("POST", f"{args.dtr.rstrip('/')}/shell-descriptors", {
+        "id": child, "idShort": f"sensor-housing-screw-{run}", "globalAssetId": child,
+        "specificAssetIds": [
+            {"name": "manufacturerId", "value": args.provider_bpn, "externalSubjectId": external_subject(args.consumer_bpn)},
+            {"name": "manufacturerPartId", "value": child_part, "externalSubjectId": external_subject(args.consumer_bpn)},
+            {"name": "digitalTwinType", "value": "PartType", "externalSubjectId": public}],
+        "submodelDescriptors": child_descriptors},
         owner)
     call("POST", f"{args.dtr.rstrip('/')}/shell-descriptors", {
         "id": instance, "idShort": f"sensor-housing-{run}-sn1", "globalAssetId": instance,
@@ -215,9 +254,12 @@ def main():
   unique_id_push_manufacturer_id: {args.provider_bpn}
   unique_id_push_manufacturer_part_id: {part}
   unique_id_push_part_instance_id: SN-{run.upper()}-1
+  # bill of material as planned (industry-core/cx0126-planned)
+  child_shell_descriptor_id: {child}
+  child_manufacturer_part_id: {child_part}
 """)
     print(json.dumps({"run": run, "part_type_twin": twin, "part_instance_twin": instance, "part": part,
-                      "registry_asset": ids["dtr"], "submodel_asset": ids["pti"], "config": args.out}))
+                      "child_part_type_twin": child, "child_part": child_part, "registry_asset": ids["dtr"], "submodel_asset": ids["pti"], "config": args.out}))
 
 
 if __name__ == "__main__":

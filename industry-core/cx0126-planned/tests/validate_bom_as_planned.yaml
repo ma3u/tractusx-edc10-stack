@@ -1,0 +1,174 @@
+#  Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+#  See the NOTICE file(s) distributed with this work for additional
+#  information regarding copyright ownership.
+#
+#  This program and the accompanying materials are made available under the
+#  terms of the Apache License, Version 2.0 which is available at
+#  https://www.apache.org/licenses/LICENSE-2.0.
+#
+#  SPDX-License-Identifier: Apache-2.0
+
+kind: test
+syntax: v1-alpha
+
+id: bom-as-planned
+namespace: cx0126-bom-as-planned
+
+metadata:
+  name: "SingleLevelBomAsPlanned 3.0.0 of the parent part type"
+  version: "1.0"
+  description: >
+    The parent twin offers SingleLevelBomAsPlanned; the payload matches the aspect model, names the twin,
+    and its child is a part type twin in the registry.
+
+execution:
+  - id: pull_dtr
+    uses: connector/consumer/pull_data_filtered
+    name: Discover the Digital Twin Registry offer, negotiate, and obtain an EDR
+    with:
+      filters:
+        - operand_left: "'http://purl.org/dc/terms/type'.'@id'"
+          operator: "="
+          operand_right: "https://w3id.org/catenax/taxonomy#DigitalTwinRegistry"
+      expected_policies: "${{ env.usage_policy }}"
+    returns:
+      edr_token: { type: string, class: AuthToken }
+      dataplane_url: { type: string, class: DataplaneUrl }
+    validate:
+      - uses: validate/assert
+        with: { input: edr_token, operator: not_null }
+
+  - id: encode_twin_id
+    uses: util/base64
+    name: base64url-encode the twin id
+    with:
+      input: "${{ env.shell_descriptor_id }}"
+      url_safe: true
+    returns:
+      value: { type: string }
+
+  - id: fetch_twin
+    uses: connector/dataplane/http_request
+    name: Read the twin through the data plane
+    with:
+      method: GET
+      dataplane_url: "${{ execution.pull_dtr.dataplane_url }}"
+      path: "/shell-descriptors/${{ execution.encode_twin_id.value }}"
+      edr_token: "${{ execution.pull_dtr.edr_token }}"
+      headers: { Accept: application/json }
+    returns:
+      status_code: { type: integer, class: StatusCode }
+      response_body: { type: object, class: ResponseBody }
+    validate:
+      - uses: validate/assert
+        with: { input: status_code, operator: equals, value: 200 }
+
+  - id: aspect_body
+    uses: util/json_path_extract
+    name: The subprotocolBody of the twin's SingleLevelBomAsPlanned endpoint
+    with:
+      input: "${{ execution.fetch_twin.response_body }}"
+      path: "submodelDescriptors[semanticId.keys.value='${{ env.bom_semantic_id }}'].endpoints[interface='SUBMODEL-3.0'].protocolInformation.subprotocolBody"
+    returns:
+      value: { type: string }
+    validate:
+      - uses: validate/assert
+        name: "the twin has a SUBMODEL-3.0 endpoint for SingleLevelBomAsPlanned"
+        with: { input: value, operator: not_empty }
+
+  - id: aspect_href
+    uses: util/json_path_extract
+    name: The href of the twin's SingleLevelBomAsPlanned endpoint
+    with:
+      input: "${{ execution.fetch_twin.response_body }}"
+      path: "submodelDescriptors[semanticId.keys.value='${{ env.bom_semantic_id }}'].endpoints[interface='SUBMODEL-3.0'].protocolInformation.href"
+    returns:
+      value: { type: string }
+
+  - id: aspect_asset_id
+    uses: util/parse_kv
+    name: The asset id in the subprotocolBody
+    with: { input: "${{ execution.aspect_body.value }}", select: id }
+    returns:
+      value: { type: string }
+
+  - id: aspect_dsp_endpoint
+    uses: util/parse_kv
+    name: The DSP endpoint in the subprotocolBody
+    with: { input: "${{ execution.aspect_body.value }}", select: dspEndpoint }
+    returns:
+      value: { type: string }
+
+  - id: pull_aspect
+    uses: connector/consumer/pull_data_filtered
+    name: Negotiate the SingleLevelBomAsPlanned asset at the DSP endpoint the twin names
+    with:
+      counter_party_address: "${{ execution.aspect_dsp_endpoint.value }}"
+      filters:
+        - operand_left: "https://w3id.org/edc/v0.0.1/ns/id"
+          operator: "="
+          operand_right: "${{ execution.aspect_asset_id.value }}"
+      expected_policies: "${{ env.industry_core_usage_policy }}"
+    returns:
+      edr_token: { type: string, class: AuthToken }
+      asset_id: { type: string }
+    validate:
+      - uses: validate/assert
+        name: "the asset the twin names is offered under the Industry Core usage policy"
+        with: { input: asset_id, operator: equals, value: "${{ execution.aspect_asset_id.value }}" }
+
+  - id: fetch_aspect
+    uses: connector/dataplane/http_request
+    name: Fetch SingleLevelBomAsPlanned at the descriptor's href
+    with:
+      method: GET
+      dataplane_url: "${{ execution.aspect_href.value }}"
+      edr_token: "${{ execution.pull_aspect.edr_token }}"
+      headers: { Accept: application/json }
+    returns:
+      status_code: { type: integer, class: StatusCode }
+      response_body: { type: object, class: ResponseBody }
+    validate:
+      - uses: validate/assert
+        name: "SingleLevelBomAsPlanned is delivered (HTTP 200)"
+        with: { input: status_code, operator: equals, value: 200 }
+      - uses: validate/schema
+        name: "the payload matches the SingleLevelBomAsPlanned 3.0.0 aspect model"
+        with:
+          input: response_body
+          schema: "${{ env.schemas.bom_as_planned }}"
+      - uses: validate/field
+        name: "catenaXId is the twin's id"
+        with: { input: response_body, path: catenaXId, operator: equals, value: "${{ env.shell_descriptor_id }}" }
+      - uses: validate/field
+        name: "the child item is the child part type twin"
+        with: { input: response_body, path: childItems.0.catenaXId, operator: equals, value: "${{ env.child_shell_descriptor_id }}" }
+
+  - id: encode_child_id
+    uses: util/base64
+    name: base64url-encode the child's id from the bill of material
+    with:
+      input: "${{ env.child_shell_descriptor_id }}"
+      url_safe: true
+    returns:
+      value: { type: string }
+
+  - id: fetch_child_twin
+    uses: connector/dataplane/http_request
+    name: The child is a part type twin in the registry
+    with:
+      method: GET
+      dataplane_url: "${{ execution.pull_dtr.dataplane_url }}"
+      path: "/shell-descriptors/${{ execution.encode_child_id.value }}"
+      edr_token: "${{ execution.pull_dtr.edr_token }}"
+      headers: { Accept: application/json }
+    returns:
+      status_code: { type: integer, class: StatusCode }
+      response_body: { type: object, class: ResponseBody }
+    validate:
+      - uses: validate/assert
+        with: { input: status_code, operator: equals, value: 200 }
+      - uses: validate/field
+        name: "the child twin is a PartType"
+        with: { input: response_body, path: "specificAssetIds[name=digitalTwinType].value", operator: equals, value: PartType }
