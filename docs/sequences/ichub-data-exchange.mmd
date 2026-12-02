@@ -1,0 +1,60 @@
+%% Industry Core data exchange through the Industry Core Hub on EDC 1.0 (./ichub-journey.sh)
+sequenceDiagram
+    autonumber
+    actor U as User (ichub-journey.sh)
+    participant HUB as Industry Core Hub
+    participant DISC as discovery-mock
+    participant CEDC as Alice's connector (consumer)
+    participant WAL as IdentityHub + BDRS
+    participant PEDC as Bob's connector (provider-gw)
+    participant DP as siglet + tx-data-proxy
+    participant DTR as Bob's Digital Twin Registry
+
+    Note over U,DTR: Provider side: Bob shares a part type with Alice
+    U->>HUB: POST /v1/partner-management/business-partner (Alice, BPNL…02)
+    U->>HUB: POST /v1/part-management/catalog-part (manufacturerPartId)
+    U->>HUB: POST /v1/share/catalog-part (Alice, customerPartId)
+    HUB->>HUB: generate PartTypeInformation, SingleLevelBomAsPlanned, SingleLevelUsageAsPlanned
+    HUB->>PEDC: Management API v4: assets, policies, contract definitions (registry + 3 aspects)
+    HUB->>DTR: POST /shell-descriptors (shell + 3 submodel descriptors, customerPartId for BPNL…02 only)
+    HUB-->>U: twin with 3 aspects
+
+    Note over U,DTR: Consumer side: find Bob's registry by BPN
+    U->>HUB: POST /v1/discover/registries {counterPartyId: BPNL…01}
+    HUB->>DISC: token, Discovery Finder, EDC Discovery (BPNL…01)
+    DISC-->>HUB: DSP base URL http://provider-gw:8080/api/v1/dsp
+    HUB->>CEDC: POST /v4/connectordiscovery/dspversionparams
+    CEDC->>PEDC: GET /.well-known/dspace-version
+    CEDC-->>HUB: DSP 2025-1 address, Bob's DID
+    HUB->>CEDC: POST /v4/catalog/request (dct:type DigitalTwinRegistry)
+    CEDC->>WAL: STS: self-issued token with access token
+    CEDC->>PEDC: DSP CatalogRequestMessage + token
+    PEDC->>WAL: DCP presentation query (Alice's CredentialService), BDRS: DID → BPN
+    WAL-->>PEDC: VCDM 2.0 presentation (Membership, BPN, DataExchangeGovernance)
+    PEDC-->>CEDC: catalog filtered by the access policy
+    CEDC-->>HUB: registry offer(s)
+
+    Note over U,DTR: Find the twin by part number
+    U->>HUB: POST /v1/discover/shells {manufacturerPartId}
+    HUB->>CEDC: POST /v4/edrs (negotiation + transfer, registry offer)
+    CEDC->>PEDC: DSP ContractRequest … Agreement, TransferRequest
+    PEDC->>DP: Data Plane Signaling: start, siglet issues the access token
+    CEDC-->>HUB: EDR (endpoint + token)
+    HUB->>DP: POST /lookup/shellsByAssetLink, GET /shell-descriptors/{id} (Bearer EDR token)
+    DP->>DP: verify token with siglet, add Edc-Bpn: BPNL…02
+    DP->>DTR: forward to the asset's baseUrl
+    DTR-->>HUB: twin as Alice may see it (customerPartId included)
+    HUB-->>U: shell descriptor
+
+    Note over U,DTR: Read the three aspects
+    U->>HUB: POST /v1/discover/shell/submodels {id, governance per aspect}
+    loop PartTypeInformation, SingleLevelBomAsPlanned, SingleLevelUsageAsPlanned
+        HUB->>CEDC: catalog request + POST /v4/edrs (asset id from subprotocolBody)
+        CEDC->>PEDC: DSP negotiation + transfer (usage policy checked against governance)
+        CEDC-->>HUB: EDR
+        HUB->>DP: GET {href} (Bearer EDR token)
+        DP->>HUB: forward to Bob's /v1/submodel-dispatcher/…
+        HUB-->>DP: aspect document
+        DP-->>HUB: aspect document
+    end
+    HUB-->>U: 3 submodels (same catenaXId)

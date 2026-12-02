@@ -50,7 +50,7 @@ Status of 1 Dec 2026. All fixes are local commits under the ma3u identity; nothi
 - [x] **Bruno E2E for the Industry Core** (`bruno/tractusx-edc10-industry-core`, in the Bruno app's workspace)
   - [x] Positive journey and 8 refusals: 38 requests, 73 tests, in Bruno's safe script mode
   - [x] Steps 02-Consume/04 and /10 work when sent on their own (`5960ad5`)
-  - [ ] Same fix for the data exchange collection (`bruno/tractusx-edc10-data-exchange`)
+  - [x] Same fix for the data exchange collection (`bruno/tractusx-edc10-data-exchange`, commit `d2838d0`)
 - [x] **Security: vulnerability scan and critical fixes** ([SECURITY.md](SECURITY.md))
   - [x] All images and jars scanned (`./security-scan.sh`): 21 critical → 2, and both remaining ones are not exploitable
   - [x] CVE-2026-126086 checked: its fixes are in EDC 1.0.0-RC8 and in EDC 0.18.2 (BDRS)
@@ -63,9 +63,9 @@ Status of 1 Dec 2026. All fixes are local commits under the ma3u identity; nothi
   - [x] DSP TCK 1.0.3: 65/65
   - [x] DCP TCK 1.2.2, verifier suite (the connector's DCP verification): 22/22
   - [ ] DCP TCK credential service and issuer suites against IdentityHub and IssuerService
-- [x] **Documentation** ([docs/industry-core-on-edc10.md](docs/industry-core-on-edc10.md)): BPMN of the onboarding
-  and of the ICHub data exchange, test results, security
-  - [ ] Screenshots of the Industry Core collection in the Bruno app
+- [x] **Documentation** ([docs/industry-core-on-edc10.md](docs/industry-core-on-edc10.md)): sequence diagrams of the
+  onboarding and of the ICHub data exchange, test results, security
+  - [x] Screenshots of the Industry Core collection in the Bruno app ([docs/screenshots](docs/screenshots))
 
 ## Results
 

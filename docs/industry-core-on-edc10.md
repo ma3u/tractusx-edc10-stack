@@ -27,10 +27,53 @@ It complements:
 creates the issuer, both participant contexts with keys, DIDs and STS accounts, issues the three credentials over
 DCP, registers each BPN in BDRS, starts the connectors and registers their data planes.
 
-![Onboarding of the participants](bpmn/onboarding.svg)
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Op as Operator (stack.sh)
+    participant IS as IssuerService 1.0
+    participant DB as PostgreSQL (attestations)
+    participant IH as IdentityHub 1.0
+    participant BDRS as BDRS
+    participant EDC as Connector (EDC 1.0)
+    participant DP as siglet / tx-data-proxy
 
-BPMN 2.0 source: [`bpmn/onboarding.bpmn`](bpmn/onboarding.bpmn). It opens in any BPMN modeler (Camunda Modeler,
-bpmn.io), or locally in [`bpmn/viewer.html`](bpmn/viewer.html).
+    Note over Op,IS: Issuer
+    Op->>IS: POST /api/identity/v1/participants (issuer context, IssuerService endpoint)
+    IS-->>Op: issuer DID did:web:issuerservice… published
+    Op->>IS: POST /api/admin/v1/participants/{issuer}/attestations (database attestation)
+    Op->>IS: POST …/credentialdefinitions (Membership, BPN, DataExchangeGovernance)
+
+    loop provider (Bob, BPNL…01) and consumer (Alice, BPNL…02)
+        Note over Op,IH: Participant in the IdentityHub
+        Op->>IH: POST /api/identity/v1/participants (EC key, CredentialService + DSP endpoints)
+        IH-->>Op: participant context, STS client secret
+        Op->>IH: POST …/participants/{ctx}/dids/publish
+        Note over Op,DB: Holder at the issuer
+        Op->>IS: POST /api/admin/v1/participants/{issuer}/holders
+        Op->>DB: INSERT custom_attestation_claims (BPN, membership, governance 1.0)
+        Note over Op,IS: Credentials over DCP (VCDM 2.0 JOSE)
+        Op->>IH: POST …/participants/{ctx}/credentials/request
+        IH->>IS: DCP CredentialRequestMessage (self-issued ID token)
+        IS->>DB: read attestation claims
+        IS->>IH: DCP CredentialMessage: Membership, BPN, DataExchangeGovernance
+        IH-->>IH: store credentials in the wallet
+        Op->>IH: GET …/participants/{ctx}/credentials (wait for 3)
+        Note over Op,BDRS: BPN directory
+        Op->>BDRS: POST /api/management/bpn-directory {bpn, did}
+    end
+
+    Note over Op,EDC: Connectors
+    Op->>EDC: write config/{ctx}.properties (participant id + context, STS client, trusted issuer, BDRS), docker compose up
+    EDC->>IH: resolve own DID document
+    loop provider and consumer
+        Op->>EDC: PUT /management/v4/dataplanes siglet-{ctx} (HttpData-PULL)
+        Op->>EDC: PUT /management/v4/dataplanes tx-pusher-{ctx} (HttpData-PUSH)
+        EDC-)DP: Data Plane Signaling registered (siglet :8081, tx-data-proxy /signaling/{ctx})
+    end
+```
+
+Source: [`sequences/onboarding.mmd`](sequences/onboarding.mmd) (Mermaid; GitHub renders it, `mmdc` exports SVG/PNG).
 
 | Step | Call | Component |
 |---|---|---|
@@ -49,9 +92,69 @@ bpmn.io), or locally in [`bpmn/viewer.html`](bpmn/viewer.html).
 Bob's registry by BPN, finds the twin by part number and reads its three aspects. Every contract and every data
 access goes over the EDC 1.0 connectors.
 
-![Industry Core data exchange through the Industry Core Hub](bpmn/ichub-data-exchange.svg)
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User (ichub-journey.sh)
+    participant HUB as Industry Core Hub
+    participant DISC as discovery-mock
+    participant CEDC as Alice's connector (consumer)
+    participant WAL as IdentityHub + BDRS
+    participant PEDC as Bob's connector (provider-gw)
+    participant DP as siglet + tx-data-proxy
+    participant DTR as Bob's Digital Twin Registry
 
-BPMN 2.0 source: [`bpmn/ichub-data-exchange.bpmn`](bpmn/ichub-data-exchange.bpmn).
+    Note over U,DTR: Provider side: Bob shares a part type with Alice
+    U->>HUB: POST /v1/partner-management/business-partner (Alice, BPNL…02)
+    U->>HUB: POST /v1/part-management/catalog-part (manufacturerPartId)
+    U->>HUB: POST /v1/share/catalog-part (Alice, customerPartId)
+    HUB->>HUB: generate PartTypeInformation, SingleLevelBomAsPlanned, SingleLevelUsageAsPlanned
+    HUB->>PEDC: Management API v4: assets, policies, contract definitions (registry + 3 aspects)
+    HUB->>DTR: POST /shell-descriptors (shell + 3 submodel descriptors, customerPartId for BPNL…02 only)
+    HUB-->>U: twin with 3 aspects
+
+    Note over U,DTR: Consumer side: find Bob's registry by BPN
+    U->>HUB: POST /v1/discover/registries {counterPartyId: BPNL…01}
+    HUB->>DISC: token, Discovery Finder, EDC Discovery (BPNL…01)
+    DISC-->>HUB: DSP base URL http://provider-gw:8080/api/v1/dsp
+    HUB->>CEDC: POST /v4/connectordiscovery/dspversionparams
+    CEDC->>PEDC: GET /.well-known/dspace-version
+    CEDC-->>HUB: DSP 2025-1 address, Bob's DID
+    HUB->>CEDC: POST /v4/catalog/request (dct:type DigitalTwinRegistry)
+    CEDC->>WAL: STS: self-issued token with access token
+    CEDC->>PEDC: DSP CatalogRequestMessage + token
+    PEDC->>WAL: DCP presentation query (Alice's CredentialService), BDRS: DID → BPN
+    WAL-->>PEDC: VCDM 2.0 presentation (Membership, BPN, DataExchangeGovernance)
+    PEDC-->>CEDC: catalog filtered by the access policy
+    CEDC-->>HUB: registry offer(s)
+
+    Note over U,DTR: Find the twin by part number
+    U->>HUB: POST /v1/discover/shells {manufacturerPartId}
+    HUB->>CEDC: POST /v4/edrs (negotiation + transfer, registry offer)
+    CEDC->>PEDC: DSP ContractRequest … Agreement, TransferRequest
+    PEDC->>DP: Data Plane Signaling: start, siglet issues the access token
+    CEDC-->>HUB: EDR (endpoint + token)
+    HUB->>DP: POST /lookup/shellsByAssetLink, GET /shell-descriptors/{id} (Bearer EDR token)
+    DP->>DP: verify token with siglet, add Edc-Bpn: BPNL…02
+    DP->>DTR: forward to the asset's baseUrl
+    DTR-->>HUB: twin as Alice may see it (customerPartId included)
+    HUB-->>U: shell descriptor
+
+    Note over U,DTR: Read the three aspects
+    U->>HUB: POST /v1/discover/shell/submodels {id, governance per aspect}
+    loop PartTypeInformation, SingleLevelBomAsPlanned, SingleLevelUsageAsPlanned
+        HUB->>CEDC: catalog request + POST /v4/edrs (asset id from subprotocolBody)
+        CEDC->>PEDC: DSP negotiation + transfer (usage policy checked against governance)
+        CEDC-->>HUB: EDR
+        HUB->>DP: GET {href} (Bearer EDR token)
+        DP->>HUB: forward to Bob's /v1/submodel-dispatcher/…
+        HUB-->>DP: aspect document
+        DP-->>HUB: aspect document
+    end
+    HUB-->>U: 3 submodels (same catenaXId)
+```
+
+Source: [`sequences/ichub-data-exchange.mmd`](sequences/ichub-data-exchange.mmd).
 
 | # | ICHub API call | What happens on EDC 1.0 |
 |---|---|---|
@@ -150,6 +253,32 @@ The Industry Core collection is organised in five folders. Each request carries 
 | `03-Refusals` | 8 | no token; forged token; unknown twin; part type is no part instance; the id for another customer stays hidden; a partner the twin is not shared with finds nothing; a usage purpose Bob did not offer is refused; an unpublished asset is not in the catalog |
 | `04-Cleanup` | 8 | twin, contract definitions and policies deleted; assets in use by agreements cannot be deleted (409) |
 
+
+### In the Bruno app
+
+Bruno 3.4 on the stack, 2 Dec 2026, environment `edc10-local`.
+
+The runner over the whole collection: 38 of 38 requests pass, from the preflight to the cleanup.
+
+![Runner: 38 of 38 requests pass](screenshots/bruno-runner-38-passed.png)
+
+The collection's documentation (collection settings, *Docs*): roles, journey and how to run it.
+
+![Collection documentation](screenshots/bruno-collection-docs.png)
+
+`02-Consume/06-Read the digital twin`: Alice reads Bob's twin through his data plane with the registry token of her
+contract. The `manufacturerPartId` is released to her BPN (`externalSubjectId`); a `customerPartId` Bob keeps for
+another customer is not in her view (`03-Refusals/05`).
+
+![Consume: the twin as Alice sees it](screenshots/bruno-consume-read-twin.png)
+
+`03-Refusals/02-A forged token is refused`: a token Bob's data plane did not sign gets 401 from siglet. The request's
+*Docs* tab says what the refusal shows.
+
+![Refusal: a forged token](screenshots/bruno-refusal-forged-token.png)
+
+The environments use `127.0.0.1`, not `localhost`: the stack binds its ports to `127.0.0.1` only, and the Bruno app
+resolves `localhost` to `::1` first.
 
 ## Security
 

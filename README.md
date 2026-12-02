@@ -3,7 +3,7 @@
 Two Tractus-X EDC control planes ported to Eclipse EDC **1.0.0-RC8** (fork `ma3u/tractusx-edc`, branch `edc-1.0`)
 exchanging data over DSP 2025-1 with DCP, next to the 0.12.3 umbrella on OrbStack. Local test credentials only.
 
-The Industry Core on this stack (onboarding and ICHub data exchange as BPMN, TCK and regression results, Bruno
+The Industry Core on this stack (onboarding and ICHub data exchange as sequence diagrams, TCK and regression results, Bruno
 collections, security): [docs/industry-core-on-edc10.md](docs/industry-core-on-edc10.md).
 
 ```bash

@@ -1,0 +1,44 @@
+%% Onboarding of the participants on the EDC 1.0 stack (./stack.sh up)
+sequenceDiagram
+    autonumber
+    actor Op as Operator (stack.sh)
+    participant IS as IssuerService 1.0
+    participant DB as PostgreSQL (attestations)
+    participant IH as IdentityHub 1.0
+    participant BDRS as BDRS
+    participant EDC as Connector (EDC 1.0)
+    participant DP as siglet / tx-data-proxy
+
+    Note over Op,IS: Issuer
+    Op->>IS: POST /api/identity/v1/participants (issuer context, IssuerService endpoint)
+    IS-->>Op: issuer DID did:web:issuerservice… published
+    Op->>IS: POST /api/admin/v1/participants/{issuer}/attestations (database attestation)
+    Op->>IS: POST …/credentialdefinitions (Membership, BPN, DataExchangeGovernance)
+
+    loop provider (Bob, BPNL…01) and consumer (Alice, BPNL…02)
+        Note over Op,IH: Participant in the IdentityHub
+        Op->>IH: POST /api/identity/v1/participants (EC key, CredentialService + DSP endpoints)
+        IH-->>Op: participant context, STS client secret
+        Op->>IH: POST …/participants/{ctx}/dids/publish
+        Note over Op,DB: Holder at the issuer
+        Op->>IS: POST /api/admin/v1/participants/{issuer}/holders
+        Op->>DB: INSERT custom_attestation_claims (BPN, membership, governance 1.0)
+        Note over Op,IS: Credentials over DCP (VCDM 2.0 JOSE)
+        Op->>IH: POST …/participants/{ctx}/credentials/request
+        IH->>IS: DCP CredentialRequestMessage (self-issued ID token)
+        IS->>DB: read attestation claims
+        IS->>IH: DCP CredentialMessage: Membership, BPN, DataExchangeGovernance
+        IH-->>IH: store credentials in the wallet
+        Op->>IH: GET …/participants/{ctx}/credentials (wait for 3)
+        Note over Op,BDRS: BPN directory
+        Op->>BDRS: POST /api/management/bpn-directory {bpn, did}
+    end
+
+    Note over Op,EDC: Connectors
+    Op->>EDC: write config/{ctx}.properties (participant id + context, STS client, trusted issuer, BDRS), docker compose up
+    EDC->>IH: resolve own DID document
+    loop provider and consumer
+        Op->>EDC: PUT /management/v4/dataplanes siglet-{ctx} (HttpData-PULL)
+        Op->>EDC: PUT /management/v4/dataplanes tx-pusher-{ctx} (HttpData-PUSH)
+        EDC-)DP: Data Plane Signaling registered (siglet :8081, tx-data-proxy /signaling/{ctx})
+    end
