@@ -117,3 +117,5 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
   hardened, which brought the critical findings from 21 to 2 (both not exploitable in the registry).
 - **Industry Core Hub:** runs on the stack with the SDK dialect `neptune` carried onto ICHub's SDK line (0.8.5). What it
   took is in [INDUSTRY-CORE-PLAN.md](INDUSTRY-CORE-PLAN.md), Phase 5.
+- **Contributing upstream:** what goes to which Eclipse repository, and in which order, is in
+  [CONTRIBUTION-PLAN.md](CONTRIBUTION-PLAN.md).
