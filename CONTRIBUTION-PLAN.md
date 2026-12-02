@@ -113,4 +113,4 @@ Questions for Stephan Bauer and the maintainers:
 4. Is the SDK dialect name and version line OK (item 17)?
 5. Is an EDC 1.0 profile in the starter kit wanted (item 21)?
 
-After the answers, open wave 1 in this order: 2 (BDRS), 1 (TestLab), 6–8 (issues), 3–5 (ICHub). Then wave 2.
+The branches and texts for wave 1 are ready in [contrib/](contrib/README.md). After the answers, open wave 1 in this order: 2 (BDRS), 1 (TestLab), 6–8 (issues), 3–5 (ICHub). Then wave 2.
