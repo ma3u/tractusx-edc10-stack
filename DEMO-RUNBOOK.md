@@ -37,7 +37,8 @@ Background: [docs/industry-core-on-edc10.md](docs/industry-core-on-edc10.md). Co
    Expected: 18 requests and 41 tests; 77 requests and 186 tests; 33 requests and 80 tests.
 
 4. **Offline fallback.** Keep `docs/screenshots/` and the deck open in a browser tab; the venue Wi-Fi isn't needed for
-   the stack, only for the deck (or open `index.html` from the MVHD checkout).
+   the stack, only for the deck (or open `index.html` from the MVHD checkout). The deck's slide 11 (`#/10`) plays the
+   Bruno click path below as an animation, recorded on this stack: it stands in if Bruno or the stack fails.
 
 5. **Laptop:** OrbStack running, power connected, notifications off, terminal font large (about 18 pt), Bruno zoom 125 %.
 
@@ -52,7 +53,8 @@ cd ~/projects/tractus-x/edc-1.0-stack
 
 Open:
 
-- Bruno with the workspace, environment `edc10-local`, collection `tractusx-edc10-industry-core` expanded.
+- Bruno Desktop with the workspace, environment `edc10-local`, collection "Tractus-X EDC 1.0 Industry Core" expanded.
+  Warm-up: Runner → Run 77 Requests once (77 passed, 0 failed); the collection cleans up after itself.
 - ICHub frontend http://localhost:19300 and the backend API http://localhost:19800/docs.
 - Two terminal tabs in `edc-1.0-stack`.
 - The deck on the slide "Tractus-X EDC on 1.0.0-RC8".
@@ -66,14 +68,39 @@ Open:
 | 3:00 | Identity: Bob's DID document and wallet | Bruno onboarding `01-Identity` 01 and 02 | three VCDM 2.0 credentials from the stack's own issuer |
 | 4:00 | Bob provides: registry and PartTypeInformation offers, Alice-only policy | Bruno IC `01-Provide`, run the folder | the access policy is a two-BPN list operand: a 1.0 fix (`46d988a5`) |
 | 5:30 | Alice consumes: catalog, contract, EDR, twin by part number, submodel | Bruno IC `02-Consume`, step by step, stop at 06 and 11 | the `Edc-Bpn` header now comes from `tx-data-proxy` (DID to BPN) |
-| 8:00 | Refusals | Bruno IC `03-Refusals` 02 (forged token) and 05 (hidden id) | it fails closed |
-| 9:00 | Charlie, a partner without released ids | Bruno IC `04-Partner` 05 and 07 | the negotiation ends TERMINATED, "Policy in scope catalog not fulfilled" |
-| 10:00 | ICHub on EDC 1.0 | terminal: `./ichub-journey.sh`; then the frontend | ICHub runs with the SDK dialect `neptune` |
+| 7:30 | Refusals | Bruno IC `03-Refusals` 02 (forged token) and 05 (hidden id) | it fails closed |
+| 8:15 | Charlie, a partner without released ids | Bruno IC `04-Partner` 05 and 07 | the negotiation ends TERMINATED, "Policy in scope catalog not fulfilled" |
+| 9:00 | The whole suite in the Runner | Bruno IC: `07-Cleanup` first, then the [click path](#bruno-click-path) steps 5 and 6 | 77 requests, 186 tests, about 80 s; BOM as planned (CX-0126) and serialized parts (CX-0127) run along |
+| 10:30 | ICHub on EDC 1.0 | terminal: `./ichub-journey.sh`; then the frontend | ICHub runs with the SDK dialect `neptune` |
 | 11:30 | TestLab: the Tractus-X EDC E2E TCK live | terminal: `./tck.sh` (about 30 s) | 4 of 4; the CX-0126 cases are the TestLab PR in wave 1 |
 | 12:30 | Findings and the contribution waves | deck | BDRS PR #560 is open; the ECA check waits for the Eclipse help desk (#8138) |
 | 14:00 | Questions to the maintainers | deck | the five questions |
 
 If time is short, skip the onboarding step and the ICHub frontend: Bruno IC 01–03 and `./tck.sh` carry the story.
+If it is very short, show only the click path below.
+
+## Bruno click path
+
+The same path as the animation on the deck's slide 11 (`#/10`). Bruno Desktop 3.4, collection
+"Tractus-X EDC 1.0 Industry Core" (`../bruno/tractusx-edc10-industry-core`).
+
+| Step | Click | What the audience sees |
+|---|---|---|
+| 1 | Sidebar: **Tractus-X EDC 1.0 Industry Core** | the collection's *Overview*: 77 requests, the documentation with roles, journey and what is tested |
+| 2 | Top right: the environment selector → **edc10-local** | the local stack: Bob, Alice and Charlie on EDC 1.0.0-RC8 |
+| 3 | Sidebar: **00-Preflight → 02-All three connectors have a pull data plane**, then **Send** | `200 OK`: the data planes of the provider (`siglet-provider`, `HttpData-PULL`; `tx-pusher-provider`, `HttpData-PUSH`) |
+| 4 | Response tab **Tests** | "Tests (4), Passed: 4, Failed: 0": provider status 200, a pull data plane for provider, consumer and partner |
+| 5 | Tab **Runner** → **Run 77 Requests** | the requests run in order; each line shows its status and its checks, green |
+| 6 | Wait about 80 s; scroll to the end | "All 77 · Passed 77 · Failed 0", the last lines are `07-Cleanup` with `204 No Content` |
+
+Notes:
+
+- **Before step 5,** run `07-Cleanup` if you sent requests of `01-Provide` by hand; otherwise the Runner's `01-Provide`
+  can meet the leftovers (409). The Runner ends with its own cleanup.
+- **Step 3 needs no earlier request.** Any request in `02-Consume` and later uses variables set by `01-Provide`; send
+  those only in order.
+- **The same run without the app:** `cd ../bruno/tractusx-edc10-industry-core && bru run --env edc10-local --sandbox safe -r`
+  (77 requests, 186 / 186 tests). `--reporter-html <file>` writes a report to show in a browser.
 
 ## Troubleshooting
 
