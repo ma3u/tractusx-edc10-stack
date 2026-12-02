@@ -5,7 +5,8 @@ and run the same tests against the 0.12.3 umbrella. A test that passes on 0.12.3
 finding, not a test or setup problem.
 
 Status of 2 Dec 2026. All work is pushed to the ma3u GitHub account: forks of upstream repositories are public, this
-stack and the Bruno collections are private repositories (they hold local test keys); see [README.md](README.md#repositories).
+stack and the Bruno collections are public repositories too. The keys in them (super-user key, API keys) are local test
+values of this stack only; see [README.md](README.md#repositories).
 
 ## Progress
 
