@@ -9,3 +9,5 @@ dependencyResolutionManagement {
 include(":superuser-seed")
 include(":identity-hub")
 include(":issuerservice")
+include(":identity-hub-tck")
+include(":issuerservice-tck")

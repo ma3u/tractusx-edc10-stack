@@ -1,0 +1,119 @@
+#  Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+#  See the NOTICE file(s) distributed with this work for additional
+#  information regarding copyright ownership.
+#
+#  This program and the accompanying materials are made available under the
+#  terms of the Apache License, Version 2.0 which is available at
+#  https://www.apache.org/licenses/LICENSE-2.0.
+#
+#  SPDX-License-Identifier: Apache-2.0
+#
+# The official Eclipse DCP TCK (https://github.com/eclipse-dataspacetck/dcp-tck) against this stack's IdentityHub
+# (Credential Service) and IssuerService, both EDC 1.0.0-RC8 built from the same upstream BOMs as runtimes/identity-hub
+# and runtimes/issuerservice.
+#
+#   ./dcp-tck.sh            build the two jars, run, report, clean up
+#
+# Standalone, not an overlay of docker-compose.yml: its own project and network, everything in memory (no Postgres,
+# no Vault, no super-user seed), so it runs next to the tx-edc10 stack and leaves nothing behind.
+#
+# identityhub-tck is IdentityHub with the hooks IdentityHub's own TCK tests install (runtimes/identity-hub-tck): it
+# creates the holder's participant context when it starts. issuerservice-tck is IssuerService with what IdentityHub's
+# own issuer TCK test sets up (runtimes/issuerservice-tck). dcp-tck.sh starts dcp-tck once per test package, with the
+# STS client of the runtime that package tests. dcp-tck answers on 8080: its DID documents, its issuer or holder, and
+# its Storage API.
+#
+# Local test setup only: keys and STS secrets are generated at startup and die with the containers.
+
+name: tx-edc10-dcp-tck
+
+x-java: &java
+  # the same base image as the runtimes in docker-compose.yml (glibc: the native library of BouncyCastle LTS does not
+  # load on musl), running a jar built by `cd runtimes && ./gradlew shadowJar`
+  image: eclipse-temurin:21-jre
+
+services:
+  identityhub-tck:
+    <<: *java
+    command: ["java", "-jar", "/jars/identity-hub-tck.jar"]
+    volumes:
+      - ./runtimes/identity-hub-tck/build/libs/identity-hub-tck.jar:/jars/identity-hub-tck.jar:ro
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx512m"
+      edc.hostname: "identityhub-tck"
+      edc.component.id: "DCP-compatibility-test"
+      web.http.port: "8181"
+      web.http.path: "/api"
+      web.http.credentials.port: "13131"
+      web.http.credentials.path: "/api/credentials"
+      web.http.identity.port: "15151"
+      web.http.identity.path: "/api/identity"
+      web.http.sts.port: "9292"
+      web.http.sts.path: "/api/sts"
+      web.http.did.port: "7083"
+      web.http.did.path: "/"
+      # as IdentityHub's own TCK tests (DefaultRuntimes.IdentityHub at v1.0.0-RC8)
+      edc.iam.accesstoken.jti.validation: "true"
+      edc.iam.did.web.use.https: "false"
+      edc.encryption.strict: "false"
+      edc.iam.credential.revocation.mimetype: "*/*"
+      edc.did.resolver.cache.expiry: "0"
+      # what the TCK hooks save before the TCK sends its test credentials
+      tck.holder.participant: "holder"
+      tck.holder.did: "did:web:identityhub-tck%3A7083:holder"
+      tck.holder.credential.service: "http://identityhub-tck:13131/api/credentials/v1/participants/holder"
+      tck.issuer.did: "did:web:dcp-tck%3A8080:issuer"
+      tck.correlation.id: "${DCP_TCK_CORRELATION_ID:-tx-edc10-dcp-tck}"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8181/api/check/health || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  issuerservice-tck:
+    <<: *java
+    command: ["java", "-jar", "/jars/issuerservice-tck.jar"]
+    volumes:
+      - ./runtimes/issuerservice-tck/build/libs/issuerservice-tck.jar:/jars/issuerservice-tck.jar:ro
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx512m"
+      edc.hostname: "issuerservice-tck"
+      edc.component.id: "DCP-issuer-compatibility-test"
+      web.http.port: "8181"
+      web.http.path: "/api"
+      web.http.issuance.port: "13132"
+      web.http.issuance.path: "/api/issuance"
+      web.http.issueradmin.port: "15152"
+      web.http.issueradmin.path: "/api/admin"
+      web.http.identity.port: "15151"
+      web.http.identity.path: "/api/identity"
+      web.http.sts.port: "9292"
+      web.http.sts.path: "/api/sts"
+      web.http.did.port: "7083"
+      web.http.did.path: "/"
+      web.http.statuslist.port: "9999"
+      web.http.statuslist.path: "/statuslist"
+      # as IdentityHub's own issuer TCK test (DefaultRuntimes.Issuer at v1.0.0-RC8), with its 1 s iteration wait: the
+      # TCK's repeated holderPid test passes only while the repeated issuance has not been delivered yet
+      edc.iam.accesstoken.jti.validation: "true"
+      edc.iam.did.web.use.https: "false"
+      edc.encryption.strict: "false"
+      edc.issuer.issuance.state-machine.iteration-wait-millis: "1000"
+      # what the TCK issuer hooks set up when the runtime starts
+      tck.issuer.participant: "issuer"
+      tck.issuer.did: "did:web:issuerservice-tck%3A7083:issuer"
+      tck.issuer.service: "http://issuerservice-tck:13132/api/issuance/v1/participants/issuer"
+      tck.holder.did: "did:web:dcp-tck%3A8080:holder"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8181/api/check/health || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  # Started by dcp-tck.sh with `run`, once per test package. IdentityHub's own TCK tests pin 1.2.1 at v1.0.0-RC8.
+  dcp-tck:
+    image: eclipsedataspacetck/dcp-tck-runtime:${DCP_TCK_VERSION:-1.2.2}
+    # published for linux/amd64 only; an arm64 Mac runs it emulated
+    platform: linux/amd64
+    profiles: [tck]

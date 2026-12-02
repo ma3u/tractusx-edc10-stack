@@ -15,5 +15,12 @@ bouncyCastle-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref 
 edc-spi-core = { module = "org.eclipse.edc:core-spi", version.ref = "edc" }
 edc-spi-ih-participantcontext = { module = "org.eclipse.edc:participant-context-spi", version.ref = "edc" }
 
+# DCP TCK hooks (identity-hub-tck, issuerservice-tck)
+edc-ih-spi = { module = "org.eclipse.edc:identity-hub-spi", version.ref = "edc" }
+edc-ih-holder-request-spi = { module = "org.eclipse.edc:holder-credential-request-spi", version.ref = "edc" }
+edc-issuance-spi = { module = "org.eclipse.edc:issuerservice-issuance-spi", version.ref = "edc" }
+edc-issuerservice-core = { module = "org.eclipse.edc:issuerservice-core", version.ref = "edc" }
+edc-control-plane-lib = { module = "org.eclipse.edc:control-plane-lib", version.ref = "edc" }
+
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
