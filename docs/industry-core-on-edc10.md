@@ -317,12 +317,28 @@ What the onboarding collection found:
 
 ### In the Bruno app
 
-Bruno 3.4 on the stack, 2 Dec 2026, environment `edc10-local`.
+Bruno Desktop 3.4 on the stack, 2 Dec 2026, environment `edc10-local`.
 
-The runner over the whole collection, before the partner, BOM and serialized part folders were added: 38 of 38
-requests pass, from the preflight to the cleanup.
+The click path through the collection "Tractus-X EDC 1.0 Industry Core", put together from screenshots of the app.
+The same animation is slide 11 of the
+[Community Days deck](https://ma3u.github.io/MinimumViableHealthDataspacev2/presentations/tractus-x-community-days/#/10);
+the [demo runbook](../DEMO-RUNBOOK.md#bruno-click-path) uses it in the demo.
 
-![Runner: 38 of 38 requests pass](screenshots/bruno-runner-38-passed.png)
+![Bruno click path: collection, environment, one request, its tests, the Runner with 77 passed](screenshots/bruno-click-path.gif)
+
+| Step | Click | What you see |
+|---|---|---|
+| 1 | Sidebar: **Tractus-X EDC 1.0 Industry Core** | the collection's *Overview*: 77 requests, the documentation with roles, journey and what is tested |
+| 2 | Top right: the environment selector → **edc10-local** | the local stack: Bob, Alice and Charlie on EDC 1.0.0-RC8 |
+| 3 | Sidebar: **00-Preflight → 02-All three connectors have a pull data plane**, then **Send** | `200 OK`: the data planes of the provider |
+| 4 | Response tab **Tests** | "Tests (4), Passed: 4, Failed: 0" |
+| 5 | Tab **Runner** → **Run 77 Requests** | the requests run in order, each with its status and checks |
+| 6 | Wait about 80 s | "All 77 · Passed 77 · Failed 0"; the last lines are `07-Cleanup` with `204 No Content` |
+
+The Runner at the end: 77 of 77 requests and 186 of 186 tests pass, from the preflight to the cleanup, with the
+partner, BOM (CX-0126) and serialized part (CX-0127) folders.
+
+![Runner: 77 of 77 requests pass](screenshots/bruno-runner-77-passed.jpg)
 
 The collection's documentation (collection settings, *Docs*): roles, journey and how to run it.
 
