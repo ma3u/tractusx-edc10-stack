@@ -12,7 +12,10 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 ./e2e.sh           # offer -> catalog -> negotiation -> transfer -> EDR -> data -> refusals -> POST /v4/edrs (18 checks)
 ./tck.sh           # the 4 Tractus-X EDC E2E TCK tests via TestLab (SDK dialect "neptune", Management API v4)
 ./smoke.sh         # TestLab's connector-dtr-smoke suite: connector, DTR, Industry Core journey (17 tests)
-./cx0126.sh        # seeds a part type (industry-core/seed_part_type.py) and runs the CX-0126 Part Type TCK
+./cx0126.sh        # seeds part types and instances (industry-core/seed_part_type.py), runs the CX-0126 Part Type TCK
+                   # and industry-core/: cx0126-partner (TC-17 as Charlie), cx0126-planned (BOM as planned),
+                   # cx0127-built (serialized parts, CX-0127)
+./dcp-tck.sh       # DCP TCK 1.2.2 credential service and issuer suites against IdentityHub and IssuerService (95 tests)
 ./security-scan.sh # trivy over every image and jar of the stack (see SECURITY.md)
 ./ichub.sh up      # Industry Core Hub on the stack: backend (localhost:19800/docs) and frontend (localhost:19300)
 ./ichub-journey.sh # ICHub journey on EDC 1.0: share a part type, then discover and read it as a partner (9 checks)
@@ -21,10 +24,10 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 
 | Component | Image / build | Role |
 |---|---|---|
-| provider, consumer | `edc-runtime-memory.jar` of the `edc-1.0` branch | Tractus-X control planes, single participant runtime, Management API v4 (`x-api-key: password`) on `localhost:19181` / `29181` |
+| provider, consumer, partner | `edc-runtime-memory.jar` of the `edc-1.0` branch | Tractus-X control planes of Bob, Alice and Charlie, single participant runtime, Management API v4 (`x-api-key: password`) on `localhost:19181` / `29181` / `39181` |
 | identityhub | `runtimes/identity-hub` (upstream `identityhub-bom` 1.0.0-RC8 + SQL) | wallets, DIDs (`did:web:identityhub%3A7083:<participant>`) and STS of provider and consumer |
 | issuerservice | `runtimes/issuerservice` (upstream `issuerservice-bom` 1.0.0-RC8 + SQL) | issues MembershipCredential, BpnCredential and DataExchangeGovernanceCredential over DCP issuance (database attestation) |
-| siglet-provider, siglet-consumer | `images/siglet`: siglet 0.1.7 on distroless with the fixed libssl3 | data planes over Data Plane Signaling: issue (provider) and cache (consumer) the access tokens of pull transfers |
+| siglet-provider, siglet-consumer, siglet-partner | `images/siglet`: siglet 0.1.7 on distroless with the fixed libssl3 | data planes over Data Plane Signaling: issue (provider) and cache (consumer, partner) the access tokens of pull transfers |
 | tx-data-proxy | `tx-data-proxy/proxy.py` on `images/python` | the data endpoint behind siglet: verifies the token with siglet, forwards to the asset's `baseUrl` |
 | bdrs | `bdrs-server-memory.jar` of `repos/bpn-did-resolution-service`, branch `feat/vcdm2-presentations` | BPN to DID directory; accepts VCDM 2.0 presentations and status lists |
 | backend | `images/echo`: `mendhak/http-https-echo:43`, upgraded | provider backend, echoes every request |
@@ -93,7 +96,12 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
   - Tractus-X 0.12 put the consumer BPN into the data flow (`TxDataFlowPropertiesProvider`). The EDC 1.0 signaling
     flow controller has no such hook: it passes only the asset's `dataplaneMetadata`.
   - `tx-data-proxy` maps the token's `counterPartyId` (DID) to the BPN (`BPN_BY_DID`) and sets `Edc-Bpn` and
-    `Edc-Contract-Agreement-Id`.
+    `Edc-Contract-Agreement-Id`. It never forwards a client's `Edc-Bpn`; for a DID it cannot map it sends none, and
+    the registry then shows only `PUBLIC_READABLE` ids (fails closed).
+- **List right operands:** EDC 1.0 transforms a JSON-LD array of several values into a `List<String>` (one value into
+  a plain `String`). The cx-policy functions read only the 0.x `{"@value": …}` shapes, so `BusinessPartnerNumber
+  isAnyOf [two BPNs]` was rejected with 400 and would not have evaluated; fork commit `46d988a5` reads every shape
+  (`RightOperandValues`).
 - **Push transfers:**
   - `tx-data-proxy` is registered as `HttpData-PUSH` data plane on both sides (`/signaling/<side>`).
   - EDC 1.0 keeps no `dataDestination` of a v4 transfer request: the consumer's data plane chooses the destination on

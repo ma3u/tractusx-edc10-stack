@@ -23,9 +23,11 @@ It complements:
 
 ## Onboarding of the participants
 
-`./stack.sh up` onboards the provider (Bob, `BPNL000000000001`) and the consumer (Alice, `BPNL000000000002`): it
-creates the issuer, both participant contexts with keys, DIDs and STS accounts, issues the three credentials over
-DCP, registers each BPN in BDRS, starts the connectors and registers their data planes.
+`./stack.sh up` onboards the provider (Bob, `BPNL000000000001`), the consumer (Alice, `BPNL000000000002`) and a
+partner (Charlie, `BPNL000000000003`): it creates the issuer, the participant contexts with keys, DIDs and STS
+accounts, issues the three credentials over DCP, registers each BPN in BDRS, starts the connectors and registers their
+data planes. Charlie is a member Bob lets into his registry but releases no part ids to (CX-0126 TC-17 from his side);
+he only pulls, so he gets no push data plane. `./stack.sh partner` adds him to a stack that is already running.
 
 ```mermaid
 sequenceDiagram
@@ -195,8 +197,20 @@ In the DCP run every negative case is rejected for the reason the case is about 
 already used", "Credential expired.", "Not all credential subject IDs match …").
 
 Scope: both harnesses test the fork's control plane in an embedded runtime (with PostgreSQL for the DSP TCK), not
-the stack's containers. The DCP run covers the verifier suite, that is the connector's DCP verification; the DCP
-TCK's credential service and issuer suites against IdentityHub and IssuerService 1.0 are not run yet.
+the stack's containers. The DCP run covers the verifier suite, that is the connector's DCP verification.
+
+The DCP TCK's credential service and issuer suites run against the stack's IdentityHub and IssuerService with
+`./dcp-tck.sh` (a compose project of its own, `docker-compose.dcp-tck.yml`). The two runtimes are in-memory variants
+of `runtimes/identity-hub` and `runtimes/issuerservice` (same upstream BOMs, EDC 1.0.0-RC8) with the hooks
+IdentityHub's own TCK tests install: `runtimes/identity-hub-tck` creates the holder and accepts the TCK's scope format,
+`runtimes/issuerservice-tck` creates the issuer, the TCK's holder, an attestation and the two credential definitions
+the TCK asks for.
+
+| DCP TCK 1.2.2 package | Against | Result |
+|---|---|---|
+| `presentation.cs`, Verifiable Presentation Protocol (the TCK queries) | IdentityHub | **19 of 19** |
+| `issuance.cs`, Credential Issuance Protocol (the TCK issues) | IdentityHub | **35 of 35** |
+| `issuance.issuer`, Credential Issuance Protocol (the TCK is the holder) | IssuerService | **41 of 41** |
 
 What it took on EDC 1.0:
 - **Participant context.** The embedded runtimes need a `SingleParticipantContextSupplier`; a small test extension
@@ -227,11 +241,19 @@ on Starlette 1.x).
 | Tractus-X EDC E2E TCK (TestLab) | `./tck.sh` | – | 4/4 |
 | TestLab connector-dtr-smoke (offer guard skipped by design) | `./smoke.sh` | 17/17 | 17/17 |
 | CX-0126 Part Type TCK v2.1.1 (4 tests, 35 checks) | `./cx0126.sh` | 4/4 | 4/4 |
+| CX-0126 TC-17 as Charlie, the partner without a release (4 checks) | `./cx0126.sh` (`industry-core/cx0126-partner`) | – | 1/1 |
+| CX-0126 SingleLevelBomAsPlanned / UsageAsPlanned (20 checks) | `./cx0126.sh` (`industry-core/cx0126-planned`) | – | 2/2 |
+| CX-0127 serialized parts: SerialPart, BomAsBuilt, UsageAsBuilt (30 checks) | `./cx0126.sh` (`industry-core/cx0127-built`) | – | 3/3 |
 | Bruno data exchange | `bru run -r --env edc10-local` | – | 18/18 requests, 41/41 tests |
 | Bruno Industry Core (positive and negative) | `bru run --env edc10-local --sandbox safe -r` | – | 38/38 requests, 73/73 tests |
 | Industry Core Hub journey | `./ichub-journey.sh` | not deployed | 9/9 |
 | Dataspace Protocol TCK 1.0.3 | fork harness (above) | – | 65/65 |
 | DCP TCK 1.2.2, verifier suite | fork harness (above) | – | 22/22 |
+| DCP TCK 1.2.2, credential service and issuer suites | `./dcp-tck.sh` | – | 19/19, 35/35, 41/41 |
+| Industry Core Hub backend unit tests | pytest in the ICHub image | – | 637 passed, 15 skipped |
+
+The rows from `./e2e.sh` to `./dcp-tck.sh` ran once more after a full reset with the cx-policy fix (fork `46d988a5`)
+and the third participant, all green.
 
 ## Bruno collections
 
