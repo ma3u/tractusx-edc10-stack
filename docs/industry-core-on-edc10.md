@@ -245,7 +245,8 @@ on Starlette 1.x).
 | CX-0126 SingleLevelBomAsPlanned / UsageAsPlanned (20 checks) | `./cx0126.sh` (`industry-core/cx0126-planned`) | – | 2/2 |
 | CX-0127 serialized parts: SerialPart, BomAsBuilt, UsageAsBuilt (30 checks) | `./cx0126.sh` (`industry-core/cx0127-built`) | – | 3/3 |
 | Bruno data exchange | `bru run -r --env edc10-local` | – | 18/18 requests, 41/41 tests |
-| Bruno Industry Core (positive and negative) | `bru run --env edc10-local --sandbox safe -r` | – | 38/38 requests, 73/73 tests |
+| Bruno Industry Core (positive and negative; partner, BOM as planned, serialized parts) | `bru run --env edc10-local --sandbox safe -r` | – | 77/77 requests, 186/186 tests |
+| Bruno onboarding and identity (positive and negative) | `tools/sync-secrets.sh && bru run --env edc10-local --sandbox safe -r` | – | 33/33 requests, 80/80 tests |
 | Industry Core Hub journey | `./ichub-journey.sh` | not deployed | 9/9 |
 | Dataspace Protocol TCK 1.0.3 | fork harness (above) | – | 65/65 |
 | DCP TCK 1.2.2, verifier suite | fork harness (above) | – | 22/22 |
@@ -253,34 +254,68 @@ on Starlette 1.x).
 | Industry Core Hub backend unit tests | pytest in the ICHub image | – | 637 passed, 15 skipped |
 
 The rows from `./e2e.sh` to `./dcp-tck.sh` ran once more after a full reset with the cx-policy fix (fork `46d988a5`)
-and the third participant, all green.
+and the third participant, all green. The two Bruno rows with the partner, BOM, serialized part and identity folders
+ran after `./stack.sh down && ./stack.sh up` with the identity ports published (below), each twice in a row.
 
 ## Bruno collections
 
-Two collections, both in the Bruno app's workspace and runnable from the command line:
+Three collections, all in the Bruno app's workspace and runnable from the command line:
 
 | Collection | Content | Run |
 |---|---|---|
-| [`bruno/tractusx-edc10-industry-core`](https://github.com/ma3u/tractusx-edc10-industry-core) | Industry Core end to end: Bob provides a registry and a PartTypeInformation submodel as connector assets with an Alice-only access policy and the Industry Core usage policy; Alice finds the registry in Bob's catalog, the twin by part number and reads the submodel; 8 refusals; cleanup | `bru run --env edc10-local --sandbox safe -r` |
+| [`bruno/tractusx-edc10-industry-core`](https://github.com/ma3u/tractusx-edc10-industry-core) | Industry Core end to end: Bob provides a registry and a PartTypeInformation submodel as connector assets with an Alice-only access policy and the Industry Core usage policy; Alice finds the registry in Bob's catalog, the twin by part number and reads the submodel; 8 refusals; Charlie, a partner with registry access but no released ids; bill of material as planned (CX-0126); serialized parts and bill of material as built (CX-0127); cleanup | `bru run --env edc10-local --sandbox safe -r` |
+| [`bruno/tractusx-edc10-onboarding`](https://github.com/ma3u/tractusx-edc10-onboarding) | The identity layer: IdentityHub (DID documents, wallets, STS, DCP presentation query), IssuerService (DCP issuance), BDRS (BPN → DID); onboarding a new participant; 8 refusals; cleanup | `tools/sync-secrets.sh && bru run --env edc10-local --sandbox safe -r` |
 | [`bruno/tractusx-edc10-data-exchange`](https://github.com/ma3u/tractusx-edc10-data-exchange) | Data exchange on EDC 1.0: catalog, negotiation, EDR, pull, push, refusals | `bru run -r --env edc10-local` |
 
-The Industry Core collection is organised in five folders. Each request carries its own documentation (Bruno's
+The Industry Core collection is organised in eight folders. Each request carries its own documentation (Bruno's
 *Docs* tab) and tests; the collection's documentation explains the roles and the journey.
 
 | Folder | Requests | What it shows |
 |---|---|---|
-| `00-Preflight` | 2 | the registry answers; both connectors have a pull data plane |
-| `01-Provide` | 9 | submodel stored; registry and PartTypeInformation offered as assets; access policy (Alice only), registry and Industry Core usage policies; offers published; twin registered with `customerPartId` for Alice only |
+| `00-Preflight` | 2 | the registry answers; all three connectors have a pull data plane |
+| `01-Provide` | 10 | submodel stored; registry and PartTypeInformation offered as assets; access policies (Alice only for the submodels, Alice and Charlie for the registry: a two-BPN list operand), registry and Industry Core usage policies; offers published; twin registered with `customerPartId` for another customer only |
 | `02-Consume` | 11 | registry found in Bob's catalog, registry contract (EDR), registry address and token, twin by part number, twin read, PartTypeInformation offer found in the submodel descriptor, Industry Core contract, submodel token, PartTypeInformation fetched |
 | `03-Refusals` | 8 | no token; forged token; unknown twin; part type is no part instance; the id for another customer stays hidden; a partner the twin is not shared with finds nothing; a usage purpose Bob did not offer is refused; an unpublished asset is not in the catalog |
-| `04-Cleanup` | 8 | twin, contract definitions and policies deleted; assets in use by agreements cannot be deleted (409) |
+| `04-Partner` | 7 | Charlie (own connector): the registry offer is in his catalog, the PartTypeInformation offer is not; registry contract and token; a lookup by Alice's part number with `Edc-Bpn` set to Alice's BPN finds nothing; the twin shows only public ids; with Alice's offer id the negotiation is TERMINATED ("Policy in scope catalog not fulfilled") |
+| `05-BOM-as-planned` | 8 | Bob offers SingleLevelBomAsPlanned 3.0.0 and a screw part type with SingleLevelUsageAsPlanned 2.0.0, adds the BOM descriptor to the twin; Alice reads the BOM, follows the child item to the screw's twin and its usage back to the housing |
+| `06-Serialized-parts` | 13 | Bob offers SerialPart 3.0.0, SingleLevelBomAsBuilt and SingleLevelUsageAsBuilt 3.0.0 of a housing and a screw, registers both PartInstance twins; Alice finds the housing by part number + serial number + `PartInstance`, reads both SerialParts and follows the BOM as built down and the usage as built back up |
+| `07-Cleanup` | 18 | 4 twins, 8 contract definitions and 4 policies deleted; assets in use by agreements cannot be deleted (409) |
+
+In 05 and 06 each aspect is one request for Bob (the submodel; a script creates its asset and offer) and one for Alice
+(a pre-request script negotiates the offer the twin names, as 02-Consume does step by step).
+
+The onboarding collection covers the identity components the connectors rely on:
+
+| Folder | Requests | What it shows |
+|---|---|---|
+| `00-Preflight` | 3 | IdentityHub has the participant contexts, the issuer the holders, BDRS the three BPNs |
+| `01-Identity` | 8 | Bob's DID document (EC P-256 key, no private part, CredentialService and DataService); his wallet: three VCDM 2.0 JOSE credentials from the stack's issuer; the issuer's DID document and records (status list entries); STS token with an access token for a MembershipCredential query; DCP presentation query (an enveloped presentation with exactly that credential); BDRS directory with Bob's presentation |
+| `02-Onboard` | 10 | Dave, new every run: participant context, DID published and resolvable, STS works, holder at the issuer, MembershipCredential requested; the issuer approves without attested claims, so no credential; BPN in BDRS and resolvable |
+| `03-Refusals` | 8 | Identity API without or with a wrong key, STS with a wrong secret, presentation query without a token or with Dave's token at Bob's credential service, credential request of a participant the issuer does not know (request `ERROR`), BDRS directory without or with a made-up presentation, an unpublished DID: all refused |
+| `04-Cleanup` | 4 | Dave and Eve removed from BDRS, the issuer and IdentityHub |
+
+The identity APIs it calls are published on `127.0.0.1` by `docker-compose.yml`: IdentityHub 17081 (Identity API),
+17082 (credentials API, DCP), 17083 (DIDs), 17084 (STS); IssuerService 10013 (admin), 10012 (DCP issuance), 10016 (its
+DID); BDRS 18581 (management), 18582 (directory). `did:web` documents are found by host, so the requests send
+`Host: identityhub:7083` or `Host: issuerservice:10016`. Bob's STS secret is new on every `stack.sh up`:
+`tools/sync-secrets.sh` copies it from `.secrets/provider` into the collection's `.env` (ignored by git).
+
+What the onboarding collection found:
+- **IssuerService approves a request it cannot fulfil.** Dave is a registered holder but has no row in the attestation
+  table. The issuance process becomes `APPROVED` with empty claims, then fails on the credential definition's required
+  mappings ("Failed to apply mapping definition") and is retried up to 80 times; Dave's request stays `REQUESTED` and
+  he is never told. A request without attested claims should be rejected.
+- **BDRS accepts any string as a BPN.** The management API stores a malformed BPN (204) without checking its format.
+- **Holders with a DID as id cannot be deleted** through the issuer's admin API: the encoded `%3A` in the path is
+  refused (400/404). The collection gives Dave a plain holder id.
 
 
 ### In the Bruno app
 
 Bruno 3.4 on the stack, 2 Dec 2026, environment `edc10-local`.
 
-The runner over the whole collection: 38 of 38 requests pass, from the preflight to the cleanup.
+The runner over the whole collection, before the partner, BOM and serialized part folders were added: 38 of 38
+requests pass, from the preflight to the cleanup.
 
 ![Runner: 38 of 38 requests pass](screenshots/bruno-runner-38-passed.png)
 

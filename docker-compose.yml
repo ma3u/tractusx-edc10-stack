@@ -67,7 +67,9 @@ services:
       - ./config/identityhub.properties:/config/identityhub.properties:ro
     ports:
       - "127.0.0.1:17081:7081" # identity API (admin)
+      - "127.0.0.1:17082:7082" # credentials API (DCP: presentation query, credential storage)
       - "127.0.0.1:17083:7083" # DIDs
+      - "127.0.0.1:17084:7084" # STS (self-issued ID tokens)
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:7080/api/check/health || exit 1"]
       interval: 5s
@@ -87,6 +89,8 @@ services:
     ports:
       - "127.0.0.1:10013:10013" # issuer admin API
       - "127.0.0.1:10015:10015" # identity API (participant contexts)
+      - "127.0.0.1:10012:10012" # issuance API (DCP: credential requests, metadata)
+      - "127.0.0.1:10016:10016" # the issuer's DID
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:10010/api/check/health || exit 1"]
       interval: 5s
@@ -126,6 +130,7 @@ services:
       EDC_IAM_TRUSTEDISSUER_ISSUER_ID: did:web:issuerservice%3A10016:issuer
     ports:
       - "127.0.0.1:18581:8081" # BPN-DID management API
+      - "127.0.0.1:18582:8082" # BPN-DID directory API (needs a MembershipCredential presentation)
 
   siglet-provider: &siglet
     build: images/siglet

@@ -57,6 +57,10 @@ stack and the Bruno collections are private repositories (they hold local test k
   - [x] Positive journey and 8 refusals: 38 requests, 73 tests, in Bruno's safe script mode
   - [x] Steps 02-Consume/04 and /10 work when sent on their own (`5960ad5`)
   - [x] Same fix for the data exchange collection (`bruno/tractusx-edc10-data-exchange`, commit `d2838d0`)
+  - [x] Partner Charlie with his own connector, BOM as planned (CX-0126), serialized parts and BOM as built (CX-0127):
+    77 requests, 186 tests
+- [x] **Bruno for the identity layer** (`bruno/tractusx-edc10-onboarding`): IdentityHub, STS, DCP presentation query,
+  IssuerService, BDRS; onboarding a new participant; 8 refusals: 33 requests, 80 tests
 - [x] **Security: vulnerability scan and critical fixes** ([SECURITY.md](SECURITY.md))
   - [x] All images and jars scanned (`./security-scan.sh`): 21 critical → 2, and both remaining ones are not exploitable
   - [x] CVE-2026-126086 checked: its fixes are in EDC 1.0.0-RC8 and in EDC 0.18.2 (BDRS)
@@ -91,7 +95,8 @@ stack and the Bruno collections are private repositories (they hold local test k
 | DCP TCK 1.2.2, issuer service (`./dcp-tck.sh`: issuance.issuer) | – | 41/41 |
 | Industry Core Hub backend unit tests (pytest, in the ICHub image) | – | 637 passed, 15 skipped |
 | Bruno `tractusx-edc10-data-exchange` | – | 18/18 requests, 41/41 tests |
-| Bruno `tractusx-edc10-industry-core` (positive and negative) | – | 38/38 requests, 73/73 tests |
+| Bruno `tractusx-edc10-industry-core` (positive and negative; partner, BOM, serialized parts) | – | 77/77 requests, 186/186 tests |
+| Bruno `tractusx-edc10-onboarding` (identity layer, positive and negative) | – | 33/33 requests, 80/80 tests |
 | Industry Core Hub journey (`./ichub-journey.sh`) | not deployed | 9/9 |
 
 All rows were run again on the hardened stack after a full reset.

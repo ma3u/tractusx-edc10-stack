@@ -25,11 +25,11 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 | Component | Image / build | Role |
 |---|---|---|
 | provider, consumer, partner | `edc-runtime-memory.jar` of the `edc-1.0` branch | Tractus-X control planes of Bob, Alice and Charlie, single participant runtime, Management API v4 (`x-api-key: password`) on `localhost:19181` / `29181` / `39181` |
-| identityhub | `runtimes/identity-hub` (upstream `identityhub-bom` 1.0.0-RC8 + SQL) | wallets, DIDs (`did:web:identityhub%3A7083:<participant>`) and STS of provider and consumer |
-| issuerservice | `runtimes/issuerservice` (upstream `issuerservice-bom` 1.0.0-RC8 + SQL) | issues MembershipCredential, BpnCredential and DataExchangeGovernanceCredential over DCP issuance (database attestation) |
+| identityhub | `runtimes/identity-hub` (upstream `identityhub-bom` 1.0.0-RC8 + SQL) | wallets, DIDs (`did:web:identityhub%3A7083:<participant>`) and STS of Bob, Alice and Charlie; on `localhost:17081` (Identity API), `17082` (credentials API, DCP), `17083` (DIDs), `17084` (STS) |
+| issuerservice | `runtimes/issuerservice` (upstream `issuerservice-bom` 1.0.0-RC8 + SQL) | issues MembershipCredential, BpnCredential and DataExchangeGovernanceCredential over DCP issuance (database attestation); on `localhost:10013` (admin), `10012` (DCP issuance), `10016` (its DID) |
 | siglet-provider, siglet-consumer, siglet-partner | `images/siglet`: siglet 0.1.7 on distroless with the fixed libssl3 | data planes over Data Plane Signaling: issue (provider) and cache (consumer, partner) the access tokens of pull transfers |
 | tx-data-proxy | `tx-data-proxy/proxy.py` on `images/python` | the data endpoint behind siglet: verifies the token with siglet, forwards to the asset's `baseUrl` |
-| bdrs | `bdrs-server-memory.jar` of `repos/bpn-did-resolution-service`, branch `feat/vcdm2-presentations` | BPN to DID directory; accepts VCDM 2.0 presentations and status lists |
+| bdrs | `bdrs-server-memory.jar` of `repos/bpn-did-resolution-service`, branch `feat/vcdm2-presentations` | BPN to DID directory; accepts VCDM 2.0 presentations and status lists; on `localhost:18581` (management), `18582` (directory) |
 | backend | `images/echo`: `mendhak/http-https-echo:43`, upgraded | provider backend, echoes every request |
 | dtr | `images/dtr`: `sldt-digital-twin-registry:0.12.0`, upgraded, libraries on fixed patch releases | the provider's Digital Twin Registry (`local` profile, no OAuth2), AAS API on `localhost:14243/api/v3` |
 | tck-submodel, tck-stub | `repos/tractusx-testlab/.../connector-dtr-smoke/ci` (profile `tck`) | helpers of the TestLab smoke suite |
@@ -53,6 +53,7 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
 | [ma3u/industry-core-hub](https://github.com/ma3u/industry-core-hub/tree/feat/edc-1.0-local-stack) | `feat/edc-1.0-local-stack` | Industry Core Hub on the stack |
 | [ma3u/tractusx-edc10-industry-core](https://github.com/ma3u/tractusx-edc10-industry-core) (private) | `main` | Bruno collection: Industry Core end to end |
 | [ma3u/tractusx-edc10-data-exchange](https://github.com/ma3u/tractusx-edc10-data-exchange) (private) | `main` | Bruno collection: data exchange |
+| [ma3u/tractusx-edc10-onboarding](https://github.com/ma3u/tractusx-edc10-onboarding) (private) | `main` | Bruno collection: onboarding and identity (IdentityHub, IssuerService, BDRS) |
 
 ## What `stack.sh up` does
 
