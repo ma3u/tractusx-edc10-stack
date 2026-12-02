@@ -22,6 +22,8 @@ On the provider it creates, with fresh ids per run:
   - a bill of material as planned: a second PartType twin, a child part built into the first one twice, with its own
     PartTypeInformation and SingleLevelUsageAsPlanned 2.0.0, and SingleLevelBomAsPlanned 3.0.0 on the first twin
     (each aspect is a submodel, an asset and a contract of its own, offered like PartTypeInformation)
+  - the same as built (CX-0127): SerialPart 3.0.0 and SingleLevelBomAsBuilt 3.0.0 on the PartInstance twin, and two
+    serialized screws in it, PartInstance twins with SerialPart 3.0.0 and SingleLevelUsageAsBuilt 3.0.0
 Earlier registry offers of this script are withdrawn first, so the catalog holds exactly one registry offer.
 
 Runs with the standard library only, wherever the provider's URLs resolve (on the host for the EDC 1.0 stack, in a pod
@@ -46,6 +48,9 @@ import uuid
 PTI = "urn:samm:io.catenax.part_type_information:1.0.0#PartTypeInformation"
 BOM = "urn:samm:io.catenax.single_level_bom_as_planned:3.0.0#SingleLevelBomAsPlanned"
 USAGE = "urn:samm:io.catenax.single_level_usage_as_planned:2.0.0#SingleLevelUsageAsPlanned"
+SERIAL = "urn:samm:io.catenax.serial_part:3.0.0#SerialPart"
+BOM_BUILT = "urn:samm:io.catenax.single_level_bom_as_built:3.0.0#SingleLevelBomAsBuilt"
+USAGE_BUILT = "urn:samm:io.catenax.single_level_usage_as_built:3.0.0#SingleLevelUsageAsBuilt"
 EDC = "https://w3id.org/edc/v0.0.1/ns/"
 POLICY_CONTEXT = ["https://w3id.org/catenax/2025/9/policy/odrl.jsonld", "https://w3id.org/catenax/2025/9/policy/context.jsonld"]
 PREFIX = "cx0126-"
@@ -134,6 +139,7 @@ def main():
 
     run = format(int(time.time()), "x")
     twin, instance, submodel, child = (f"urn:uuid:{uuid.uuid4()}" for _ in range(4))
+    screws = [(f"urn:uuid:{uuid.uuid4()}", f"SN-SCREW-{run.upper()}-{n}") for n in (1, 2)]
     part, child_part = f"CX0126-PART-{run.upper()}", f"CX0126-SCREW-{run.upper()}"
     ids = {k: f"{PREFIX}{k}-{run}" for k in ("dtr", "access", "dtr-access", "dtr-usage", "pti-usage", "dtr-contract")}
     owner = {"Edc-Bpn": args.owner_bpn}
@@ -205,6 +211,29 @@ def main():
                              "createdOn": created, "lastModifiedOn": created, "validityPeriod": validity}],
             "customers": [args.consumer_bpn]})]
 
+    def serial_part(catena_x_id, serial, part_id, name, key):
+        return aspect(key, SERIAL, "SerialPart", {
+            "catenaXId": catena_x_id,
+            "localIdentifiers": [{"key": "manufacturerId", "value": args.provider_bpn}, {"key": "partInstanceId", "value": serial}],
+            "manufacturingInformation": {"date": created, "country": "DEU",
+                                         "sites": [{"catenaXsiteId": "BPNS000000000001", "function": "production"}]},
+            "partTypeInformation": {"manufacturerPartId": part_id, "nameAtManufacturer": name}})
+
+    one = {"value": 1.0, "unit": "unit:piece"}
+    instance_descriptors = [
+        serial_part(instance, f"SN-{run.upper()}-1", part, "Sensor housing", "serial"),
+        aspect("bom-built", BOM_BUILT, "SingleLevelBomAsBuilt", {
+            "catenaXId": instance,
+            "childItems": [{"catenaXId": screw, "quantity": one, "businessPartner": args.provider_bpn, "hasAlternatives": False,
+                            "createdOn": created, "lastModifiedOn": created} for screw, _ in screws]})]
+    screw_descriptors = [[
+        serial_part(screw, serial, child_part, "Sensor housing screw", f"screw-serial-{n}"),
+        aspect(f"usage-built-{n}", USAGE_BUILT, "SingleLevelUsageAsBuilt", {
+            "catenaXId": screw,
+            "parentItems": [{"catenaXId": instance, "quantity": one, "businessPartner": args.provider_bpn,
+                             "isOnlyPotentialParent": False, "createdOn": created, "lastModifiedOn": created}],
+            "customers": [args.consumer_bpn]})] for n, (screw, serial) in enumerate(screws, 1)]
+
     public = external_subject("PUBLIC_READABLE")
     call("POST", f"{args.dtr.rstrip('/')}/shell-descriptors", {
         "id": twin, "idShort": f"sensor-housing-{run}", "globalAssetId": twin,
@@ -233,7 +262,16 @@ def main():
             {"name": "manufacturerPartId", "value": part, "externalSubjectId": external_subject(args.consumer_bpn)},
             {"name": "partInstanceId", "value": f"SN-{run.upper()}-1", "externalSubjectId": external_subject(args.consumer_bpn)},
             {"name": "digitalTwinType", "value": "PartInstance", "externalSubjectId": public}],
-        "submodelDescriptors": []}, owner)
+        "submodelDescriptors": instance_descriptors}, owner)
+    for (screw, serial), descriptors in zip(screws, screw_descriptors):
+        call("POST", f"{args.dtr.rstrip('/')}/shell-descriptors", {
+            "id": screw, "idShort": f"sensor-housing-screw-{run}-{serial[-1]}", "globalAssetId": screw,
+            "specificAssetIds": [
+                {"name": "manufacturerId", "value": args.provider_bpn, "externalSubjectId": public},
+                {"name": "manufacturerPartId", "value": child_part, "externalSubjectId": external_subject(args.consumer_bpn)},
+                {"name": "partInstanceId", "value": serial, "externalSubjectId": external_subject(args.consumer_bpn)},
+                {"name": "digitalTwinType", "value": "PartInstance", "externalSubjectId": public}],
+            "submodelDescriptors": descriptors}, owner)
 
     with open(args.base_config) as f:
         base = f.read().rstrip("\n")
@@ -257,6 +295,11 @@ def main():
   # bill of material as planned (industry-core/cx0126-planned)
   child_shell_descriptor_id: {child}
   child_manufacturer_part_id: {child_part}
+  # bill of material as built (industry-core/cx0127-built)
+  part_instance_id: SN-{run.upper()}-1
+  child_instance_shell_descriptor_id: {screws[0][0]}
+  child_instance_shell_descriptor_id_2: {screws[1][0]}
+  child_part_instance_id: {screws[0][1]}
 """)
     print(json.dumps({"run": run, "part_type_twin": twin, "part_instance_twin": instance, "part": part,
                       "child_part_type_twin": child, "child_part": child_part, "registry_asset": ids["dtr"], "submodel_asset": ids["pti"], "config": args.out}))

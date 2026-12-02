@@ -16,6 +16,7 @@
 # no part id is released to: the published TCK leaves it out, since it needs a second engine connector.
 # And industry-core/cx0126-planned: SingleLevelBomAsPlanned 3.0.0 and SingleLevelUsageAsPlanned 2.0.0, which the TCK
 # names but does not test.
+# And industry-core/cx0127-built: serialized parts (CX-0127 Part Instance), for which there is no published TCK yet.
 # Needs ./stack.sh up first and the runner image of ./tck.sh. The TCK is "all rights reserved": run it locally only.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -54,3 +55,10 @@ docker --context orbstack run --rm --network tx-edc10_default \
   -v "$PWD/industry-core/cx0126-planned":/suite:ro -v "$LOGS":/logs "$IMAGE" \
   sh -c "cp -r /suite /work/planned && cd /work/planned && testlab validate index.yaml >/dev/null && testlab compile index.yaml -o /tmp/planned.tck >/dev/null \
     && testlab run /tmp/planned.tck --config /logs/run-config.yaml --yes --logs-dir /logs/planned --data-dir /logs/planned/data"
+
+# serialized parts as built (CX-0127), as the consumer
+mkdir -p "$LOGS/built"
+docker --context orbstack run --rm --network tx-edc10_default \
+  -v "$PWD/industry-core/cx0127-built":/suite:ro -v "$LOGS":/logs "$IMAGE" \
+  sh -c "cp -r /suite /work/built && cd /work/built && testlab validate index.yaml >/dev/null && testlab compile index.yaml -o /tmp/built.tck >/dev/null \
+    && testlab run /tmp/built.tck --config /logs/run-config.yaml --yes --logs-dir /logs/built --data-dir /logs/built/data"

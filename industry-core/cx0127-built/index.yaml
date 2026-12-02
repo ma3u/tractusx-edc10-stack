@@ -1,0 +1,163 @@
+#  Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+#  See the NOTICE file(s) distributed with this work for additional
+#  information regarding copyright ownership.
+#
+#  This program and the accompanying materials are made available under the
+#  terms of the Apache License, Version 2.0 which is available at
+#  https://www.apache.org/licenses/LICENSE-2.0.
+#
+#  SPDX-License-Identifier: Apache-2.0
+#
+# CX-0127 Industry Core: Part Instance v2.0.0, serialized parts: SerialPart 3.0.0, SingleLevelBomAsBuilt 3.0.0 and
+# SingleLevelUsageAsBuilt 3.0.0. There is no published Part Instance TCK yet. Data: industry-core/seed_part_type.py
+# (sensor housing SN-...-1 with two serialized screws). Payloads are checked against the published schemas
+# (schemas/NOTICE.md).
+
+kind: tck
+syntax: v1-alpha
+
+id: cx0127-serialized-parts
+
+metadata:
+  name: "CX-0127: serialized parts (SerialPart, SingleLevelBomAsBuilt, SingleLevelUsageAsBuilt)"
+  version: "1.0"
+  description: >
+    The consumer finds a part instance twin by the ids released to it, reads its SerialPart, follows the bill of
+    material as built to the serialized children, and reads a child's usage as built back to the parent.
+  authors:
+    - name: Matthias Buchhorn
+  copyright_holders:
+    - "2026 Contributors to the Eclipse Foundation"
+  license: Apache-2.0
+  standards:
+    - id: CX-0127
+      version: "2.0.0"
+  tags:
+    - IndustryCore
+    - PartInstance
+    - BillOfMaterial
+
+dataspace:
+  ecosystem: Catena-X
+  version: saturn
+
+infrastructure:
+  engine:
+    connector:
+      required: true
+      standard:
+        id: CX-0018
+        version: "4.1.1"
+  sut:
+    connector:
+      required: true
+
+env:
+  variables:
+    - id: valid_bpn
+      uses: variable/type/string
+      with: { source: input, scope: engine }
+      returns:
+        value: { type: string }
+
+    - id: shell_descriptor_id_part_instance
+      uses: variable/type/string
+      with: { source: input, scope: sut }
+      returns:
+        value: { type: string }
+
+    - id: part_instance_id
+      uses: variable/type/string
+      with: { source: input, scope: sut }
+      returns:
+        value: { type: string }
+
+    - id: unique_id_push_manufacturer_part_id
+      uses: variable/type/string
+      with: { source: input, scope: sut }
+      returns:
+        value: { type: string }
+
+    - id: child_instance_shell_descriptor_id
+      uses: variable/type/string
+      with: { source: input, scope: sut }
+      returns:
+        value: { type: string }
+
+    - id: child_instance_shell_descriptor_id_2
+      uses: variable/type/string
+      with: { source: input, scope: sut }
+      returns:
+        value: { type: string }
+
+    - id: serial_part_semantic_id
+      uses: variable/type/string
+      with:
+        value: "urn:samm:io.catenax.serial_part:3.0.0#SerialPart"
+      returns:
+        value: { type: string }
+
+    - id: bom_as_built_semantic_id
+      uses: variable/type/string
+      with:
+        value: "urn:samm:io.catenax.single_level_bom_as_built:3.0.0#SingleLevelBomAsBuilt"
+      returns:
+        value: { type: string }
+
+    - id: usage_as_built_semantic_id
+      uses: variable/type/string
+      with:
+        value: "urn:samm:io.catenax.single_level_usage_as_built:3.0.0#SingleLevelUsageAsBuilt"
+      returns:
+        value: { type: string }
+
+    - id: usage_policy
+      uses: config/connector/policy
+      name: usage_policy
+      with:
+        value: |
+          {
+            "permission": [{
+              "action": "use",
+              "constraint": [{ "and": [
+                { "leftOperand": "UsagePurpose", "operator": "isAnyOf", "rightOperand": "cx.core.digitalTwinRegistry:1" },
+                { "leftOperand": "Membership", "operator": "eq", "rightOperand": "active" },
+                { "leftOperand": "FrameworkAgreement", "operator": "eq", "rightOperand": "DataExchangeGovernance:1.0" }
+              ]}]
+            }],
+            "prohibition": [],
+            "obligation": []
+          }
+      returns:
+        value: { type: object, class: Policy }
+
+    - id: industry_core_usage_policy
+      uses: config/connector/policy
+      with:
+        value:
+          permissions:
+            - action: use
+              constraints:
+                and:
+                  - { left_operand: Membership, operator: eq, right_operand: active }
+                  - { left_operand: FrameworkAgreement, operator: eq, right_operand: "DataExchangeGovernance:1.0" }
+                  - { left_operand: UsagePurpose, operator: isAnyOf, right_operand: "cx.core.industrycore:1" }
+      returns:
+        value: { type: object, class: Policy }
+
+  schemas:
+    - id: serial_part
+      source: SerialPart-3.0.0-schema.json
+    - id: bom_as_built
+      source: SingleLevelBomAsBuilt-3.0.0-schema.json
+    - id: usage_as_built
+      source: SingleLevelUsageAsBuilt-3.0.0-schema.json
+
+tests:
+  - id: validate_serial_part.yaml
+    name: "SerialPart 3.0.0 of a part instance found by its ids"
+  - id: validate_bom_as_built.yaml
+    name: "SingleLevelBomAsBuilt 3.0.0 of the part instance"
+  - id: validate_usage_as_built.yaml
+    name: "SingleLevelUsageAsBuilt 3.0.0 of a serialized child"
