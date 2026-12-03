@@ -172,7 +172,45 @@ tools (two more read-only ones: `fetch_partner_catalog`, `fetch_partner_asset`).
 ICHUB_MCP_URL=https://<ichub-backend-host>/addons/mcp-kit/mcp ICHUB_API_KEY=<api-key> ./ichub-mcp.sh tools
 ```
 
-## 6. Troubleshooting
+## 6. A remote ICHub: the Community Days sandbox (Caesar)
+
+At the Tractus-X Community Days 2026 (Stuttgart, 3 December) the Railway-X sandbox ran an ICHub with the MCP KIT for
+the participant **Caesar** (`BPNL000000000065`). Ask the Caesar team for the API key; keep it out of `.mcp.json`:
+
+```bash
+claude mcp add --transport http --scope local caesar-ichub \
+  https://caesar-ichub-backend.partner.sandbox.railway-x.de/addons/mcp-kit/mcp \
+  --header "Authorization: Bearer <api-key>"
+claude mcp get caesar-ichub      # Scope: Local config (private to you in this project), Status: ✔ Connected
+```
+
+`--scope local` stores the server and its key in your own `~/.claude.json`, for this project folder only, and needs no
+approval (unlike a project server from `.mcp.json`). Start a new `claude` session to use it. The check script without
+Claude Code:
+
+```bash
+ICHUB_MCP_URL=https://caesar-ichub-backend.partner.sandbox.railway-x.de/addons/mcp-kit/mcp ICHUB_API_KEY=<api-key> \
+  ./ichub-mcp.sh call list_known_partners
+```
+
+What its read-only tools answered on 3 December 2026, 17:00 (no write tools were called):
+
+| Tool | Result |
+|---|---|
+| `tools/list` | `IC-Hub MCP KIT 3.2.4`, 20 tools, 11 read-only |
+| `list_known_partners` | Kleo Batteries GmbH `BPNL00000000015G`, Caesar (self) `BPNL000000000065`, Artemis `BPNL00000000043D`, HARTING Stiftung & Co. KG `BPNL000000000342`, Train Operator `BPNL00000000061Z`, Siemens Mobility `BPNL00000000071A`: the same six that GitHub Copilot in VS Code listed at the demo with the same server |
+| `list_my_catalog_parts` | 2 shared parts: Rover-Part (`003-0203-2024`), Rover-Wheels (`12344411`) |
+| `fetch_partner_catalog` Kleo, registry offers | one DigitalTwinRegistry offer (policy: DataExchangeGovernance 1.0, Membership active, purpose `cx.core.digitalTwinRegistry:1`) |
+| `fetch_partner_catalog` HARTING | one DigitalTwinRegistry offer (`dt-registry`) from HARTING's own connector, same policy |
+| `fetch_partner_catalog` Artemis | Artemis' connector answers **502**; `list_partner_twins` returns `[]` |
+| `fetch_partner_catalog` Train Operator, Siemens Mobility | fails inside ICHub: `'NoneType' object has no attribute 'find_connector_by_bpn'` (no connector found for the BPN, and the tool crashes instead of saying so) |
+| `list_partner_twins` Kleo | 1 twin, `Thermal_Requirement`, 4 submodels: SingleLevelBomAsPlanned 3.0.0, SingleLevelUsageAsPlanned 3.0.0, PartTypeInformation 1.0.0, Requirement 1.0.0 (read over the dataspace: catalog, negotiation, Kleo's DTR) |
+| `fetch_submodel` Kleo, PartTypeInformation | `status: governance_not_found`, no data: Caesar's ICHub has no usage policy for that aspect, so it does not negotiate for it |
+
+So discovery across the dataspace works from an AI client; reading aspect data needs the governance policies on the
+consumer ICHub, and two partners need a connector entry (or a clearer error) on Caesar's side.
+
+## 7. Troubleshooting
 
 | What you see | Why, and what to do |
 |---|---|
