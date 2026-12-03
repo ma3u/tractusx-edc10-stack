@@ -154,6 +154,12 @@ Prompts that work on the seeded stack:
 | Show the submodels of that twin and fetch the part type information | `list_twin_submodels`, `fetch_submodel` | the aspect data, read over the dataspace |
 | Create a catalog part "Brake caliper" in category Brakes | `create_catalog_part` | first a preview, see below |
 
+Asked which company and EDC version the IC-Hub is, Claude Code called `get_connector_info` (again an excerpt of the
+terminal, rendered from its text). Bob has not registered himself as a partner in his own ICHub, so the name is empty
+and the BPNL identifies him:
+
+![Claude Code calling get_connector_info](screenshots/ichub-mcp-7-get-connector-info.png)
+
 Claude Code asks you before every tool call, unless you allow the tool (for example the read-only ones) in
 `/permissions`.
 
