@@ -210,7 +210,44 @@ What its read-only tools answered on 3 December 2026, 17:00 (no write tools were
 So discovery across the dataspace works from an AI client; reading aspect data needs the governance policies on the
 consumer ICHub, and two partners need a connector entry (or a clearer error) on Caesar's side.
 
-## 7. Troubleshooting
+## 7. EDC 0.12 and EDC 1.0: one MCP server per ICHub
+
+The MCP tools only call ICHub's own functions; ICHub talks to its own connectors through the
+[Tractus-X SDK](https://github.com/eclipse-tractusx/tractusx-sdk), and the SDK speaks one *dialect* per connector:
+
+| SDK dialect | Connector | Management API | Where |
+|---|---|---|---|
+| `jupiter` | Tractus-X EDC 0.8 to 0.10 | v3, DSP 0.8 | older deployments |
+| `saturn` | Tractus-X EDC 0.11 and later | v3, DSP 2025-1 | the Railway-X sandbox (EDC 0.12), ICHub's default |
+| `neptune` | Tractus-X EDC 1.0 | v4, DSP 2025-1 | this stack; branch `feat/edc-1.0-management-api-v4` of [ma3u/tractusx-sdk](https://github.com/ma3u/tractusx-sdk) |
+
+So the MCP server handles both versions, each ICHub for its own connector. One AI client uses both at once:
+
+![One AI client, two ICHub MCP servers on EDC 0.12 and EDC 1.0](uml/ichub-mcp-edc-versions.png)
+
+(PlantUML source: [`uml/ichub-mcp-edc-versions.puml`](uml/ichub-mcp-edc-versions.puml); render with
+`plantuml -tpng docs/uml/ichub-mcp-edc-versions.puml`.)
+
+The two are separate dataspaces, not two versions of one: their issuers, BDRS and DIDs differ, and the local DIDs
+(`did:web:identityhub%3A7083:…`) cannot be resolved from outside. The AI client can ask both, compare and combine the
+answers; data does not flow between them.
+
+**Should one ICHub serve several EDC versions over MCP? No.** What that could mean, and why it is not needed or not wanted:
+
+- **Partners on another EDC version:** already works without ICHub knowing. Connectors agree on the protocol: Caesar's
+  EDC 0.12 offers DSP `v0.8` and `2025-1` (its `/.well-known/dspace-version`), EDC 1.0 speaks `2025-1`, so a partner's
+  version is the connectors' business, not ICHub's or the AI client's.
+- **Moving one's own connector from 0.12 to 1.0:** already possible. ICHub configures its consumer and provider
+  connectors separately (`consumer.connector.dataspace.version`, `provider.connector.dataspace.version`), for example
+  the consumer on EDC 1.0 (`neptune`) while the provider stays on 0.12 (`saturn`). Not tested on this stack yet.
+- **Several dataspaces in one ICHub** (Railway-X and the local stack): a participant is one BPN with its own
+  credentials, registry, database and policies. One ICHub for several would make every tool call choose an identity,
+  and the AI model would choose it: one wrong choice shares a part under the wrong company. MCP's own answer is
+  composition: one server per participant, and the client connects to several (section 6 and the diagram).
+- **An EDC version per tool call:** the connector's API is infrastructure; a model choosing it would only add ways to
+  fail.
+
+## 8. Troubleshooting
 
 | What you see | Why, and what to do |
 |---|---|

@@ -1,0 +1,54 @@
+@startuml ichub-mcp-edc-versions
+' One AI client, two ICHub MCP servers, two dataspaces with different EDC versions.
+' Render: plantuml -tpng docs/uml/ichub-mcp-edc-versions.puml
+title ICHub MCP with EDC 0.12 (Railway-X sandbox) and EDC 1.0 (local stack)
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+
+actor "Developer" as dev
+
+node "Your computer" {
+  component "AI client\n(Claude Code, Copilot, Cursor)" as client
+}
+
+node "Railway-X sandbox: Tractus-X EDC 0.12" as rx {
+  component "ICHub Caesar\nMCP KIT, 20 tools\n/addons/mcp-kit/mcp" as hubC
+  component "SDK dialect\nsaturn" as satC
+  component "Caesar's connector\nEDC 0.12, Management API v3" as edcC
+  component "Kleo, HARTING, Artemis,\n... connectors" as partnersRX
+  component "Railway-X issuer, BDRS" as trustRX
+}
+
+node "Local stack (OrbStack on your computer): Tractus-X EDC 1.0" as loc {
+  component "ICHub Bob\nMCP add-on, 18 tools\n/addons/mcp-addon/mcp" as hubB
+  component "SDK dialect\nneptune" as nepB
+  component "Bob's connectors\nEDC 1.0.0-RC8, Management API v4" as edcB
+  component "Alice's, Charlie's\nconnectors" as partnersLoc
+  component "IdentityHub, IssuerService, BDRS\n(local DIDs)" as trustLoc
+}
+
+dev --> client : asks in plain language
+client --> hubC : MCP over HTTPS\nAPI key
+client --> hubB : MCP over HTTP\n127.0.0.1:19800, no auth
+hubC --> satC
+satC --> edcC : Management API v3
+edcC --> partnersRX : DSP 2025-1 (DCP)
+edcC ..> trustRX : credentials, BPN to DID
+hubB --> nepB
+nepB --> edcB : Management API v4
+edcB --> partnersLoc : DSP 2025-1 (DCP)
+edcB ..> trustLoc : credentials, BPN to DID
+
+note right of client
+  The client combines both servers:
+  one question can get answers
+  from both ICHubs.
+end note
+
+note "No DSP between the two dataspaces:\ndifferent issuers and BDRS,\nlocal DIDs are not reachable from outside." as N
+rx .. N
+N .. loc
+
+@enduml
