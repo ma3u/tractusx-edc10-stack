@@ -297,8 +297,8 @@ services:
       - "127.0.0.1:19800:8000" # ICHub API (/docs)
 
   ichub-frontend:
-    build: images/ichub-frontend
-    image: tx-edc10/ichub-frontend:main
+    # built by ./ichub.sh up from repos/industry-core-hub/ichub-frontend (the fork's committed state, its own Dockerfile)
+    image: tx-edc10/ichub-frontend:local
     profiles: ["ichub"]
     restart: unless-stopped
     environment:

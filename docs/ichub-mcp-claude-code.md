@@ -74,7 +74,11 @@ Open it and switch on the feature **MCP Tools**. An MCP icon appears in the left
 
 ![MCP Tools switched on; the MCP icon in the navigation](screenshots/ichub-mcp-2-feature-on.jpg)
 
-The icon opens the add-on's own page: what it does, the tools, and the compatible clients (the frontend image is upstream's, so it lists 18; the backend of this stack has 19, see section 7).
+The icon opens the add-on's own page: what it does, the tools, and the compatible clients. (The screenshots here are
+from upstream's frontend, which lists 18 tools; `./ichub.sh up` now builds the frontend from the fork, which lists 19,
+`get_connector_info` among them:)
+
+![The fork's frontend lists get_connector_info](screenshots/ichub-mcp-6-fork-tool-table.jpg)
 
 ![The MCP add-on page in ICHub](screenshots/ichub-mcp-3-docs-page.jpg)
 

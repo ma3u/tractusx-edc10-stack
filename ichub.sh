@@ -11,10 +11,11 @@
 #  SPDX-License-Identifier: Apache-2.0
 #
 # The Industry Core Hub on the EDC 1.0 stack (profile "ichub"): backend built from repos/industry-core-hub with the
-# local SDK branch feat/edc-1.0-neptune-0.8.x (SDK 0.8.5 + dialect "neptune"), the released frontend, and discovery-mock for the central discovery services.
+# local SDK branch feat/edc-1.0-neptune-0.8.x (SDK 0.8.5 + dialect "neptune"), the frontend built from the same checkout
+# (its committed state, with the fork's MCP page), and discovery-mock for the central discovery services.
 # Needs ./stack.sh up first.
 #
-#   ./ichub.sh up        build the backend, write its config, start backend, frontend and discovery-mock
+#   ./ichub.sh up        build backend and frontend, write the config, start backend, frontend and discovery-mock
 #   ./ichub.sh down      stop them (the stack keeps running)
 #
 # Backend API: http://localhost:19800/docs · Frontend: http://localhost:19300
@@ -33,10 +34,17 @@ up() {
   mkdir -p "$work/tractusx-sdk"
   git -C "$ROOT/repos/tractusx-sdk" archive "$SDK_BRANCH" | tar -x -C "$work/tractusx-sdk"
   docker --context orbstack build -q -f industry-core/ichub/Dockerfile.backend -t tx-edc10/ichub-backend:local "$work" >/dev/null
+  # the frontend as committed in the checkout (not uncommitted edits), with the fork's own Dockerfile (about 1.5 minutes
+  # the first time, then cached)
+  git -C "$ROOT/repos/industry-core-hub" archive HEAD ichub-frontend | tar -x -C "$work"
+  docker --context orbstack build -q -t tx-edc10/ichub-frontend:local "$work/ichub-frontend" >/dev/null
   mkdir -p config
   docker --context orbstack run --rm -v "$PWD/industry-core/ichub:/tool:ro" -v "$ROOT/repos/industry-core-hub/ichub-backend/config:/src:ro" \
     -v "$PWD/config:/out" python:3.13-alpine sh -c "pip install -q --root-user-action=ignore pyyaml && python /tool/make_config.py /src/configuration.yml /out/ichub-configuration.yml"
-  docker --context orbstack compose -p tractus-x-edc-1-0 exec -T postgres psql -U postgres -tc "SELECT 1 FROM pg_database WHERE datname='ichub'" | grep -q 1 \
+  # read psql's whole answer first: "| grep -q" can end the pipe early, and with pipefail that counts as "no database"
+  local db
+  db=$(docker --context orbstack compose -p tractus-x-edc-1-0 exec -T postgres psql -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname='ichub'")
+  [ "$db" = 1 ] \
     || docker --context orbstack compose -p tractus-x-edc-1-0 exec -T postgres psql -U postgres -c "CREATE USER ichub WITH PASSWORD 'ichub'" -c "CREATE DATABASE ichub OWNER ichub" >/dev/null
   $DC up -d --no-deps --force-recreate discovery-mock provider-gw ichub-backend ichub-frontend
 }

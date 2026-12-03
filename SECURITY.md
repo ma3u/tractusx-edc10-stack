@@ -25,7 +25,7 @@ Two rounds: on 1 Dec 2026 the critical findings, on 2 Dec 2026 the HIGH findings
 | Python helpers (tx-data-proxy, submodel servers, stub caller, discovery mock) | **9** / 43 (`simple-data-backend`), 0 / 21 and 0 / 7 (`python` 3.12/3.13) | 0 / 7 | 0 / 0 | 1 Dec: TestLab's standard-library submodel server instead of `simple-data-backend`; 2 Dec: `images/python`, one image for all, Alpine upgraded, pip removed (it vendors msgpack, urllib3, setuptools), user 65534 |
 | TestLab runner `tx-testlab-neptune:local` (test tool) | 0 / 62 | 0 / 62 | 0 / 53 | Debian upgraded, FastAPI/Starlette 1.x, filelock 4, pip removed; the rest are Debian packages without a fix |
 | ICHub backend | **3** / 75 | 0 / 75 | 0 / 53 | ICHub branch: cryptography 50.0.2, dnspython 2.9.2, FastAPI 0.165 / Starlette 1.10, python-multipart 0.0.34, pyasn1 0.6.5, urllib3 2.8.0, unused ecdsa removed; Debian upgraded. The 53 are Debian packages without a fix |
-| ICHub frontend | 0 / 9 | 0 / 9 | 0 / 0 | `images/ichub-frontend`: Alpine upgraded |
+| ICHub frontend | 0 / 9 | 0 / 9 | 0 / 0 | was `tractusx/industry-core-hub-frontend:main`, Alpine upgraded. Now built from the fork (`ichub.sh`): 0 HIGH/CRITICAL (trivy, 3 December 2026) |
 | provider-gw (nginx unprivileged) | **1** / 21 | 0 / 21 | 0 / 0 | `images/gateway`: Alpine upgraded |
 | **Total** | **25** CRITICAL | **2** | **2** | HIGH 436 → 265 → **107**, none of them with a fixed version |
 
