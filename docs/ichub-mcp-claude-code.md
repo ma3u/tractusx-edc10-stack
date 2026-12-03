@@ -1,0 +1,184 @@
+# Ask the local Industry Core Hub from Claude Code (MCP)
+
+The Industry Core Hub (ICHub) backend has an **MCP add-on**: an MCP server inside the backend that offers ICHub's
+functions as 18 tools to an AI client (Claude Code, Claude Desktop, Cursor, VS Code with Copilot). On this stack it runs
+at
+
+```
+http://127.0.0.1:19800/addons/mcp-addon/mcp      (streamable HTTP, no authentication locally)
+```
+
+With it you can ask in plain language, for example *"Who are my dataspace partners in IC-Hub?"*, and the client calls
+the tool `list_known_partners` of Bob's ICHub. This guide connects Claude Code to it.
+
+## 1. Start the stack with ICHub
+
+```bash
+./stack.sh up      # connectors, IdentityHub, IssuerService, BDRS, DTR (about 1 minute)
+./ichub.sh up      # ICHub backend on localhost:19800, frontend on localhost:19300
+./cx0126.sh        # optional: seeds part types, so the catalog tools have something to show
+```
+
+Check that the MCP endpoint answers, without any AI client:
+
+```bash
+./ichub-mcp.sh tools
+```
+
+```
+IC-Hub MCP Addon 3.2.4
+18 tools, 9 read-only
+  read   list_known_partners          List all business partners registered in this IC-Hub instance.
+  read   get_session_summary          Return what this MCP session currently knows from prior tool calls.
+  read   list_partner_twins           Discover digital twin shells registered in a partner's DTR.
+  read   get_twin_details             Fetch the full AAS shell descriptor for a specific digital twin.
+  read   list_twin_submodels          List all submodels attached to a digital twin (metadata only, no data fetched).
+  read   fetch_submodel               Fetch the data payload of a specific submodel from a partner's twin.
+  read   fetch_partner_dpp            Fetch the Digital Product Passport from a partner's digital twin.
+  read   list_my_catalog_parts        List catalog parts registered in this IC-Hub instance.
+  read   fetch_dpp                    Fetch Digital Product Passports (DPPs) from this IC-Hub instance.
+  write  create_catalog_part          Register a new catalog part in this IC-Hub instance.
+  write  update_catalog_part          Update an existing catalog part in this IC-Hub instance.
+  write  create_serialized_part       Register a single serialized part instance in this IC-Hub instance.
+  write  share_catalog_part           Share a catalog part with a business partner.
+  write  register_business_partner    Register a new business partner in this IC-Hub instance.
+  write  create_catalog_part_twin     Create a digital twin for a catalog part in the Digital Twin Registry.
+  write  create_serialized_part_twin  Create a digital twin for a serialized part instance.
+  write  attach_twin_aspect           Add a submodel aspect to an existing digital twin.
+  write  share_dpp                    Share a Digital Product Passport with a business partner.
+```
+
+`./ichub-mcp.sh call <tool> [json-arguments]` calls one tool the way Claude Code will:
+
+```bash
+./ichub-mcp.sh call list_known_partners
+./ichub-mcp.sh call list_my_catalog_parts
+```
+
+```json
+[ { "bpnl": "BPNL000000000002", "name": "Alice" } ]
+[ { "catalog_part_id": "BPNL000000000001::ICH-PART-09689", "manufacturer_id": "BPNL000000000001",
+    "manufacturer_part_id": "ICH-PART-09689", "name": "Sensor housing 09689", "category": "Sensor",
+    "bpns": null, "status": "shared" } ]
+```
+
+## 2. Look at the add-on in the ICHub frontend (optional)
+
+The frontend (http://127.0.0.1:19300) explains the add-on. Open **KIT features** (the grid icon at the bottom left) and
+go to the **MCP Addon** card:
+
+![The MCP Addon card in ICHub's KIT features](screenshots/ichub-mcp-1-kit.jpg)
+
+Open it and switch on the feature **MCP Tools**. An MCP icon appears in the left navigation:
+
+![MCP Tools switched on; the MCP icon in the navigation](screenshots/ichub-mcp-2-feature-on.jpg)
+
+The icon opens the add-on's own page: what it does, the 18 tools, and the compatible clients.
+
+![The MCP add-on page in ICHub](screenshots/ichub-mcp-3-docs-page.jpg)
+
+Under **Getting Started → Connect your client → Claude Code** it shows the command for an ICHub with authentication.
+On this stack, authentication is off (see section 5), so you need neither the API key nor the header:
+
+![The Claude Code instructions of the add-on page](screenshots/ichub-mcp-4-claude-code-tab.jpg)
+
+The frontend switch only shows or hides that page. The MCP endpoint runs whenever the backend runs
+(`addons.mcp_addon.enabled`, on by default).
+
+## 3. Connect Claude Code
+
+In the folder you start Claude Code from, either for this project only (writes `.mcp.json`, which you can commit and
+share):
+
+```bash
+claude mcp add --transport http --scope project ichub-local http://127.0.0.1:19800/addons/mcp-addon/mcp
+```
+
+or just for yourself, in every folder:
+
+```bash
+claude mcp add --transport http --scope user ichub-local http://127.0.0.1:19800/addons/mcp-addon/mcp
+```
+
+The project variant writes this `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "ichub-local": {
+      "type": "http",
+      "url": "http://127.0.0.1:19800/addons/mcp-addon/mcp"
+    }
+  }
+}
+```
+
+Claude Code does not trust a server from a project's `.mcp.json` by itself:
+
+```bash
+claude mcp get ichub-local
+```
+
+```
+ichub-local:
+  Scope: Project config (shared via .mcp.json)
+  Status: ⏸ Pending approval (run `claude` to approve)
+  Type: http
+  URL: http://127.0.0.1:19800/addons/mcp-addon/mcp
+```
+
+Start a **new** Claude Code session in that folder (`claude`, or a new session in the Claude desktop app) and approve
+`ichub-local` when it asks. Then `/mcp` shows it as connected with 18 tools. A session that was already running does
+not load it.
+
+## 4. Ask
+
+Prompts that work on the seeded stack:
+
+| Ask | Tool Claude Code calls | Answer on this stack |
+|---|---|---|
+| Who are my dataspace partners in IC-Hub? | `list_known_partners` | Alice, `BPNL000000000002` |
+| Which catalog parts do I have, and are they shared? | `list_my_catalog_parts` | Sensor housing 09689, category Sensor, shared |
+| Which digital twins does Alice offer me? | `list_partner_twins` (through Bob's consumer connector, the DTR and EDC 1.0) | Alice's shells |
+| Show the submodels of that twin and fetch the part type information | `list_twin_submodels`, `fetch_submodel` | the aspect data, read over the dataspace |
+| Create a catalog part "Brake caliper" in category Brakes | `create_catalog_part` | first a preview, see below |
+
+Claude Code asks you before every tool call, unless you allow the tool (for example the read-only ones) in
+`/permissions`.
+
+**Write tools have a second safety step in ICHub itself.** With `addons.mcp_addon.require_confirmation_for_writes`
+(on by default), the first call of a write tool only returns a preview and stages the action; it runs when the client
+calls the tool again with the same arguments. In practice Claude shows you the preview and asks whether to go ahead.
+
+## 5. Authentication
+
+`./ichub.sh up` starts ICHub with `authorization.enabled: false` (see `industry-core/ichub/make_config.py`), so the
+endpoint is open to anything on your machine, which is fine for a local test stack and nothing else. An ICHub with
+authorization on accepts either:
+
+- its **API key**: `claude mcp add --transport http ichub https://<ichub-host>/addons/mcp-addon/mcp --header "Authorization: Bearer <api-key>"`
+  (`ICHUB_API_KEY=<api-key> ./ichub-mcp.sh tools` for the check script);
+- or **Keycloak**: the add-on is then an OAuth proxy to Keycloak, and Claude Code opens the browser for the login (`/mcp` → *Authenticate*).
+
+## 6. Troubleshooting
+
+| What you see | Why, and what to do |
+|---|---|
+| `./ichub-mcp.sh`: *No MCP answer from …* | the ICHub backend is not running: `./ichub.sh up`, or `docker logs tx-edc10-ichub-backend-1` |
+| `claude mcp get`: *Pending approval* | approve it in a **new** session (`claude`); it is not loaded into a session that was already running |
+| `/mcp`: *failed* | the backend was down when the session started; start it, then *Reconnect* in `/mcp` |
+| `list_partner_twins` or `fetch_submodel` fail | they go through the connectors: run `./ichub-journey.sh` (9 checks) to see which step fails |
+| claude.ai in the browser cannot use it | the web chat runs in the cloud and cannot reach `127.0.0.1`; use Claude Code or Claude Desktop on the same machine |
+| *406 Not Acceptable* with your own curl | the endpoint speaks streamable HTTP: send `Accept: application/json, text/event-stream`, then the `mcp-session-id` from the `initialize` answer (as `ichub-mcp.sh` does) |
+
+## How it works
+
+```
+Claude Code ──MCP (HTTP)──> ICHub backend :19800 /addons/mcp-addon/mcp
+                              │  FastMCP server, the 18 tools call ICHub's own services
+                              ├── ICHub database (partners, catalog parts, twins)
+                              └── Bob's connectors (EDC 1.0, Management API v4) ──DSP──> Alice's connector, DTR, data
+```
+
+The add-on's code is in [eclipse-tractusx/industry-core-hub](https://github.com/eclipse-tractusx/industry-core-hub),
+`ichub-backend/managers/addons_service/mcp_addon/` (server, tools, confirmation, audit).
