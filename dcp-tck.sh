@@ -13,7 +13,7 @@
 # Runs the official Eclipse DCP TCK (https://github.com/eclipse-dataspacetck/dcp-tck) as a protocol peer against this
 # stack's IdentityHub and IssuerService (EDC 1.0.0-RC8), in memory, with the hooks IdentityHub's own TCK tests install
 # (runtimes/identity-hub-tck, runtimes/issuerservice-tck). See docker-compose.dcp-tck.yml. Independent of the running
-# tx-edc10 stack: its own compose project (tx-edc10-dcp-tck) and network.
+# tractus-x-edc-1-0 stack: its own compose project (tractus-x-edc-1-0-dcp-tck) and network.
 #
 # Three of the TCK's test packages, each one run of the TCK container:
 #   presentation.cs   Credential Service, Verifiable Presentation Protocol (the TCK queries), against identityhub-tck
@@ -38,7 +38,7 @@ read -r -a PACKAGES <<<"${PACKAGES:-presentation.cs issuance.cs issuance.issuer}
 DCP_TCK_VERSION="${DCP_TCK_VERSION:-$(sed -n 's/.*dcp-tck-runtime:${DCP_TCK_VERSION:-\([^}]*\)}.*/\1/p' docker-compose.dcp-tck.yml)}"
 [ -n "$DCP_TCK_VERSION" ] || { echo "No dcp-tck version in docker-compose.dcp-tck.yml" >&2; exit 2; }
 export DCP_TCK_VERSION
-export DCP_TCK_CORRELATION_ID="${DCP_TCK_CORRELATION_ID:-tx-edc10-dcp-tck}"
+export DCP_TCK_CORRELATION_ID="${DCP_TCK_CORRELATION_ID:-tractus-x-edc-1-0-dcp-tck}"
 COMPOSE=(docker --context orbstack compose -f "$ROOT/docker-compose.dcp-tck.yml")
 RUNTIMES=(identityhub-tck issuerservice-tck)
 

@@ -21,7 +21,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT=$(cd .. && pwd)
-DC="docker --context orbstack compose -p tx-edc10 --profile ichub"
+DC="docker --context orbstack compose -p tractus-x-edc-1-0 --profile ichub"
 SDK_BRANCH=${SDK_BRANCH:-feat/edc-1.0-neptune-0.8.x}
 
 up() {
@@ -36,8 +36,8 @@ up() {
   mkdir -p config
   docker --context orbstack run --rm -v "$PWD/industry-core/ichub:/tool:ro" -v "$ROOT/repos/industry-core-hub/ichub-backend/config:/src:ro" \
     -v "$PWD/config:/out" python:3.13-alpine sh -c "pip install -q --root-user-action=ignore pyyaml && python /tool/make_config.py /src/configuration.yml /out/ichub-configuration.yml"
-  docker --context orbstack compose -p tx-edc10 exec -T postgres psql -U postgres -tc "SELECT 1 FROM pg_database WHERE datname='ichub'" | grep -q 1 \
-    || docker --context orbstack compose -p tx-edc10 exec -T postgres psql -U postgres -c "CREATE USER ichub WITH PASSWORD 'ichub'" -c "CREATE DATABASE ichub OWNER ichub" >/dev/null
+  docker --context orbstack compose -p tractus-x-edc-1-0 exec -T postgres psql -U postgres -tc "SELECT 1 FROM pg_database WHERE datname='ichub'" | grep -q 1 \
+    || docker --context orbstack compose -p tractus-x-edc-1-0 exec -T postgres psql -U postgres -c "CREATE USER ichub WITH PASSWORD 'ichub'" -c "CREATE DATABASE ichub OWNER ichub" >/dev/null
   $DC up -d --no-deps --force-recreate discovery-mock provider-gw ichub-backend ichub-frontend
 }
 

@@ -214,7 +214,7 @@ consumer ICHub, and two partners need a connector entry (or a clearer error) on 
 
 | What you see | Why, and what to do |
 |---|---|
-| `./ichub-mcp.sh`: *No MCP answer from …* | the ICHub backend is not running: `./ichub.sh up`, or `docker logs tx-edc10-ichub-backend-1` |
+| `./ichub-mcp.sh`: *No MCP answer from …* | the ICHub backend is not running: `./ichub.sh up`, or `docker logs tractus-x-edc-1-0-ichub-backend-1` |
 | `claude mcp get`: *Pending approval* | approve it in a **new** session (`claude`); it is not loaded into a session that was already running |
 | `/mcp`: *failed* | the backend was down when the session started; start it, then *Reconnect* in `/mcp` |
 | `list_partner_twins` or `fetch_submodel` fail | they go through the connectors: run `./ichub-journey.sh` (9 checks) to see which step fails |

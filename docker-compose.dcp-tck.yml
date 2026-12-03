@@ -16,7 +16,7 @@
 #   ./dcp-tck.sh            build the two jars, run, report, clean up
 #
 # Standalone, not an overlay of docker-compose.yml: its own project and network, everything in memory (no Postgres,
-# no Vault, no super-user seed), so it runs next to the tx-edc10 stack and leaves nothing behind.
+# no Vault, no super-user seed), so it runs next to the tractus-x-edc-1-0 stack and leaves nothing behind.
 #
 # identityhub-tck is IdentityHub with the hooks IdentityHub's own TCK tests install (runtimes/identity-hub-tck): it
 # creates the holder's participant context when it starts. issuerservice-tck is IssuerService with what IdentityHub's
@@ -26,7 +26,7 @@
 #
 # Local test setup only: keys and STS secrets are generated at startup and die with the containers.
 
-name: tx-edc10-dcp-tck
+name: tractus-x-edc-1-0-dcp-tck
 
 x-java: &java
   # the same base image as the runtimes in docker-compose.yml (glibc: the native library of BouncyCastle LTS does not
@@ -64,7 +64,7 @@ services:
       tck.holder.did: "did:web:identityhub-tck%3A7083:holder"
       tck.holder.credential.service: "http://identityhub-tck:13131/api/credentials/v1/participants/holder"
       tck.issuer.did: "did:web:dcp-tck%3A8080:issuer"
-      tck.correlation.id: "${DCP_TCK_CORRELATION_ID:-tx-edc10-dcp-tck}"
+      tck.correlation.id: "${DCP_TCK_CORRELATION_ID:-tractus-x-edc-1-0-dcp-tck}"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8181/api/check/health || exit 1"]
       interval: 3s

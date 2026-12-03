@@ -6,7 +6,7 @@
 #
 # Local test credentials only (Vault dev root token, API keys "password"). Nothing here is fit for production.
 
-name: tx-edc10
+name: tractus-x-edc-1-0
 
 x-java: &java
   # glibc based: the native library of BouncyCastle LTS does not load on musl (Alpine)
