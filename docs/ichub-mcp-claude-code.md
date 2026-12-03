@@ -1,7 +1,7 @@
 # Ask the local Industry Core Hub from Claude Code (MCP)
 
 The Industry Core Hub (ICHub) backend has an **MCP add-on**: an MCP server inside the backend that offers ICHub's
-functions as 18 tools to an AI client (Claude Code, Claude Desktop, Cursor, VS Code with Copilot). On this stack it runs
+functions as 19 tools to an AI client (Claude Code, Claude Desktop, Cursor, VS Code with Copilot). On this stack it runs
 at
 
 ```
@@ -27,9 +27,10 @@ Check that the MCP endpoint answers, without any AI client:
 
 ```
 IC-Hub MCP Addon 3.2.4
-18 tools, 9 read-only
+19 tools, 10 read-only
   read   list_known_partners          List all business partners registered in this IC-Hub instance.
   read   get_session_summary          Return what this MCP session currently knows from prior tool calls.
+  read   get_connector_info           Tell which participant and which EDC connectors this IC-Hub stands for.
   read   list_partner_twins           Discover digital twin shells registered in a partner's DTR.
   read   get_twin_details             Fetch the full AAS shell descriptor for a specific digital twin.
   read   list_twin_submodels          List all submodels attached to a digital twin (metadata only, no data fetched).
@@ -73,7 +74,7 @@ Open it and switch on the feature **MCP Tools**. An MCP icon appears in the left
 
 ![MCP Tools switched on; the MCP icon in the navigation](screenshots/ichub-mcp-2-feature-on.jpg)
 
-The icon opens the add-on's own page: what it does, the 18 tools, and the compatible clients.
+The icon opens the add-on's own page: what it does, the tools, and the compatible clients (the frontend image is upstream's, so it lists 18; the backend of this stack has 19, see section 7).
 
 ![The MCP add-on page in ICHub](screenshots/ichub-mcp-3-docs-page.jpg)
 
@@ -128,7 +129,7 @@ ichub-local:
 ```
 
 Start a **new** Claude Code session in that folder (`claude`, or a new session in the Claude desktop app) and approve
-`ichub-local` when it asks. Then `/mcp` shows it as connected with 18 tools. A session that was already running does
+`ichub-local` when it asks. Then `/mcp` shows it as connected with 19 tools. A session that was already running does
 not load it.
 
 ## 4. Ask
@@ -143,7 +144,8 @@ Prompts that work on the seeded stack:
 | Ask | Tool Claude Code calls | Answer on this stack |
 |---|---|---|
 | Who are my dataspace partners in IC-Hub? | `list_known_partners` | Alice, `BPNL000000000002` |
-| Which catalog parts do I have, and are they shared? | `list_my_catalog_parts` | Sensor housing 09689, category Sensor, shared |
+| Which catalog parts do I have, and are they shared? | `list_my_catalog_parts` | Sensor housing 09689, category Sensor, shared (the number changes with every `./ichub-journey.sh` run) |
+| Which company and which EDC version is this IC-Hub? | `get_connector_info` | `BPNL000000000001: Tractus-X EDC 1.0 (neptune)`, consumer and provider on Management API v4 |
 | Which digital twins does Alice offer me? | `list_partner_twins` (through Bob's consumer connector, the DTR and EDC 1.0) | Alice's shells |
 | Show the submodels of that twin and fetch the part type information | `list_twin_submodels`, `fetch_submodel` | the aspect data, read over the dataspace |
 | Create a catalog part "Brake caliper" in category Brakes | `create_catalog_part` | first a preview, see below |
@@ -247,6 +249,35 @@ answers; data does not flow between them.
 - **An EDC version per tool call:** the connector's API is infrastructure; a model choosing it would only add ways to
   fail.
 
+**Which ICHub is which: `get_connector_info`.** With several ICHubs connected, the AI client has to know which company
+and which EDC version each MCP server stands for. The backend of this stack adds a read-only tool for that
+(branch `feat/edc-1.0-local-stack` of [ma3u/industry-core-hub](https://github.com/ma3u/industry-core-hub), not upstream):
+it reads ICHub's configuration and partner table, makes no dataspace call and never returns API keys.
+
+```bash
+./ichub-mcp.sh call get_connector_info
+```
+
+```json
+{
+  "participant": { "bpnl": "BPNL000000000001", "name": null },
+  "ichub_hostname": "http://ichub-backend:8000/v1",
+  "mcp_path": "/addons/mcp-addon/mcp",
+  "consumer_connector": { "sdk_dialect": "neptune", "edc": "Tractus-X EDC 1.0", "management_api": "v4",
+    "dataspace_protocol": "DSP 2025-1", "management_url": "http://consumer:8081/management",
+    "dsp_url": "http://consumer:8081/api/v1/dsp" },
+  "provider_connector": { "sdk_dialect": "neptune", "edc": "Tractus-X EDC 1.0", "management_api": "v4",
+    "dataspace_protocol": "DSP 2025-1", "management_url": "http://provider-gw:8080/management",
+    "dsp_url": "http://provider-gw:8080/api/v1/dsp" },
+  "summary": "BPNL000000000001: Tractus-X EDC 1.0 (neptune)"
+}
+```
+
+`name` is filled when the ICHub has registered itself as a business partner (Caesar has: *Caesar (self)*). During a
+migration the two connectors can differ, and the summary says so: `consumer Tractus-X EDC 1.0 (neptune), provider
+Tractus-X EDC 0.11 and later (0.x) (saturn)`. The URLs are the ones ICHub uses, so on this stack they are names inside
+the compose network. Caesar's ICHub runs upstream's MCP KIT, which does not have the tool.
+
 ## 8. Troubleshooting
 
 | What you see | Why, and what to do |
@@ -262,7 +293,7 @@ answers; data does not flow between them.
 
 ```
 Claude Code ──MCP (HTTP)──> ICHub backend :19800 /addons/mcp-addon/mcp
-                              │  FastMCP server, the 18 tools call ICHub's own services
+                              │  FastMCP server, the 19 tools call ICHub's own services
                               ├── ICHub database (partners, catalog parts, twins)
                               └── Bob's connectors (EDC 1.0, Management API v4) ──DSP──> Alice's connector, DTR, data
 ```

@@ -20,7 +20,7 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 ./security-scan.sh # trivy over every image and jar of the stack (see SECURITY.md)
 ./ichub.sh up      # Industry Core Hub on the stack: backend (localhost:19800/docs) and frontend (localhost:19300)
 ./ichub-journey.sh # ICHub journey on EDC 1.0: share a part type, then discover and read it as a partner (9 checks)
-./ichub-mcp.sh     # ICHub's MCP add-on: list its 18 tools, call one (Claude Code: docs/ichub-mcp-claude-code.md)
+./ichub-mcp.sh     # ICHub's MCP add-on: list its 19 tools, call one (Claude Code: docs/ichub-mcp-claude-code.md)
 ./stack.sh down    # the stack is ephemeral: IdentityHub and IssuerService keep their keys in memory
 ```
 

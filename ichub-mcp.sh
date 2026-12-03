@@ -3,7 +3,7 @@
 # calls one. The same calls Claude Code makes once ichub-local is connected (docs/ichub-mcp-claude-code.md).
 #
 #   ./ichub-mcp.sh                      # same as: tools
-#   ./ichub-mcp.sh tools                # the 18 tools, read-only ones marked
+#   ./ichub-mcp.sh tools                # the 19 tools, read-only ones marked
 #   ./ichub-mcp.sh call list_known_partners
 #   ./ichub-mcp.sh call list_my_catalog_parts
 #   ./ichub-mcp.sh call get_twin_details '{"global_id": "urn:uuid:..."}'
