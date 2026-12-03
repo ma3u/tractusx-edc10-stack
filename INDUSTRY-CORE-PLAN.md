@@ -59,7 +59,7 @@ values of this stack only; see [README.md](README.md#repositories).
   - [x] Steps 02-Consume/04 and /10 work when sent on their own (`5960ad5`)
   - [x] Same fix for the data exchange collection (`bruno/tractusx-edc10-data-exchange`, commit `d2838d0`)
   - [x] Partner Charlie with his own connector, BOM as planned (CX-0126), serialized parts and BOM as built (CX-0127):
-    77 requests, 186 tests
+    121 requests, 271 tests
 - [x] **Bruno for the identity layer** (`bruno/tractusx-edc10-onboarding`): IdentityHub, STS, DCP presentation query,
   IssuerService, BDRS; onboarding a new participant; 8 refusals: 33 requests, 80 tests
 - [x] **Security: vulnerability scan and critical fixes** ([SECURITY.md](SECURITY.md))
@@ -96,7 +96,7 @@ values of this stack only; see [README.md](README.md#repositories).
 | DCP TCK 1.2.2, issuer service (`./dcp-tck.sh`: issuance.issuer) | – | 41/41 |
 | Industry Core Hub backend unit tests (pytest, in the ICHub image) | – | 637 passed, 15 skipped |
 | Bruno `tractusx-edc10-data-exchange` | – | 18/18 requests, 41/41 tests |
-| Bruno `tractusx-edc10-industry-core` (positive and negative; partner, BOM, serialized parts) | – | 77/77 requests, 186/186 tests |
+| Bruno `tractusx-edc10-industry-core` (positive and negative; partner, BOM, serialized parts, negotiation step by step, registry API) | – | 121/121 requests, 271/271 tests |
 | Bruno `tractusx-edc10-onboarding` (identity layer, positive and negative) | – | 33/33 requests, 80/80 tests |
 | Industry Core Hub journey (`./ichub-journey.sh`) | not deployed | 9/9 |
 

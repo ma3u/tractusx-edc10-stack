@@ -30,7 +30,7 @@ The full regression on the local stack (`edc-1.0-stack`, EDC 1.0.0-RC8, 2 Dec 20
 | ICHub journey (`ichub-journey.sh`) | all checks pass |
 | DCP TCK 1.2.2 against IdentityHub and IssuerService (`dcp-tck.sh`) | 19 / 19, 35 / 35, 41 / 41 |
 | Bruno: data exchange | 18 requests, 41 / 41 tests |
-| Bruno: Industry Core (CX-0126, CX-0127, partner, BOM as planned, serialized parts) | 77 requests, 186 / 186 tests |
+| Bruno: Industry Core (CX-0126, CX-0127, partner, BOM as planned, serialized parts, negotiation step by step, registry API) | 121 requests, 271 / 271 tests |
 | Bruno: onboarding and identity | 33 requests, 80 / 80 tests |
 
 Details: [docs/industry-core-on-edc10.md](docs/industry-core-on-edc10.md).

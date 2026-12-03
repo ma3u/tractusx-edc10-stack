@@ -110,7 +110,16 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
     sends the destination as `dataplaneMetadata` property `dataDestination` (SDK commit on the local branch), and the
     consumer side of `tx-data-proxy` returns it on prepare. The provider side reads the source and posts it there.
 - **Agreement retirement:** `POST /v4/contractagreements/{id}/retire` (204, 409 when retired already) replaces
-  `/v3/contractagreements/retirements`.
+  `/v3/contractagreements/retirements`. Its body needs `reason` in the EDC vocabulary
+  (`"@context": {"@vocab": "https://w3id.org/edc/v0.0.1/ns/"}`): the management context does not define it, and the
+  request fails with 400. A retired agreement refuses the next transfer (TERMINATED); `/unretire` makes it valid again.
+- **Agreement ids:** provider and consumer store the same agreement under **different ids** (for example Bob
+  `b660f9a3…`, Alice `c6445aa9…` for one negotiation). Bob finds his copy by asset id, not by Alice's agreement id;
+  retire and unretire need the provider's id. Bruno IC `08-Negotiation-step-by-step/14`.
+- **Suspend and resume:** `POST /v4/transferprocesses/{id}/suspend` works (SUSPENDED on both sides), but a suspended
+  transfer cannot be ended: siglet answers **resume** with 500 "SDK error" (provider TERMINATING, consumer RESUMED)
+  and the **terminate** of a suspended transfer the same way (consumer TERMINATING, provider SUSPENDED). Terminating a
+  running transfer works.
 - **Data plane answers:** like the Tractus-X data plane, `tx-data-proxy` answers 200 for any 2xx of the backend.
 - **Base image:** the Java services run on the glibc Temurin image, because the BouncyCastle LTS native library does not load on Alpine (musl).
 - **Security:** see [SECURITY.md](SECURITY.md). Every port is bound to `127.0.0.1`; three images were replaced or
