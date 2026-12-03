@@ -165,6 +165,13 @@ authorization on accepts either:
   (`ICHUB_API_KEY=<api-key> ./ichub-mcp.sh tools` for the check script);
 - or **Keycloak**: the add-on is then an OAuth proxy to Keycloak, and Claude Code opens the browser for the login (`/mcp` → *Authenticate*).
 
+Newer ICHub builds call the add-on **MCP KIT**: path `/addons/mcp-kit/mcp` instead of `/addons/mcp-addon/mcp`, and 20
+tools (two more read-only ones: `fetch_partner_catalog`, `fetch_partner_asset`). The check script works with both:
+
+```bash
+ICHUB_MCP_URL=https://<ichub-backend-host>/addons/mcp-kit/mcp ICHUB_API_KEY=<api-key> ./ichub-mcp.sh tools
+```
+
 ## 6. Troubleshooting
 
 | What you see | Why, and what to do |

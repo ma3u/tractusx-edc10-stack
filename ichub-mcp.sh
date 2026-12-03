@@ -48,10 +48,14 @@ for t in tools:
 import json, sys
 r = json.load(sys.stdin)
 if "error" in r: sys.exit("error: " + json.dumps(r["error"]))
-for c in r["result"].get("content", []):
-    if c.get("type") == "text":
-        try: print(json.dumps(json.loads(c["text"]), indent=2))
-        except ValueError: print(c["text"])'
+res = r["result"]
+texts = [c["text"] for c in res.get("content", []) if c.get("type") == "text"]
+if not texts:  # FastMCP sends an empty list as structuredContent only
+    texts = [json.dumps(res.get("structuredContent", {}).get("result", res.get("structuredContent")))]
+for t in texts:
+    try: print(json.dumps(json.loads(t), indent=2))
+    except ValueError: print(t)
+if res.get("isError"): sys.exit(1)'
     ;;
   *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
