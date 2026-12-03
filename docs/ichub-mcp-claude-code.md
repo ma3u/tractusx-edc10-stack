@@ -133,6 +133,11 @@ not load it.
 
 ## 4. Ask
 
+A session on this stack. Asked about AAS items, Claude Code called `ichub-local` (`list_my_catalog_parts`) and
+found Bob's shared catalog part (an excerpt of the terminal, rendered from its text; `[…]` marks lines left out):
+
+![Claude Code calling ichub-local](screenshots/ichub-mcp-5-claude-code-session.png)
+
 Prompts that work on the seeded stack:
 
 | Ask | Tool Claude Code calls | Answer on this stack |
