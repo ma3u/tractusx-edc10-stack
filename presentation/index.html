@@ -246,18 +246,6 @@
       .is-cover .tx-mark {
         opacity: 0;
       }
-      .cover .cicd {
-        position: absolute;
-        right: 120px;
-        bottom: 160px;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        font: 600 20px "JetBrains Mono", Menlo, monospace;
-        color: var(--muted);
-        letter-spacing: 0.08em;
-      }
-      .cover .cicd img,
       .foot .badge img {
         height: 34px;
         width: auto;
@@ -272,10 +260,10 @@
         height: 28px;
       }
       .cover .online {
-        font-size: 27px;
-        color: var(--body);
-        margin-top: 26px;
-        max-width: 1150px;
+        position: absolute;
+        right: 120px;
+        bottom: 96px;
+        font-size: 26px;
       }
       .cover .online a {
         color: var(--accent);
@@ -650,7 +638,7 @@
       }
       .cover > .who,
       .cover > .tx-logo,
-      .cover > .cicd,
+      .cover > .online,
       .cover > .version-jump {
         position: absolute;
       }
@@ -898,31 +886,14 @@
           <img class="tx-logo" src="img/tractus-x-logo-light.png" alt="Eclipse Tractus-X: where we build dataspaces" width="900" height="233" />
           <canvas class="cover-net" id="cover-net" width="1920" height="1080" aria-hidden="true"></canvas>
           <h1><span class="w" style="animation-delay: 0.25s">EDC</span> <span class="w" style="animation-delay: 0.32s">0.x</span> <span class="w" style="animation-delay: 0.39s">to</span> <span class="w" style="animation-delay: 0.46s">1.0:</span> <span class="w" style="animation-delay: 0.53s">what</span> <span class="w" style="animation-delay: 0.60s">changes,</span> <span class="w" style="animation-delay: 0.67s">and</span> <span class="w" style="animation-delay: 0.74s">what</span> <span class="w" style="animation-delay: 0.81s">to</span> <span class="w" style="animation-delay: 0.88s">plan</span> <span class="w" style="animation-delay: 0.95s">for</span></h1>
-          <p class="sub">
-            Tractus-X EDC and the Industry Core on EDC 1.0.0-RC8: what upstream EDC 1.0 breaks in
-            Tractus-X EDC, what our port found, and how we would like to contribute it.
-          </p>
-          <p class="online">
-            The talk is online, in my voice and with captions:
-            <a href="https://ma3u.github.io/tractusx-edc10-stack/" target="_blank" rel="noopener">ma3u.github.io/tractusx-edc10-stack</a>
-            · press <b>N</b> for narration, <b>C</b> for captions
-          </p>
+          <p class="sub">Porting Tractus-X EDC to EDC 1.0: what breaks, what we found, and how we would like to contribute.</p>
           <div class="version-jump" aria-hidden="true">
             <div class="v old" style="--c: var(--old)">0.x</div>
             <div class="arrow-wrap"><div class="arrow">→</div></div>
             <div class="v new" style="--c: var(--accent)">1.0</div>
           </div>
-          <div class="cicd">
-            <span>CI/CD</span>
-            <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/stack-tests.yml" target="_blank" rel="noopener"><img src="https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/stack-tests.yml/badge.svg?branch=main" alt="GitHub Actions: EDC 1.0 stack tests on main" /></a>
-            <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/pages.yml" target="_blank" rel="noopener"><img src="https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/pages.yml/badge.svg?branch=main" alt="GitHub Actions: the deck on GitHub Pages" /></a>
-          </div>
-          <p class="who">
-            <b>Matthias Buchhorn-Roth</b> · Cloud and AI Engineer, Berlin ·
-            <a href="https://github.com/ma3u/tractusx-edc10-stack" target="_blank" rel="noopener"
-              >github.com/ma3u/tractusx-edc10-stack</a
-            >
-          </p>
+          <p class="who"><b>Matthias Buchhorn-Roth</b> · Cloud and AI Engineer, Berlin</p>
+          <p class="online"><a href="https://ma3u.github.io/tractusx-edc10-stack/" target="_blank" rel="noopener">ma3u.github.io/tractusx-edc10-stack</a></p>
           <aside class="notes">
             [1:00] Who I am, and the three words I use the whole talk: upstream is Eclipse EDC,
             downstream is Tractus-X EDC, and our private downstream is the fork of Tractus-X EDC on
