@@ -106,6 +106,10 @@ A suite that fails does not stop the next ones; nothing after `stack.sh up` runs
 the workshop's hello service and against the hello service started on the runner; then red on purpose (the step
 passes only if the changed expectation fails).
 
+The exercise's Hello World in GitHub Actions, against the workshop's hello service (job `exercise-hello (workshop)`):
+
+![exercise-hello in GitHub Actions: 3 tests passed](screenshots/ci-exercise-hello-workshop.jpg)
+
 Run it by hand: **Actions → EDC 1.0 stack tests → Run workflow**, or `gh workflow run stack-tests.yml -R
 ma3u/tractusx-edc10-stack`.
 
