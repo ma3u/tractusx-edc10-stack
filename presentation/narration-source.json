@@ -346,16 +346,17 @@
    "id": "tx-bruno",
    "cues": [
     {
-     "text": "This is the Industry Core suite in the Bruno app, click by click."
+     "text": "This is the Industry Core suite, run by the Bruno CLI with the same command as in CI."
     },
     {
-     "text": "Open the collection, choose the local environment, and send one request: its four tests pass."
+     "text": "A clean export of the collection: eleven folders, 148 requests."
     },
     {
-     "text": "Then the Runner runs all 148 requests, with 330 tests, in about two minutes: 148 passed, none failed."
+     "text": "bru run, with the local environment and the safe sandbox: preflight, provide, consume, and the refusals are tests too.",
+     "say": "Bru run, with the local environment and the safe sandbox. Preflight, provide, consume, and the refusals are tests too."
     },
     {
-     "text": "Every request says what it shows, and the refusals are tests too."
+     "text": "All 148 requests and 330 tests pass, in under two minutes."
     }
    ]
   },

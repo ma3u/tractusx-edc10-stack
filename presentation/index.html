@@ -1810,65 +1810,179 @@
         <section data-id-slide="tx-bruno">
           <style>
             .bru-wrap { display: flex; gap: 36px; margin-top: 34px; align-items: flex-start; }
-            .bru-stage { position: relative; width: 1160px; flex: none; aspect-ratio: 1372 / 860; border-radius: 14px; overflow: hidden; border: 1px solid var(--rule); background: #1b1b1b; }
-            .bru-stage img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-            .bru-stage img.bru-f7 { opacity: 1; }
-            .bru-cur { position: absolute; left: 55%; top: 50%; width: 0; height: 0; opacity: 0; z-index: 3; }
-            .bru-cur svg { position: absolute; left: -4px; top: -3px; width: 36px; height: 36px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.7)); }
-            .bru-ring { position: absolute; left: 0; top: 0; width: 60px; height: 60px; border-radius: 50%; border: 4px solid var(--amber); opacity: 0; }
+            .bru-stage { position: relative; width: 1160px; flex: none; height: 664px; border-radius: 14px; overflow: hidden; border: 1px solid var(--rule); background: #0b1016; }
+            .bru-bar { height: 40px; display: flex; align-items: center; gap: 9px; padding: 0 16px; background: #1a222c; font: 16px "JetBrains Mono", Menlo, monospace; color: #8a98a8; }
+            .bru-bar i { width: 13px; height: 13px; border-radius: 50%; background: #ff5f57; } .bru-bar i:nth-child(2) { background: #febc2e; } .bru-bar i:nth-child(3) { background: #28c840; margin-right: 12px; }
+            .bru-stage pre { position: absolute; left: 0; right: 0; top: 40px; margin: 0; padding: 14px 22px; font: 18px/1.45 "JetBrains Mono", Menlo, monospace; color: #d7dee7; white-space: pre; overflow: hidden; text-overflow: ellipsis; opacity: 0; background: none; box-shadow: none; }
+            .bru-stage pre.bru-f6 { opacity: 1; }
+            .bru-stage .g { color: #3fd07c; } .bru-stage .r { color: #ff6b6b; } .bru-stage .y { color: #f5c451; } .bru-stage .c { color: #4fc3f7; } .bru-stage .d { color: #93a1b1; } .bru-stage .bo { font-weight: 700; }
+            .bru-stage .p { color: #4fc3f7; } .bru-stage .cmd { color: #fff; font-weight: 700; }
+            section.present .bru-stage pre.bru-f6 { opacity: 0; }
+            section.present .bru-stage pre.bru-f1 { animation: bru-f1 24s linear infinite; } section.present .bru-stage pre.bru-f2 { animation: bru-f2 24s linear infinite; } section.present .bru-stage pre.bru-f3 { animation: bru-f3 24s linear infinite; } section.present .bru-stage pre.bru-f4 { animation: bru-f4 24s linear infinite; } section.present .bru-stage pre.bru-f5 { animation: bru-f5 24s linear infinite; } section.present .bru-stage pre.bru-f6 { animation: bru-f6 24s linear infinite; }
+            section.present .bru-steps li.bru-s1 { animation: bru-s1 24s linear infinite; } section.present .bru-steps li.bru-s2 { animation: bru-s2 24s linear infinite; } section.present .bru-steps li.bru-s3 { animation: bru-s3 24s linear infinite; } section.present .bru-steps li.bru-s4 { animation: bru-s4 24s linear infinite; } section.present .bru-steps li.bru-s5 { animation: bru-s5 24s linear infinite; } section.present .bru-steps li.bru-s6 { animation: bru-s6 24s linear infinite; }
+            @keyframes bru-f1 { 0%,13.2%{opacity:1} 14%,99%{opacity:0} 100%{opacity:1} } @keyframes bru-f2 { 0%,14%{opacity:0} 14.8%,29.2%{opacity:1} 30%,100%{opacity:0} } @keyframes bru-f3 { 0%,30%{opacity:0} 30.8%,45.2%{opacity:1} 46%,100%{opacity:0} } @keyframes bru-f4 { 0%,46%{opacity:0} 46.8%,61.2%{opacity:1} 62%,100%{opacity:0} } @keyframes bru-f5 { 0%,62%{opacity:0} 62.8%,77.2%{opacity:1} 78%,100%{opacity:0} } @keyframes bru-f6 { 0%,78%{opacity:0} 78.8%,98.5%{opacity:1} 100%{opacity:0} }
+            @keyframes bru-s1{0%,13%{opacity:1;border-left-color:var(--accent);background:var(--card)} 14%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s2{0%,14%{opacity:.38;border-left-color:transparent;background:transparent} 15%,29%{opacity:1;border-left-color:var(--accent);background:var(--card)} 30%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s3{0%,30%{opacity:.38;border-left-color:transparent;background:transparent} 31%,45%{opacity:1;border-left-color:var(--accent);background:var(--card)} 46%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s4{0%,46%{opacity:.38;border-left-color:transparent;background:transparent} 47%,61%{opacity:1;border-left-color:var(--accent);background:var(--card)} 62%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s5{0%,62%{opacity:.38;border-left-color:transparent;background:transparent} 63%,77%{opacity:1;border-left-color:var(--accent);background:var(--card)} 78%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s6{0%,78%{opacity:.38;border-left-color:transparent;background:transparent} 79%,100%{opacity:1;border-left-color:var(--accent);background:var(--card)}}
             .bru-steps { list-style: none; margin: 0; padding: 0; font-size: 24px; line-height: 1.3; }
             .bru-steps li { padding: 11px 16px; margin-bottom: 8px; border-left: 6px solid transparent; border-radius: 10px; opacity: .38; }
             .bru-steps li b { color: var(--ink); }
             .bru-steps li span { display: block; font-size: 19px; color: var(--muted); }
-            section.present .bru-stage img.bru-f7 { opacity: 0; }
-            section.present .bru-stage img.bru-f1 { animation: bru-f1 24s linear infinite; } section.present .bru-stage img.bru-f2 { animation: bru-f2 24s linear infinite; } section.present .bru-stage img.bru-f3 { animation: bru-f3 24s linear infinite; } section.present .bru-stage img.bru-f4 { animation: bru-f4 24s linear infinite; } section.present .bru-stage img.bru-f5 { animation: bru-f5 24s linear infinite; } section.present .bru-stage img.bru-f6 { animation: bru-f6 24s linear infinite; } section.present .bru-stage img.bru-f7 { animation: bru-f7 24s linear infinite; }
-            section.present .bru-cur { animation: bru-cur 24s ease-in-out infinite; }
-            section.present .bru-ring { animation: bru-ring 24s linear infinite; }
-            section.present .bru-steps li.bru-s1 { animation: bru-s1 24s linear infinite; } section.present .bru-steps li.bru-s2 { animation: bru-s2 24s linear infinite; } section.present .bru-steps li.bru-s3 { animation: bru-s3 24s linear infinite; } section.present .bru-steps li.bru-s4 { animation: bru-s4 24s linear infinite; } section.present .bru-steps li.bru-s5 { animation: bru-s5 24s linear infinite; } section.present .bru-steps li.bru-s6 { animation: bru-s6 24s linear infinite; }
-            @keyframes bru-f1 { 0%{opacity:1} 16.2%{opacity:1} 17%{opacity:0} 25%{opacity:0} 25.8%{opacity:1} 33.2%{opacity:1} 34%{opacity:0} 100%{opacity:0} } @keyframes bru-f2 { 0%{opacity:0} 17%{opacity:0} 17.8%{opacity:1} 24.2%{opacity:1} 25%{opacity:0} 100%{opacity:0} } @keyframes bru-f3 { 0%{opacity:0} 34%{opacity:0} 34.8%{opacity:1} 41.2%{opacity:1} 42%{opacity:0} 100%{opacity:0} } @keyframes bru-f4 { 0%{opacity:0} 42%{opacity:0} 42.8%{opacity:1} 51.2%{opacity:1} 52%{opacity:0} 100%{opacity:0} } @keyframes bru-f5 { 0%{opacity:0} 52%{opacity:0} 52.8%{opacity:1} 59.2%{opacity:1} 60%{opacity:0} 100%{opacity:0} } @keyframes bru-f6 { 0%{opacity:0} 60%{opacity:0} 60.8%{opacity:1} 71.2%{opacity:1} 72%{opacity:0} 100%{opacity:0} } @keyframes bru-f7 { 0%{opacity:0} 72%{opacity:0} 72.8%{opacity:1} 98.5%{opacity:1} 100%{opacity:0} }
-            @keyframes bru-cur { 0%{left:55%;top:50%;opacity:0} 3%{left:55%;top:50%;opacity:1} 7%,10%{left:6.9%;top:12.1%;opacity:1} 14%,16.5%{left:95.7%;top:5.2%;opacity:1} 21%,23.5%{left:92%;top:15.3%;opacity:1} 27%,29%{left:12%;top:19%;opacity:1} 32%,34%{left:97.3%;top:12.9%;opacity:1} 39%,41.5%{left:75.2%;top:17.2%;opacity:1} 48%,51.5%{left:71.4%;top:8.6%;opacity:1} 57%,60%{left:32.2%;top:57.3%;opacity:1} 63%,100%{left:32.2%;top:57.3%;opacity:0} }
-            @keyframes bru-ring { 0%{transform:translate(-50%,-50%) scale(.2);opacity:0} 8.0%{transform:translate(-50%,-50%) scale(.2);opacity:0} 8.5%{transform:translate(-50%,-50%) scale(1);opacity:.95} 10.5%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 15.5%{transform:translate(-50%,-50%) scale(.2);opacity:0} 16%{transform:translate(-50%,-50%) scale(1);opacity:.95} 18%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 22.0%{transform:translate(-50%,-50%) scale(.2);opacity:0} 22.5%{transform:translate(-50%,-50%) scale(1);opacity:.95} 24.5%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 27.5%{transform:translate(-50%,-50%) scale(.2);opacity:0} 28%{transform:translate(-50%,-50%) scale(1);opacity:.95} 30%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 32.5%{transform:translate(-50%,-50%) scale(.2);opacity:0} 33%{transform:translate(-50%,-50%) scale(1);opacity:.95} 35%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 40.5%{transform:translate(-50%,-50%) scale(.2);opacity:0} 41%{transform:translate(-50%,-50%) scale(1);opacity:.95} 43%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 50.5%{transform:translate(-50%,-50%) scale(.2);opacity:0} 51%{transform:translate(-50%,-50%) scale(1);opacity:.95} 53%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 58.5%{transform:translate(-50%,-50%) scale(.2);opacity:0} 59%{transform:translate(-50%,-50%) scale(1);opacity:.95} 61%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 100%{transform:translate(-50%,-50%) scale(.2);opacity:0} }
-            @keyframes bru-s1{0%,13%{opacity:1;border-left-color:var(--accent);background:var(--card)} 14%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s2{0%,14%{opacity:.38;border-left-color:transparent;background:transparent} 15%,24%{opacity:1;border-left-color:var(--accent);background:var(--card)} 25%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s3{0%,25%{opacity:.38;border-left-color:transparent;background:transparent} 26%,40%{opacity:1;border-left-color:var(--accent);background:var(--card)} 41%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s4{0%,41%{opacity:.38;border-left-color:transparent;background:transparent} 42%,50%{opacity:1;border-left-color:var(--accent);background:var(--card)} 51%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s5{0%,51%{opacity:.38;border-left-color:transparent;background:transparent} 52%,71%{opacity:1;border-left-color:var(--accent);background:var(--card)} 72%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s6{0%,72%{opacity:.38;border-left-color:transparent;background:transparent} 73%,100%{opacity:1;border-left-color:var(--accent);background:var(--card)}}
             @media (prefers-reduced-motion: reduce) {
               section.present .bru-stage *, section.present .bru-steps li { animation: none !important; }
-              section.present .bru-stage img.bru-f7 { opacity: 1; } .bru-cur { display: none; }
+              section.present .bru-stage pre.bru-f6 { opacity: 1; }
               .bru-steps li { opacity: 1; }
             }
           </style>
-          <p class="eyebrow">BRUNO DESKTOP · TRACTUS-X EDC 1.0 INDUSTRY CORE (XL) · 4 DECEMBER 2026</p>
-          <h2 class="h2">The Industry Core suite, click by click in Bruno</h2>
+          <p class="eyebrow">BRUNO CLI · TRACTUS-X EDC 1.0 INDUSTRY CORE (XL) · 2026-12-04</p>
+          <h2 class="h2">The Industry Core suite, run by the Bruno CLI</h2>
           <div class="bru-wrap">
-            <div class="bru-stage" role="img" aria-label="Click path in Bruno Desktop: open the Tractus-X EDC 1.0 Industry Core collection, choose the edc10-local environment, send one request and read its four passing tests, then run all 148 requests in the Runner: 148 passed, 0 failed">
-              <img class="bru-f1" src="img/bruno-1.jpg" alt="" />
-              <img class="bru-f2" src="img/bruno-2.jpg" alt="" />
-              <img class="bru-f3" src="img/bruno-3.jpg" alt="" />
-              <img class="bru-f4" src="img/bruno-4.jpg" alt="" />
-              <img class="bru-f5" src="img/bruno-5.jpg" alt="" />
-              <img class="bru-f6" src="img/bruno-6.jpg" alt="" />
-              <img class="bru-f7" src="img/bruno-7.jpg" alt="" />
-              <div class="bru-cur" aria-hidden="true">
-                <div class="bru-ring"></div>
-                <svg viewBox="0 0 24 24"><path d="M3 2l15 9-6.5 1.6L15 20l-3 1.4-3.5-7.4L3 18z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round" /></svg>
-              </div>
+            <div class="bru-stage" role="img" aria-label="A terminal: a clean export of the Industry Core collection with eleven folders and 148 requests, then bru run with the edc10-local environment and the safe sandbox. Preflight, provide, consume and the refusals pass; the summary says PASS, 148 requests, 148 passed, 330 of 330 tests, 105.5 seconds">
+              <div class="bru-bar" aria-hidden="true"><i></i><i></i><i></i>bru run · tractusx-edc10-industry-core</div>
+              <pre class="bru-f1"><span class="p">$</span> <span class="cmd">git archive HEAD | tar -x -C ic &amp;&amp; cd ic</span>
+<span class="p">$</span> <span class="cmd">bru --version</span>
+3.2.2
+<span class="p">$</span> <span class="cmd">ls -d [0-9]*</span>
+00-Preflight
+01-Provide
+02-Consume
+03-Refusals
+04-Partner
+05-BOM-as-planned
+06-Serialized-parts
+07-Cleanup
+08-Negotiation-step-by-step
+09-Registry-API
+10-Unique-ID-Push
+<span class="p">$</span> <span class="cmd">find [0-9]* -name &quot;[0-9]*.yml&quot; | wc -l</span>
+     148</pre>
+              <pre class="bru-f2"><span class="p">$</span> <span class="cmd">bru run -r --env edc10-local --sandbox safe</span>
+<span class="g">00-Preflight/01-The registry answers</span><span class="d"> (200 OK) - 239 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">status 200</span>
+<span class="g">   ✓ </span><span class="d">an AAS registry page (result + paging_metadata)</span>
+<span class="g">00-Preflight/02-All three connectors have a pull data plane</span><span class="d"> (200 OK) - 29 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">provider: status 200</span>
+<span class="g">   ✓ </span><span class="d">provider: a data plane for HttpData-PULL</span>
+<span class="g">   ✓ </span><span class="d">consumer: a data plane for HttpData-PULL</span>
+<span class="g">   ✓ </span><span class="d">partner: a data plane for HttpData-PULL</span>
+<span class="g">01-Provide/01-Store the PartTypeInformation submodel</span><span class="d"> (201 Created) - 19 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">submodel stored (2xx)</span>
+<span class="g">01-Provide/02-Offer the registry as an asset</span><span class="d"> (200 OK) - 10 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">created (200)</span>
+<span class="g">   ✓ </span><span class="d">id matches dtr_asset_id</span>
+<span class="g">01-Provide/03-Offer the PartTypeInformation submodel as an asset</span><span class="d"> (200 OK) - 6 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">created (200)</span>
+<span class="g">   ✓ </span><span class="d">id matches pti_asset_id</span></pre>
+              <pre class="bru-f3"><span class="g">02-Consume/01-Find Bob&#x27;s registry in his catalog</span><span class="d"> (200 OK) - 140 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">status 200</span>
+<span class="g">   ✓ </span><span class="d">every dataset found is a registry</span>
+<span class="g">   ✓ </span><span class="d">this run&#x27;s registry offer is there</span>
+<span class="g">   ✓ </span><span class="d">offer carries the registry usage purpose</span>
+<span class="g">02-Consume/02-Sign the registry contract (EDR)</span><span class="d"> (200 OK) - 6 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">negotiation started (200)</span>
+<span class="g">02-Consume/03-Wait for the registry EDR</span><span class="d"> (200 OK) - 7 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">EDR ready (after 4 request(s))</span>
+<span class="g">   ✓ </span><span class="d">contract agreed</span>
+<span class="g">02-Consume/04-Get the registry address and token</span><span class="d"> (200 OK) - 6 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">status 200</span>
+<span class="g">   ✓ </span><span class="d">endpoint is Bob&#x27;s data plane</span>
+<span class="g">   ✓ </span><span class="d">token present</span>
+<span class="g">02-Consume/05-Look up the twin by part number</span><span class="d"> (200 OK) - 88 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">status 200</span>
+<span class="g">   ✓ </span><span class="d">exactly the twin of the part number</span></pre>
+              <pre class="bru-f4"><span class="g">03-Refusals/01-No token, no registry</span><span class="d"> (401 Unauthorized) - 2 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">401 without a token</span>
+<span class="g">03-Refusals/02-A forged token is refused</span><span class="d"> (401 Unauthorized) - 4 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">401 for an unsigned token</span>
+<span class="g">03-Refusals/03-An unknown twin is not found</span><span class="d"> (404 Not Found) - 31 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">404</span>
+<span class="g">03-Refusals/04-The part type is no part instance</span><span class="d"> (200 OK) - 38 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">status 200</span>
+<span class="g">   ✓ </span><span class="d">no twin: the part number belongs to a PartType twin</span>
+<span class="g">03-Refusals/05-The id for another customer stays hidden</span><span class="d"> (200 OK) - 19 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">status 200</span>
+<span class="g">   ✓ </span><span class="d">Alice does not see customerPartId</span>
+<span class="g">   ✓ </span><span class="d">Alice does not see the other customer&#x27;s value</span>
+<span class="g">   ✓ </span><span class="d">the twin does hold it (Bob&#x27;s own view)</span>
+<span class="g">03-Refusals/06-A partner the twin is not shared with finds nothing</span><span class="d"> (200 OK) - 16 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">status 200</span></pre>
+              <pre class="bru-f5"><span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">accepted: 201 from the inbox, delivered as 200 by the data plane</span>
+<span class="g">   ✓ </span><span class="d">the inbox confirms this messageId</span>
+<span class="g">10-Unique-ID-Push/24-A connect-to-parent message at the child inbox is refused (400)</span><span class="d"> (400 Bad Request) - 4 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">400: the context belongs to the other endpoint</span>
+<span class="g">   ✓ </span><span class="d">the inbox names the context</span>
+<span class="g">10-Unique-ID-Push/25-Bob&#x27;s backend has it, from Alice</span><span class="d"> (200 OK) - 3 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">status 200</span>
+<span class="g">   ✓ </span><span class="d">a connect-to-child notification</span>
+<span class="g">   ✓ </span><span class="d">Edc-Bpn is Alice: set by Bob&#x27;s data plane from the contract</span>
+<span class="g">   ✓ </span><span class="d">it came under Bob&#x27;s agreement for this inbox</span>
+<span class="g">   ✓ </span><span class="d">Bob&#x27;s part and Alice&#x27;s assembly arrived as sent</span>
+<span class="g">10-Unique-ID-Push/26-Alice and Bob withdraw the inbox offers</span><span class="d"> (204 No Content) - 3 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">Alice&#x27;s offer deleted (204)</span>
+<span class="g">   ✓ </span><span class="d">Bob&#x27;s offer and the four policies deleted (204 each)</span>
+<span class="g">10-Unique-ID-Push/27-The inbox assets stay (409)</span><span class="d"> (409 Conflict) - 10 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">Alice&#x27;s inbox kept (409): an agreement references it</span>
+<span class="g">   ✓ </span><span class="d">Bob&#x27;s inbox kept (409) too</span></pre>
+              <pre class="bru-f6"><span class="g">   ✓ </span><span class="d">Bob&#x27;s offer and the four policies deleted (204 each)</span>
+<span class="g">10-Unique-ID-Push/27-The inbox assets stay (409)</span><span class="d"> (409 Conflict) - 10 ms</span>
+<span class="d">Tests</span>
+<span class="g">   ✓ </span><span class="d">Alice&#x27;s inbox kept (409): an agreement references it</span>
+<span class="g">   ✓ </span><span class="d">Bob&#x27;s inbox kept (409) too</span>
+
+<span class="bo">📊 Execution Summary</span>
+┌───────────────┬──────────────────┐
+│ <span class="bo">Metric</span>        │      <span class="bo">Result</span>      │
+├───────────────┼──────────────────┤
+│ Status        │      <span class="bo g">✓ PASS</span>      │
+├───────────────┼──────────────────┤
+│ Requests      │ 148 (<span class="g">148 Passed</span>) │
+├───────────────┼──────────────────┤
+│ Tests         │     330/330      │
+├───────────────┼──────────────────┤
+│ Assertions    │       0/0        │
+├───────────────┼──────────────────┤
+│ Duration (ms) │      105543      │
+└───────────────┴──────────────────┘
+<span class="d">Wrote json results to ../out/results.json</span>
+<span class="d">Wrote junit results to ../out/results.xml</span></pre>
             </div>
             <ol class="bru-steps">
-              <li class="bru-s1"><b>1 · Open the collection</b><span>Tractus-X EDC 1.0 Industry Core (XL), folders 00 to 10</span></li>
-              <li class="bru-s2"><b>2 · Environment <code>edc10-local</code></b><span>Bob, Alice and Charlie on EDC 1.0.0-RC8</span></li>
-              <li class="bru-s3"><b>3 · One request: Send</b><span>00-Preflight / 02: all three connectors have a pull data plane</span></li>
-              <li class="bru-s4"><b>4 · Its tests</b><span>4 of 4 passed</span></li>
-              <li class="bru-s5"><b>5 · Runner → Run 148 Requests</b><span>provide, consume, refusals, partner, BOM, serialized parts, cleanup, negotiation, registry API, Unique ID Push</span></li>
-              <li class="bru-s6"><b>6 · 148 passed, 0 failed</b><span>330 tests, about 110 s</span></li>
+              <li class="bru-s1"><b>1 · A clean export</b><span><code>git archive HEAD</code>: folders 00 to 10, 148 requests</span></li>
+              <li class="bru-s2"><b>2 · <code>bru run -r --env edc10-local --sandbox safe</code></b><span>the same command as CI; preflight, then Bob provides</span></li>
+              <li class="bru-s3"><b>3 · Consume</b><span>Alice finds Bob's registry, signs, reads the twin</span></li>
+              <li class="bru-s4"><b>4 · Refusals are tests too</b><span>401, 404, hidden ids, a negotiation that ends without an agreement</span></li>
+              <li class="bru-s5"><b>5 · Folders 04 to 10</b><span>partner, BOM, serialized parts, cleanup, negotiation, registry API, Unique ID Push</span></li>
+              <li class="bru-s6"><b>6 · 148 passed, 0 failed</b><span>330 / 330 tests, 105.5 s; JSON and JUnit reports</span></li>
             </ol>
           </div>
           <p class="foot">
             <a href="https://github.com/ma3u/tractusx-edc10-industry-core" target="_blank" rel="noopener">ma3u/tractusx-edc10-industry-core</a>
-            · recorded on 4 December in Bruno Desktop 3.4.2; the full run in Developer mode, because the Desktop's safe mode stops running scripts after about 72 requests (the CLI's does not)
-            · CLI: <code>bru run --env edc10-local --sandbox safe -r</code>
+            · bru 3.2.2, local EDC 1.0.0-RC8 stack, a clean export of <code>main</code>, the same command as CI
           </p>
           <aside class="notes">
-            [1:00] The click path I will show live in Bruno Desktop. Open the collection, choose the
-            local environment, send one request and look at its tests, then the Runner: all 148
-            requests, 330 tests, about two minutes. The refusals are tests too.
+            [1:00] The Industry Core suite as the CLI runs it, the same command as in CI: a clean export
+            of the collection, then bru run with the local environment and the safe sandbox. Preflight,
+            provide, consume, and the refusals are tests too. All 148 requests, 330 tests, under two
+            minutes. Live, the same collection opens in Bruno Desktop.
           </aside>
         </section>
 
