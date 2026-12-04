@@ -16,6 +16,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # TestLab, Bruno and the scripts colour PASS, FAIL and SKIP only on a terminal: keep the colours in the log
+  FORCE_COLOR: "1"
+  COLUMNS: "140"
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -26,6 +31,7 @@ jobs:
     timeout-minutes: 90
     defaults:
       run:
+        shell: bash # -eo pipefail: a suite piped into tee still fails its step
         working-directory: edc-1.0-stack
     steps:
       # the scripts expect the layout of the local workspace: edc-1.0-stack/ next to forks/ and repos/
@@ -93,18 +99,20 @@ jobs:
 
       - name: Start the stack
         id: up
-        run: ./stack.sh up
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/ci-out" # each suite's output, for the results table on the Summary page
+          ./stack.sh up
       - name: Data exchange (e2e.sh)
-        run: ./e2e.sh
+        run: ./e2e.sh 2>&1 | tee "$GITHUB_WORKSPACE/ci-out/e2e.txt"
       - name: TestLab, Tractus-X EDC E2E TCK (tck.sh)
         if: ${{ !cancelled() && steps.up.outcome == 'success' }}
-        run: ./tck.sh
+        run: ./tck.sh 2>&1 | tee "$GITHUB_WORKSPACE/ci-out/tck.txt"
       - name: TestLab, connector-dtr-smoke (smoke.sh)
         if: ${{ !cancelled() && steps.up.outcome == 'success' }}
-        run: ./smoke.sh
+        run: ./smoke.sh 2>&1 | tee "$GITHUB_WORKSPACE/ci-out/smoke.txt"
       - name: TestLab, CX-0126 Part Type TCK and the Industry Core suites (cx0126.sh)
         if: ${{ !cancelled() && steps.up.outcome == 'success' }}
-        run: ./cx0126.sh
+        run: ./cx0126.sh 2>&1 | tee "$GITHUB_WORKSPACE/ci-out/cx0126.txt"
       - name: Bruno CLI
         if: ${{ !cancelled() && steps.up.outcome == 'success' }}
         working-directory: .
@@ -156,12 +164,18 @@ jobs:
         if: ${{ !cancelled() && steps.ichub.outcome == 'success' }}
         run: |
           for i in $(seq 60); do curl -sf http://localhost:19800/v1/partner-management/business-partner >/dev/null && break; sleep 3; done
-          ./ichub-journey.sh
+          ./ichub-journey.sh 2>&1 | tee "$GITHUB_WORKSPACE/ci-out/ichub-journey.txt"
       - name: ICHub MCP add-on (ichub-mcp.sh)
         if: ${{ !cancelled() && steps.ichub.outcome == 'success' }}
         run: |
+          touch "$GITHUB_WORKSPACE/ci-out/ichub-mcp.txt" # listed in the results table even when the step fails
           ./ichub-mcp.sh tools
           ./ichub-mcp.sh call get_connector_info
+          echo 0 > "$GITHUB_WORKSPACE/ci-out/ichub-mcp.exit"
+
+      - name: Results table on the Summary page
+        if: ${{ !cancelled() && steps.up.outcome != 'skipped' }}
+        run: python3 tools/ci-summary.py "$GITHUB_WORKSPACE/ci-out" "$GITHUB_WORKSPACE/bruno-results" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Container logs
         if: ${{ failure() && steps.up.outcome != 'skipped' }}
@@ -214,8 +228,11 @@ jobs:
           printf 'variables:\n  service_url: %s\n' "$SERVICE_URL" > "$RUNNER_TEMP/run-config.yaml"
           testlab validate index.yaml
           testlab compile index.yaml -o "$RUNNER_TEMP/hello.tck"
-          testlab run "$RUNNER_TEMP/hello.tck" --config "$RUNNER_TEMP/run-config.yaml" --yes
+          mkdir -p "$RUNNER_TEMP/out"
+          set -o pipefail
+          testlab run "$RUNNER_TEMP/hello.tck" --config "$RUNNER_TEMP/run-config.yaml" --yes 2>&1 | tee "$RUNNER_TEMP/out/hello.txt"
       - name: "Red on purpose: a test that has never failed has proven nothing"
+        id: red
         working-directory: tutorial-resources/e2e-testing/examples/hello/tck/hello
         env:
           SERVICE_URL: ${{ matrix.target == 'workshop' && 'https://test-suite-engine-txcd.test.tractus-x.com/hello-service' || 'http://localhost:8080' }}
@@ -227,3 +244,13 @@ jobs:
             echo "::error::the changed expectation should have failed"; exit 1
           fi
           echo "failed as it should: expected 'Brake drum', the service says 'Brake disc'"
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          path: edc-1.0-stack
+          sparse-checkout: tools
+      - name: Results table on the Summary page
+        if: ${{ !cancelled() }}
+        run: |
+          python3 edc-1.0-stack/tools/ci-summary.py "$RUNNER_TEMP/out" | sed "s/^## Test results/## Hello World TCK (${{ matrix.target }})/" >> "$GITHUB_STEP_SUMMARY"
+          echo "Red on purpose: ${{ steps.red.outcome == 'success' && '✅ the changed expectation failed, as it should' || '❌ see the step' }}" >> "$GITHUB_STEP_SUMMARY"

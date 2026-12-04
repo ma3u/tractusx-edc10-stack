@@ -28,9 +28,9 @@ FAILED=0
 
 check() { # name, condition (python expression over `r`), json
   if python3 -c "import json,sys; r=json.loads(sys.argv[1]); sys.exit(0 if ($2) else 1)" "$3" 2>/dev/null; then
-    echo "  ✓ $1"
+    printf '  \033[32m✓\033[0m %s\n' "$1"
   else
-    echo "  ✗ $1"; echo "    ${3:0:400}"; FAILED=$((FAILED + 1))
+    printf '  \033[31m✗\033[0m %s\n' "$1"; echo "    ${3:0:400}"; FAILED=$((FAILED + 1))
   fi
 }
 post() { curl -s -m 300 -H 'Content-Type: application/json' -X POST "$API$1" -d "$2"; }

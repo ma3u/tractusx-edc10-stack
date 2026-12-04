@@ -58,6 +58,6 @@ else
   TCK="$WORK/tck/e2e"
 fi
 
-docker --context orbstack run --rm --network tractus-x-edc-1-0_default \
+docker --context orbstack run --rm -e FORCE_COLOR -e COLUMNS --network tractus-x-edc-1-0_default \
   -v "$TCK":/tck:ro -v "$CONFIG":/run-config.yaml:ro "$IMAGE" \
   sh -c 'cp -r /tck /work/e2e && cd /work/e2e && testlab validate index.yaml >/dev/null && testlab compile index.yaml -o /tmp/run.tck >/dev/null && testlab run /tmp/run.tck --config /run-config.yaml --yes'

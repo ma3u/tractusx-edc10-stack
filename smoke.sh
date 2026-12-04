@@ -30,7 +30,7 @@ mkdir -p "$LOGS"
 docker --context orbstack image inspect "$IMAGE" >/dev/null 2>&1 || { echo "runner image missing: run ./tck.sh once (or REBUILD=1 ./tck.sh)"; exit 1; }
 docker --context orbstack compose -p tractus-x-edc-1-0 --profile tck up -d --no-deps tck-submodel tck-stub tck-echo >/dev/null
 
-docker --context orbstack run --rm --name testlab --network tractus-x-edc-1-0_default \
+docker --context orbstack run --rm -e FORCE_COLOR -e COLUMNS --name testlab --network tractus-x-edc-1-0_default \
   -v "$SUITE":/suite:ro -v "$CONFIG":/run-config.yaml:ro -v "$LOGS":/logs "$IMAGE" \
   sh -c "cp -r /suite /work/smoke && cd /work/smoke && testlab validate index.yaml >/dev/null && testlab compile index.yaml -o /tmp/smoke.tck >/dev/null \
     && testlab run /tmp/smoke.tck --config /run-config.yaml --yes --var skip_tests=offer_guard.yaml${SKIP:+,$SKIP} --logs-dir /logs --data-dir /logs/data"
