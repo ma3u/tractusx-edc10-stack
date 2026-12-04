@@ -1,6 +1,7 @@
 # Builds the Tractus-X EDC 1.0 stack from the public forks, starts it on the runner and runs its test suites:
 # the stack's own end-to-end checks, Tractus-X TestLab (EDC E2E TCK, connector-dtr-smoke, CX-0126 Part Type TCK,
-# CX-0126/CX-0127 Industry Core suites) and the Industry Core Hub journey.
+# CX-0126/CX-0127 Industry Core suites), the three Bruno collections of the stack, the Industry Core Hub journey and
+# its MCP add-on.
 # Local test credentials only: the stack is ephemeral and reachable only on the runner.
 name: EDC 1.0 stack tests
 
@@ -71,6 +72,9 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Build the connector, BDRS and IdentityHub jars
         working-directory: .
@@ -97,6 +101,49 @@ jobs:
       - name: TestLab, CX-0126 Part Type TCK and the Industry Core suites (cx0126.sh)
         if: ${{ !cancelled() }}
         run: ./cx0126.sh
+      - name: Bruno CLI
+        if: ${{ !cancelled() }}
+        working-directory: .
+        run: |
+          npm install -g --no-fund --no-audit @usebruno/cli@3.2.2
+          mkdir -p bruno-results
+      # the three Bruno collections of the stack, each in its own repository; environment edc10-local
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          repository: ma3u/tractusx-edc10-data-exchange
+          path: bruno/tractusx-edc10-data-exchange
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          repository: ma3u/tractusx-edc10-industry-core
+          path: bruno/tractusx-edc10-industry-core
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          repository: ma3u/tractusx-edc10-onboarding
+          path: bruno/tractusx-edc10-onboarding
+      - name: Bruno, data exchange
+        if: ${{ !cancelled() }}
+        working-directory: bruno/tractusx-edc10-data-exchange
+        run: bru run -r --env edc10-local --reporter-junit "$GITHUB_WORKSPACE/bruno-results/data-exchange.xml"
+      - name: Bruno, Industry Core (positive and negative; partner, BOM as planned, serialized parts)
+        if: ${{ !cancelled() }}
+        working-directory: bruno/tractusx-edc10-industry-core
+        run: bru run -r --env edc10-local --sandbox safe --reporter-junit "$GITHUB_WORKSPACE/bruno-results/industry-core.xml"
+      - name: Bruno, onboarding and identity
+        if: ${{ !cancelled() }}
+        working-directory: bruno/tractusx-edc10-onboarding
+        run: |
+          tools/sync-secrets.sh   # Bob's STS secret is new after every stack.sh up
+          bru run -r --env edc10-local --sandbox safe --reporter-junit "$GITHUB_WORKSPACE/bruno-results/onboarding.xml"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: bruno-results
+          path: bruno-results/
+          retention-days: 14
+
       - name: Start the Industry Core Hub
         if: ${{ !cancelled() }}
         run: ./ichub.sh up

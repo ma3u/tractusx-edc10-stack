@@ -260,7 +260,8 @@ on Starlette 1.x).
 
 On 4 December 2026 the TestLab suites ran again on the running stack (no reset), with the same results: `./tck.sh`
 4/4, `./smoke.sh` 17/17, `./cx0126.sh` 4/4, 1/1, 2/2, 3/3. Since then they run in GitHub Actions on every push, together
-with `./e2e.sh`, the ICHub journey and the MCP add-on: workflow
+with `./e2e.sh`, the three Bruno collections (`bru run`, JUnit results as an artifact), the ICHub journey and the MCP
+add-on: workflow
 [`.github/workflows/stack-tests.yml`](../.github/workflows/stack-tests.yml), runs on
 [GitHub](https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/stack-tests.yml).
 
