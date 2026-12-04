@@ -50,7 +50,8 @@
   "401": "four oh one",
   "400": "four hundred",
   "500": "five hundred",
-  "315": "three hundred and fifteen"
+  "315": "three hundred and fifteen",
+  "Run 10": "Run ten"
  },
  "slides": [
   {
@@ -326,7 +327,7 @@
      "frag": 6
     },
     {
-     "text": "And the same suites run in GitHub Actions on every push: 452 passed, none failed.",
+     "text": "And the same suites run in GitHub Actions on every push: 512 passed, none failed.",
      "frag": 7
     }
    ]
@@ -403,7 +404,7 @@
      "frag": 5
     },
     {
-     "text": "Run 7, today: 452 passed, none failed, in 13 minutes.",
+     "text": "Run 10, today: 512 passed, none failed, in 11 minutes.",
      "frag": 6
     }
    ]

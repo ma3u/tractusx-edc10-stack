@@ -377,54 +377,54 @@
   {
    "id": "tx-results",
    "audio": "audio/tx-results.mp3",
-   "duration": 42.586,
-   "spoken": "3fe2a7f5caaa1133",
+   "duration": 41.703,
+   "spoken": "920896e8f0042f3e",
    "cues": [
     {
      "start": 0.0,
-     "end": 2.531,
+     "end": 3.158,
      "text": "Then the gate, from empty volumes."
     },
     {
-     "start": 2.531,
-     "end": 5.19,
+     "start": 3.158,
+     "end": 5.631,
      "text": "The data exchange: 18 of 18.",
      "frag": 1
     },
     {
-     "start": 5.19,
-     "end": 16.428,
+     "start": 5.631,
+     "end": 16.44,
      "text": "TestLab: the Tractus-X EDC end-to-end TCK, the connector smoke test and the CX-0126 part type suite, all green.",
      "frag": 2
     },
     {
-     "start": 16.428,
-     "end": 19.656,
+     "start": 16.44,
+     "end": 19.632,
      "text": "The Industry Core Hub journey: 10 of 10 checks.",
      "frag": 3
     },
     {
-     "start": 19.656,
-     "end": 24.544,
+     "start": 19.632,
+     "end": 25.054,
      "text": "The DCP TCK for IdentityHub and IssuerService.",
      "frag": 4
     },
     {
-     "start": 24.544,
-     "end": 31.034,
+     "start": 25.054,
+     "end": 31.045,
      "text": "In Bruno, the Industry Core suite: 148 requests, 330 tests.",
      "frag": 5
     },
     {
-     "start": 31.034,
-     "end": 35.387,
+     "start": 31.045,
+     "end": 35.004,
      "text": "Data exchange and onboarding: 121 tests more.",
      "frag": 6
     },
     {
-     "start": 35.387,
-     "end": 42.586,
-     "text": "And the same suites run in GitHub Actions on every push: 452 passed, none failed.",
+     "start": 35.004,
+     "end": 41.703,
+     "text": "And the same suites run in GitHub Actions on every push: 512 passed, none failed.",
      "frag": 7
     }
    ]
@@ -503,48 +503,48 @@
   {
    "id": "tx-ci",
    "audio": "audio/tx-ci.mp3",
-   "duration": 45.837,
-   "spoken": "5062d2a53fb8f101",
+   "duration": 49.691,
+   "spoken": "c40cb5200cb77c91",
    "cues": [
     {
      "start": 0.0,
-     "end": 5.492,
+     "end": 5.991,
      "text": "What runs on my laptop also runs in GitHub Actions, on every push."
     },
     {
-     "start": 5.492,
-     "end": 13.99,
+     "start": 5.991,
+     "end": 14.315,
      "text": "The workflow builds the Tractus-X EDC fork, BDRS and IdentityHub from their public branches.",
      "frag": 1
     },
     {
-     "start": 13.99,
-     "end": 20.829,
+     "start": 14.315,
+     "end": 21.421,
      "text": "It starts the stack from empty volumes, onboards the three participants and issues their credentials.",
      "frag": 2
     },
     {
-     "start": 20.829,
-     "end": 27.667,
+     "start": 21.421,
+     "end": 28.677,
      "text": "Then it runs every suite: the data exchange, TestLab, the hub journey, and the three Bruno collections.",
      "frag": 3
     },
     {
-     "start": 27.667,
-     "end": 32.183,
+     "start": 28.677,
+     "end": 34.354,
      "text": "The Summary page shows one table, and the logs keep their colours.",
      "frag": 4
     },
     {
-     "start": 32.183,
-     "end": 41.622,
+     "start": 34.354,
+     "end": 43.979,
      "text": "A second job runs the workshop's Hello World test: green, then red on purpose, because a test that has never failed has proven nothing.",
      "frag": 5
     },
     {
-     "start": 41.622,
-     "end": 45.837,
-     "text": "Run 7, today: 452 passed, none failed, in 13 minutes.",
+     "start": 43.979,
+     "end": 49.691,
+     "text": "Run 10, today: 512 passed, none failed, in 11 minutes.",
      "frag": 6
     }
    ]
