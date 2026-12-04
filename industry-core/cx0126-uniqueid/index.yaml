@@ -1,0 +1,120 @@
+#  Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+#  See the NOTICE file(s) distributed with this work for additional
+#  information regarding copyright ownership.
+#
+#  This program and the accompanying materials are made available under the
+#  terms of the Apache License, Version 2.0 which is available at
+#  https://www.apache.org/licenses/LICENSE-2.0.
+#
+#  SPDX-License-Identifier: Apache-2.0
+#
+# CX-0126 Industry Core, Unique ID Push (TC-24–32 in the published TCK's run config, which ships no test for them):
+# the SUT receives a connect-to-parent notification through its data plane. The SUT here is the provider (Bob); its
+# inbox is offered by industry-core/seed_part_type.py --uniqueid-inbox-internal and served by
+# industry-core/uniqueid-inbox. The engine (the consumer, Alice) is the sender. ../cx0126.sh runs it.
+
+kind: tck
+syntax: v1-alpha
+extensions: [labs]
+
+id: cx0126-unique-id-push
+
+metadata:
+  name: "CX-0126 Unique ID Push: the SUT receives connect-to-parent through its data plane"
+  version: "1.0"
+  description: >
+    The engine finds the SUT's connect-to-parent inbox in its catalog by type, negotiates it under the Industry Core
+    usage purpose and POSTs a notification (API 2.1.0) through the SUT's data plane. The SUT accepts it once and
+    refuses it again (409), refuses a header naming another sender (403) or another receiver (422), a notification
+    without listOfItems (400), and any call without a token (401).
+  authors:
+    - name: Matthias Buchhorn
+  copyright_holders:
+    - "2026 Contributors to the Eclipse Foundation"
+  license: Apache-2.0
+  standards:
+    - id: CX-0126
+      version: "2.1.1"
+  tags:
+    - IndustryCore
+    - UniqueIdPush
+
+dataspace:
+  ecosystem: Catena-X
+  version: saturn
+
+infrastructure:
+  engine:
+    connector:
+      required: true
+      standard:
+        id: CX-0018
+        version: "4.1.1"
+  sut:
+    connector:
+      required: true
+
+env:
+  variables:
+    - id: unique_id_push_receiver_bpn
+      uses: variable/type/string
+      with: { source: input, scope: sut }
+      returns:
+        value: { type: string }
+
+    - id: unique_id_push_sender_bpn
+      uses: variable/type/string
+      with: { source: input, scope: engine }
+      returns:
+        value: { type: string }
+
+    - id: unique_id_push_catena_x_id
+      uses: variable/type/string
+      with: { source: input, scope: sut }
+      returns:
+        value: { type: string }
+
+    - id: unique_id_push_manufacturer_id
+      uses: variable/type/string
+      with: { source: input, scope: sut }
+      returns:
+        value: { type: string }
+
+    - id: unique_id_push_manufacturer_part_id
+      uses: variable/type/string
+      with: { source: input, scope: sut }
+      returns:
+        value: { type: string }
+
+    - id: unique_id_push_part_instance_id
+      uses: variable/type/string
+      with: { source: input, scope: sut }
+      returns:
+        value: { type: string }
+
+    # a business partner that is neither sender nor receiver
+    - id: unique_id_push_stranger_bpn
+      uses: variable/type/string
+      with:
+        value: "BPNL000000000099"
+      returns:
+        value: { type: string }
+
+    - id: industry_core_usage_policy
+      uses: config/connector/policy
+      with:
+        value:
+          permissions:
+            - action: use
+              constraints:
+                and:
+                  - { left_operand: Membership, operator: eq, right_operand: active }
+                  - { left_operand: FrameworkAgreement, operator: eq, right_operand: "DataExchangeGovernance:1.0" }
+                  - { left_operand: UsagePurpose, operator: isAnyOf, right_operand: "cx.core.industrycore:1" }
+      returns:
+        value: { type: object, class: Policy }
+
+tests:
+  - id: validate_unique_id_push.yaml
+    name: "Unique ID Push connect-to-parent (API 2.1.0) through the SUT's data plane"

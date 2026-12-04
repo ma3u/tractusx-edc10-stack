@@ -1,0 +1,257 @@
+#  Copyright (c) 2026 Contributors to the Eclipse Foundation
+#
+#  See the NOTICE file(s) distributed with this work for additional
+#  information regarding copyright ownership.
+#
+#  This program and the accompanying materials are made available under the
+#  terms of the Apache License, Version 2.0 which is available at
+#  https://www.apache.org/licenses/LICENSE-2.0.
+#
+#  SPDX-License-Identifier: Apache-2.0
+
+kind: test
+syntax: v1-alpha
+
+id: unique-id-push-connect-to-parent
+namespace: cx0126-unique-id-push
+
+metadata:
+  name: "Unique ID Push connect-to-parent (API 2.1.0) through the SUT's data plane"
+  version: "1.0"
+  description: >
+    The receiver offers its inbox as an asset typed cx-taxo:UniqueIdPushConnectToParentNotification under
+    cx.core.industrycore:1; the sender negotiates it and POSTs the notification with the EDR token. The receiver
+    answers 201 (delivered as 200 by the data plane), and 400, 401, 403, 409, 422 as the KIT's OpenAPI specifies.
+
+execution:
+  - id: pull_inbox
+    uses: connector/consumer/pull_data_filtered
+    name: Find the SUT's connect-to-parent inbox by type, negotiate it, and obtain an EDR
+    with:
+      filters:
+        - operand_left: "'http://purl.org/dc/terms/type'.'@id'"
+          operator: "="
+          operand_right: "https://w3id.org/catenax/taxonomy#UniqueIdPushConnectToParentNotification"
+      expected_policies: "${{ env.industry_core_usage_policy }}"
+    returns:
+      edr_token: { type: string, class: AuthToken }
+      dataplane_url: { type: string, class: DataplaneUrl }
+    validate:
+      - uses: validate/assert
+        name: "the inbox is offered under the Industry Core usage purpose"
+        with: { input: edr_token, operator: not_null }
+
+  - id: message_id
+    uses: util/generate_uuid
+    name: A fresh messageId
+    returns:
+      value: { type: string }
+
+  - id: sent
+    uses: labs/util/now
+    name: The sentDateTime
+    returns:
+      value: { type: string }
+
+  - id: push
+    uses: connector/dataplane/http_request
+    name: Push the Unique ID (connect-to-parent)
+    with:
+      method: POST
+      dataplane_url: "${{ execution.pull_inbox.dataplane_url }}"
+      edr_token: "${{ execution.pull_inbox.edr_token }}"
+      headers: { Content-Type: application/json, Accept: application/json }
+      body:
+        header:
+          messageId: "${{ execution.message_id.value }}"
+          context: "IndustryCore-UniqueIDPush-ConnectToParent:2.1.0"
+          sentDateTime: "${{ execution.sent.value }}"
+          senderBpn: "${{ env.unique_id_push_sender_bpn }}"
+          receiverBpn: "${{ env.unique_id_push_receiver_bpn }}"
+          version: "3.0.0"
+        content:
+          digitalTwinType: PartInstance
+          listOfItems:
+            - catenaXId: "${{ env.unique_id_push_catena_x_id }}"
+              manufacturerId: "${{ env.unique_id_push_manufacturer_id }}"
+              manufacturerPartId: "${{ env.unique_id_push_manufacturer_part_id }}"
+              partInstanceId: "${{ env.unique_id_push_part_instance_id }}"
+    returns:
+      status_code: { type: integer, class: StatusCode }
+      response_body: { type: object, class: ResponseBody }
+    validate:
+      - uses: validate/assert
+        name: "HTTP 200"
+        with: { input: status_code, operator: equals, value: 200 }
+      - uses: validate/field
+        name: "the receiver confirms this messageId"
+        with: { input: response_body, path: received, operator: equals, value: "${{ execution.message_id.value }}" }
+
+  - id: push_again
+    uses: connector/dataplane/http_request
+    name: The same messageId again is refused
+    with:
+      method: POST
+      dataplane_url: "${{ execution.pull_inbox.dataplane_url }}"
+      edr_token: "${{ execution.pull_inbox.edr_token }}"
+      headers: { Content-Type: application/json, Accept: application/json }
+      body:
+        header:
+          messageId: "${{ execution.message_id.value }}"
+          context: "IndustryCore-UniqueIDPush-ConnectToParent:2.1.0"
+          sentDateTime: "${{ execution.sent.value }}"
+          senderBpn: "${{ env.unique_id_push_sender_bpn }}"
+          receiverBpn: "${{ env.unique_id_push_receiver_bpn }}"
+          version: "3.0.0"
+        content:
+          digitalTwinType: PartInstance
+          listOfItems:
+            - catenaXId: "${{ env.unique_id_push_catena_x_id }}"
+              manufacturerId: "${{ env.unique_id_push_manufacturer_id }}"
+              manufacturerPartId: "${{ env.unique_id_push_manufacturer_part_id }}"
+              partInstanceId: "${{ env.unique_id_push_part_instance_id }}"
+    returns:
+      status_code: { type: integer, class: StatusCode }
+      response_body: { type: object, class: ResponseBody }
+    validate:
+      - uses: validate/assert
+        name: "HTTP 409"
+        with: { input: status_code, operator: equals, value: 409 }
+
+  - id: forged_id
+    uses: util/generate_uuid
+    name: A messageId for the forged sender
+    returns:
+      value: { type: string }
+
+  - id: push_forged
+    uses: connector/dataplane/http_request
+    name: A header naming another sender is refused
+    with:
+      method: POST
+      dataplane_url: "${{ execution.pull_inbox.dataplane_url }}"
+      edr_token: "${{ execution.pull_inbox.edr_token }}"
+      headers: { Content-Type: application/json, Accept: application/json }
+      body:
+        header:
+          messageId: "${{ execution.forged_id.value }}"
+          context: "IndustryCore-UniqueIDPush-ConnectToParent:2.1.0"
+          sentDateTime: "${{ execution.sent.value }}"
+          senderBpn: "${{ env.unique_id_push_stranger_bpn }}"
+          receiverBpn: "${{ env.unique_id_push_receiver_bpn }}"
+          version: "3.0.0"
+        content:
+          digitalTwinType: PartInstance
+          listOfItems:
+            - catenaXId: "${{ env.unique_id_push_catena_x_id }}"
+              manufacturerId: "${{ env.unique_id_push_manufacturer_id }}"
+              manufacturerPartId: "${{ env.unique_id_push_manufacturer_part_id }}"
+              partInstanceId: "${{ env.unique_id_push_part_instance_id }}"
+    returns:
+      status_code: { type: integer, class: StatusCode }
+      response_body: { type: object, class: ResponseBody }
+    validate:
+      - uses: validate/assert
+        name: "HTTP 403"
+        with: { input: status_code, operator: equals, value: 403 }
+
+  - id: stranger_id
+    uses: util/generate_uuid
+    name: A messageId for another receiver
+    returns:
+      value: { type: string }
+
+  - id: push_other_receiver
+    uses: connector/dataplane/http_request
+    name: A notification for another receiver is refused
+    with:
+      method: POST
+      dataplane_url: "${{ execution.pull_inbox.dataplane_url }}"
+      edr_token: "${{ execution.pull_inbox.edr_token }}"
+      headers: { Content-Type: application/json, Accept: application/json }
+      body:
+        header:
+          messageId: "${{ execution.stranger_id.value }}"
+          context: "IndustryCore-UniqueIDPush-ConnectToParent:2.1.0"
+          sentDateTime: "${{ execution.sent.value }}"
+          senderBpn: "${{ env.unique_id_push_sender_bpn }}"
+          receiverBpn: "${{ env.unique_id_push_stranger_bpn }}"
+          version: "3.0.0"
+        content:
+          digitalTwinType: PartInstance
+          listOfItems:
+            - catenaXId: "${{ env.unique_id_push_catena_x_id }}"
+              manufacturerId: "${{ env.unique_id_push_manufacturer_id }}"
+              manufacturerPartId: "${{ env.unique_id_push_manufacturer_part_id }}"
+              partInstanceId: "${{ env.unique_id_push_part_instance_id }}"
+    returns:
+      status_code: { type: integer, class: StatusCode }
+      response_body: { type: object, class: ResponseBody }
+    validate:
+      - uses: validate/assert
+        name: "HTTP 422"
+        with: { input: status_code, operator: equals, value: 422 }
+
+  - id: malformed_id
+    uses: util/generate_uuid
+    name: A messageId for the malformed notification
+    returns:
+      value: { type: string }
+
+  - id: push_malformed
+    uses: connector/dataplane/http_request
+    name: A notification without listOfItems is refused
+    with:
+      method: POST
+      dataplane_url: "${{ execution.pull_inbox.dataplane_url }}"
+      edr_token: "${{ execution.pull_inbox.edr_token }}"
+      headers: { Content-Type: application/json, Accept: application/json }
+      body:
+        header:
+          messageId: "${{ execution.malformed_id.value }}"
+          context: "IndustryCore-UniqueIDPush-ConnectToParent:2.1.0"
+          sentDateTime: "${{ execution.sent.value }}"
+          senderBpn: "${{ env.unique_id_push_sender_bpn }}"
+          receiverBpn: "${{ env.unique_id_push_receiver_bpn }}"
+          version: "3.0.0"
+        content:
+          digitalTwinType: PartInstance
+          information: "no listOfItems"
+    returns:
+      status_code: { type: integer, class: StatusCode }
+      response_body: { type: object, class: ResponseBody }
+    validate:
+      - uses: validate/assert
+        name: "HTTP 400"
+        with: { input: status_code, operator: equals, value: 400 }
+
+  - id: push_no_token
+    uses: connector/dataplane/http_request
+    name: No token, no inbox
+    with:
+      method: POST
+      dataplane_url: "${{ execution.pull_inbox.dataplane_url }}"
+      edr_token: ""
+      headers: { Content-Type: application/json, Accept: application/json }
+      body:
+        header:
+          messageId: "${{ execution.malformed_id.value }}"
+          context: "IndustryCore-UniqueIDPush-ConnectToParent:2.1.0"
+          sentDateTime: "${{ execution.sent.value }}"
+          senderBpn: "${{ env.unique_id_push_sender_bpn }}"
+          receiverBpn: "${{ env.unique_id_push_receiver_bpn }}"
+          version: "3.0.0"
+        content:
+          digitalTwinType: PartInstance
+          listOfItems:
+            - catenaXId: "${{ env.unique_id_push_catena_x_id }}"
+              manufacturerId: "${{ env.unique_id_push_manufacturer_id }}"
+              manufacturerPartId: "${{ env.unique_id_push_manufacturer_part_id }}"
+              partInstanceId: "${{ env.unique_id_push_part_instance_id }}"
+    returns:
+      status_code: { type: integer, class: StatusCode }
+      response_body: { type: object, class: ResponseBody }
+    validate:
+      - uses: validate/assert
+        name: "HTTP 401"
+        with: { input: status_code, operator: equals, value: 401 }

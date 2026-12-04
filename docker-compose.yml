@@ -224,6 +224,20 @@ services:
     ports:
       - "127.0.0.1:19080:8080"
 
+  # the receivers' backend for Industry Core Unique ID Push notifications (connect-to-parent, connect-to-child): one
+  # inbox per receiving BPN, offered as a notification asset and reached through the receiver's data plane. It
+  # checks the sender against Edc-Bpn and answers 201/400/403/409/422 as the KIT's OpenAPI says
+  # (industry-core/uniqueid-inbox/uniqueid_inbox.py); GET /<bpn>/uniqueidpush/received shows what arrived
+  uniqueid-inbox:
+    build: images/python
+    image: tx-edc10/python:3.13-alpine
+    restart: unless-stopped
+    command: ["python", "-u", "/app/uniqueid_inbox.py"]
+    volumes:
+      - ./industry-core/uniqueid-inbox/uniqueid_inbox.py:/app/uniqueid_inbox.py:ro
+    ports:
+      - "127.0.0.1:19083:8080"
+
   # the provider's Digital Twin Registry, configured as in the umbrella: `local` profile (no OAuth2), no granular
   # access control, PUBLIC_READABLE wildcard. The provider offers it as a cx-taxo:DigitalTwinRegistry asset
   dtr:

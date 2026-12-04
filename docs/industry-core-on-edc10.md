@@ -249,8 +249,9 @@ on Starlette 1.x).
 | CX-0126 TC-17 as Charlie, the partner without a release (4 checks) | `./cx0126.sh` (`industry-core/cx0126-partner`) | – | 1/1 |
 | CX-0126 SingleLevelBomAsPlanned / UsageAsPlanned (20 checks) | `./cx0126.sh` (`industry-core/cx0126-planned`) | – | 2/2 |
 | CX-0127 serialized parts: SerialPart, BomAsBuilt, UsageAsBuilt (30 checks) | `./cx0126.sh` (`industry-core/cx0127-built`) | – | 3/3 |
+| CX-0126 Unique ID Push connect-to-parent through the provider's data plane (8 checks) | `./cx0126.sh` (`industry-core/cx0126-uniqueid`) | – | 1/1 |
 | Bruno data exchange | `bru run -r --env edc10-local` | – | 18/18 requests, 41/41 tests |
-| Bruno Industry Core (positive and negative; partner, BOM as planned, serialized parts) | `bru run --env edc10-local --sandbox safe -r` | – | 121/121 requests, 271/271 tests |
+| Bruno Industry Core (positive and negative; partner, BOM as planned, serialized parts, Unique ID Push) | `bru run --env edc10-local --sandbox safe -r` | – | 148/148 requests, 330/330 tests |
 | Bruno onboarding and identity (positive and negative) | `tools/sync-secrets.sh && bru run --env edc10-local --sandbox safe -r` | – | 33/33 requests, 80/80 tests |
 | Industry Core Hub journey | `./ichub-journey.sh` | not deployed | 9/9 (10/10 since Bob is registered in his own ICHub, 4 Dec) |
 | Dataspace Protocol TCK 1.0.3 | fork harness (above) | – | 65/65 |
@@ -275,11 +276,11 @@ Three collections, all in the Bruno app's workspace and runnable from the comman
 
 | Collection | Content | Run |
 |---|---|---|
-| [`bruno/tractusx-edc10-industry-core`](https://github.com/ma3u/tractusx-edc10-industry-core) | Industry Core end to end: Bob provides a registry and a PartTypeInformation submodel as connector assets with an Alice-only access policy and the Industry Core usage policy; Alice finds the registry in Bob's catalog, the twin by part number and reads the submodel; 8 refusals; Charlie, a partner with registry access but no released ids; bill of material as planned (CX-0126); serialized parts and bill of material as built (CX-0127); cleanup; the contract negotiation step by step on the Management API v4; the rest of the AAS Registry API | `bru run --env edc10-local --sandbox safe -r` |
+| [`bruno/tractusx-edc10-industry-core`](https://github.com/ma3u/tractusx-edc10-industry-core) | Industry Core end to end: Bob provides a registry and a PartTypeInformation submodel as connector assets with an Alice-only access policy and the Industry Core usage policy; Alice finds the registry in Bob's catalog, the twin by part number and reads the submodel; 8 refusals; Charlie, a partner with registry access but no released ids; bill of material as planned (CX-0126); serialized parts and bill of material as built (CX-0127); cleanup; the contract negotiation step by step on the Management API v4; the rest of the AAS Registry API; Unique ID Push both ways, through the receiver's data plane | `bru run --env edc10-local --sandbox safe -r` |
 | [`bruno/tractusx-edc10-onboarding`](https://github.com/ma3u/tractusx-edc10-onboarding) | The identity layer: IdentityHub (DID documents, wallets, STS, DCP presentation query), IssuerService (DCP issuance), BDRS (BPN → DID); onboarding a new participant; 8 refusals; cleanup | `tools/sync-secrets.sh && bru run --env edc10-local --sandbox safe -r` |
 | [`bruno/tractusx-edc10-data-exchange`](https://github.com/ma3u/tractusx-edc10-data-exchange) | Data exchange on EDC 1.0: catalog, negotiation, EDR, pull, push, refusals | `bru run -r --env edc10-local` |
 
-The Industry Core collection is organised in ten folders. Each request carries its own documentation (Bruno's
+The Industry Core collection is organised in eleven folders. Each request carries its own documentation (Bruno's
 *Docs* tab) and tests; the collection's documentation explains the roles and the journey.
 
 | Folder | Requests | What it shows |
@@ -294,9 +295,17 @@ The Industry Core collection is organised in ten folders. Each request carries i
 | `07-Cleanup` | 18 | 4 twins, 8 contract definitions and 4 policies deleted; assets in use by agreements cannot be deleted (409) |
 | `08-Negotiation-step-by-step` | 28 | its own offer; the Management API v4 without the EDR shortcut: `POST /contractnegotiations`, state until FINALIZED, the negotiation, its agreement, the query; the agreement by id and its negotiation; Bob's copy of the agreement (its own id on EDC 1.0); `POST /transferprocesses`, state until STARTED, the transfer, its EDR and the data; terminate (TERMINATED) and query; Bob retires the agreement, Alice's next transfer is TERMINATED, Bob reinstates it; offer withdrawn, asset kept (409). Not suspend and resume: siglet cannot end a suspended transfer (see the README's findings) |
 | `09-Registry-API` | 16 | its own twin; `GET /description`; `PUT` the twin; submodel descriptors listed, read, replaced, deleted; asset links read, added (POST adds), found with `POST /lookup/shellsByAssetLink` (as Charlie: nothing), deleted; `POST /submodel-descriptor/authorized` (registered URL 200, unknown 403); twin deleted (GET 404) |
+| `10-Unique-ID-Push` | 27 | its own inboxes, both directions. Connect-to-parent with the roles turned round: Alice offers her inbox (`cx-taxo:UniqueIdPushConnectToParentNotification`, version 2.1, for Bob only, purpose `cx.core.industrycore:1`), Bob finds it in her catalog by type, signs and POSTs the notification through Alice's data plane (200); her backend got it with `Edc-Bpn` = Bob under her agreement; refused: the same messageId again (409), Charlie's BPN as sender (403), another receiver (422), no `listOfItems` (400), no token (401); Charlie does not see the inbox; another purpose is TERMINATED. Connect-to-child: Bob offers his inbox, Alice pushes a SingleLevelUsageAsBuilt-shaped entry (200), Bob's backend got it from Alice; a ConnectToParent context there is 400. Offers and policies deleted, assets kept (409) |
 
 In 05 and 06 each aspect is one request for Bob (the submodel; a script creates its asset and offer) and one for Alice
 (a pre-request script negotiates the offer the twin names, as 02-Consume does step by step).
+
+The receiver's backend in 10 is [`industry-core/uniqueid-inbox`](../industry-core/uniqueid-inbox/uniqueid_inbox.py)
+(service `uniqueid-inbox`, `127.0.0.1:19083`): one inbox per BPN, answers as the KIT's OpenAPI specifies (201, 400, 403,
+405, 409, 422) and shows what it received, with the `Edc-Bpn` and the agreement id the data plane added. The sender is
+checked against `Edc-Bpn`, which the receiver's data plane sets from the contract, not against the header alone. On EDC
+1.0 the consumer connector can provide and the provider connector can consume: the notification goes through
+`siglet-consumer` and `tx-data-proxy /consumer` like any pull, and the data plane passes the backend's 4xx through.
 
 The onboarding collection covers the identity components the connectors rely on:
 
@@ -337,16 +346,16 @@ the [demo runbook](../DEMO-RUNBOOK.md#bruno-click-path) uses it in the demo.
 
 | Step | Click | What you see |
 |---|---|---|
-| 1 | Sidebar: **Tractus-X EDC 1.0 Industry Core** | the collection's *Overview*: 121 requests, the documentation with roles, journey and what is tested |
+| 1 | Sidebar: **Tractus-X EDC 1.0 Industry Core** | the collection's *Overview*: 148 requests, the documentation with roles, journey and what is tested |
 | 2 | Top right: the environment selector → **edc10-local** | the local stack: Bob, Alice and Charlie on EDC 1.0.0-RC8 |
 | 3 | Sidebar: **00-Preflight → 02-All three connectors have a pull data plane**, then **Send** | `200 OK`: the data planes of the provider |
 | 4 | Response tab **Tests** | "Tests (4), Passed: 4, Failed: 0" |
-| 5 | Tab **Runner** → **Run 121 Requests** | the requests run in order, each with its status and checks |
-| 6 | Wait about 100 s | "All 121 · Passed 121 · Failed 0"; the last lines are `09-Registry-API` with `204 No Content` |
+| 5 | Tab **Runner** → **Run 148 Requests** | the requests run in order, each with its status and checks |
+| 6 | Wait about 110 s | "All 148 · Passed 148 · Failed 0"; the last lines are `10-Unique-ID-Push`, ending with `409 Conflict` (the inbox assets are kept) |
 
 The Runner at the end, recorded on 2 Dec with 77 of 77 requests and 186 of 186 tests, before
 `08-Negotiation-step-by-step` and `09-Registry-API` were added. Since 3 Dec the collection has 121 requests and 271
-tests, all passing.
+tests, since 4 Dec (with `10-Unique-ID-Push`) 148 requests and 330 tests, all passing.
 
 ![Runner: 77 of 77 requests pass](screenshots/bruno-runner-77-passed.jpg)
 
