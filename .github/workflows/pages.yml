@@ -1,0 +1,34 @@
+# Publishes the Tractus-X Community Days deck (presentation/) to GitHub Pages:
+# https://ma3u.github.io/tractusx-edc10-stack/
+name: Deck on GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["presentation/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: presentation
+      - id: deployment
+        uses: actions/deploy-pages@v4

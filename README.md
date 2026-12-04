@@ -12,6 +12,9 @@ The Community Days E2E exercise (*One green check for every product*) on this st
 [docs/e2e-exercise-and-ci.md](docs/e2e-exercise-and-ci.md).
 Team 07's exercise (the Industry Core Hub E2E test) on EDC 1.0, every step with screenshots and live links:
 [docs/team-07-industry-core-hub-on-edc10.md](docs/team-07-industry-core-hub-on-edc10.md).
+The talk for the Tractus-X Community Days, *EDC 0.x to 1.0: what changes, and what to plan for*, with narration (key N)
+and captions (key C): [ma3u.github.io/tractusx-edc10-stack](https://ma3u.github.io/tractusx-edc10-stack/), source in
+[presentation/](presentation/), narration from [tools/narrate-deck.py](tools/narrate-deck.py).
 
 ```bash
 cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runtime-memory.jar jars/
