@@ -17,7 +17,7 @@ forks, starts it and runs TestLab, Bruno and the ICHub journey. It also runs the
 |---|---|---|
 | 1 · Hello World (0–20 min) | one TCK by hand, against the hello service; green, then red on purpose | the tutorial's Hello World TCK runs in CI against the workshop's hello service and a copy on the runner, green and red on purpose (job `exercise-hello`) |
 | 2 · Your product against its mock (20–60 min) | an AI assistant writes the product's TCK in the Test Suite IDE; the product is a WireMock (box M), connectors, wallet and registry are real | not needed: the product runs for real on the stack (the Industry Core Hub is product `industry-core-hub` of the catalog) |
-| 3 · The real product (60–80 min) | the test goes into the product's repository; a workflow runs it in the developer toolbox (Umbrella on kind) on every pull request | job `stack` of the workflow: the EDC 1.0 stack instead of the toolbox, because the toolbox installs Umbrella 26.03.00 (EDC 0.12.0) and cannot run EDC 1.0 |
+| 3 · The real product (60–80 min) | the test goes into the product's repository; a workflow runs it in the developer toolbox (Umbrella on kind) on every pull request | the Industry Core Hub's E2E test in its repository, with the tutorial's workflow ([ma3u/industry-core-hub#1](https://github.com/ma3u/industry-core-hub/pull/1), green); run against the real hub on this stack. Job `stack` of this workflow: the EDC 1.0 stack instead of the toolbox, because the toolbox installs Umbrella 26.03.00 (EDC 0.12.0) and cannot run EDC 1.0 |
 
 The exercise's boxes on this stack:
 
@@ -83,6 +83,60 @@ Both have a negative side, the exercise's *refusal that matters*: Charlie, admit
 in the twin, does not see the part id (CX-0126 TC-17), and the Bruno collections check refusals: no token or a
 forged token at the registry, an unknown twin, the id for another customer stays hidden, a usage purpose Bob did not
 offer, an asset Bob never published, no token at the data plane.
+
+## Step 3 for the Industry Core Hub: the test in the product's repository
+
+Step 3 of the exercise puts the test where the product lives. For the Industry Core Hub that is
+[ma3u/industry-core-hub#1](https://github.com/ma3u/industry-core-hub/pull/1) (branch `test/e2e-test`, from upstream
+`main`; in the fork, nothing upstream yet). It follows the tutorial's
+[Industry Core Hub spec](https://eclipse-tractusx.github.io/tutorial-resources/e2e-testing/specs/industry-core-hub/):
+
+- `tck/e2e/`: manifest `industry-core-hub-e2e` (CX-0127 v2.2.0), six tests, the AAS shell descriptor schema and seven
+  schemas from the hub's OpenAPI (the required fields of every answer the tests check);
+- `.github/workflows/e2e-test.yml`: the tutorial's reusable workflow with `run-in-toolbox: false`, as the spec says (the
+  developer toolbox has no submodel server and does not deploy the hub): validate and compile on every pull request;
+- `.tractusx`: the `e2eTests` entry.
+
+The green check of the pull request, job
+[`E2E test / Validate and compile`](https://github.com/ma3u/industry-core-hub/actions/runs/47308638234/job/144957990138)
+of [run #1](https://github.com/ma3u/industry-core-hub/actions/runs/47308638234) (TestLab 1.0.0a25, as in the tutorial;
+click the picture for the log):
+
+[![E2E test of the Industry Core Hub: validate and compile, green](screenshots/ci-ichub-e2e-validate.jpg)](https://github.com/ma3u/industry-core-hub/actions/runs/47308638234/job/144957990138)
+
+The workflow does not run the tests; this stack does. With the stack and ICHub up, the same files run with the stack's
+TestLab image (SDK dialect neptune, Management API v4) on the stack's network:
+
+```bash
+git -C ../repos/industry-core-hub fetch ma3u test/e2e-test
+mkdir -p /tmp/ichub-e2e && git -C ../repos/industry-core-hub archive FETCH_HEAD tck/e2e | tar -x -C /tmp/ichub-e2e
+cp config/testlab-run-config.yaml /tmp/ichub-e2e/run-config.yaml
+docker --context orbstack run --rm --network tractus-x-edc-1-0_default \
+  -v /tmp/ichub-e2e:/w tx-testlab-neptune:local sh -c "cd /w/tck/e2e && testlab validate index.yaml \
+  && testlab compile index.yaml -o /tmp/e2e.tck && testlab run /tmp/e2e.tck --config /w/run-config.yaml --yes \
+  --var hub_url=http://ichub-backend:8000/v1 --var owner_bpnl=BPNL000000000001 --var engine_bpnl=BPNL000000000002"
+```
+
+Result on 4 Dec 2026 (ICHub of `feat/edc-1.0-local-stack`, Bob's connector and registry, Alice as the partner):
+**3 passed, 3 failed**, and the three reds are the hub's:
+
+| Test | Result |
+|---|---|
+| A shared catalog part is found and read by the partner | ✅ 5 steps, 10 checks: register, share, negotiate the registry as Alice, exactly one twin, `urn:uuid:<twin.dtrAasId>` |
+| A part never registered is not found | ✅ |
+| A catalog part is created, read, changed and deleted through the hub's API | ❌ the deleted part answers **500**, not 404: the service returns `None` and FastAPI's response check fails |
+| A business partner is registered and gets its own number for a catalog part | ❌ a partner registered twice answers **500** (unique violation `ix_business_partner_bpnl`), not 409 |
+| A shared serialized part is found by the partner, and is gone once unshared | ❌ `POST /twin-management/serialized-part-twin/unshare` answers **500**: the router calls `TwinManagementService.part_twin_unshare`, which the backend refactoring e9aba8ac (Sep 2025) removed; upstream `main` has the same bug |
+| The hub finds nothing when the partner offers no matching twin | ✅ |
+
+Red on purpose, as the spec asks: share the part with Charlie (BPNL000000000003) instead of the partner, and the
+partner's lookup comes back empty (`length_equals(shell_ids) expected=1 actual=[]`). And to be sure the reds are not
+the test's: with the three 500s let through, the rest of the three tests passes, except that the partner **still finds
+the serialized twin after the unshare**. A shared serialized part cannot be taken back today.
+
+Not yet in the TCK: the spec's test 6, *the hub finds and reads a twin TestLab offers as a partner*. It needs a
+registry offered on the partner's side; on this stack ICHub consumes through Alice's connector, which is also
+TestLab's side, and Alice offers no registry.
 
 ## Step 3: the workflow
 
