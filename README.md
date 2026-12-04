@@ -8,6 +8,8 @@ exchanging data over DSP 2025-1 with DCP, next to the 0.12.3 umbrella on OrbStac
 The Industry Core on this stack (onboarding and ICHub data exchange as sequence diagrams, TCK and regression results, Bruno
 collections, security): [docs/industry-core-on-edc10.md](docs/industry-core-on-edc10.md).
 Ask the local ICHub from Claude Code through its MCP add-on: [docs/ichub-mcp-claude-code.md](docs/ichub-mcp-claude-code.md).
+The Community Days E2E exercise (*One green check for every product*) on this stack, and the CI that runs it all:
+[docs/e2e-exercise-and-ci.md](docs/e2e-exercise-and-ci.md).
 
 ```bash
 cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runtime-memory.jar jars/
