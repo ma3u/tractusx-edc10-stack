@@ -252,11 +252,17 @@ on Starlette 1.x).
 | Bruno data exchange | `bru run -r --env edc10-local` | – | 18/18 requests, 41/41 tests |
 | Bruno Industry Core (positive and negative; partner, BOM as planned, serialized parts) | `bru run --env edc10-local --sandbox safe -r` | – | 121/121 requests, 271/271 tests |
 | Bruno onboarding and identity (positive and negative) | `tools/sync-secrets.sh && bru run --env edc10-local --sandbox safe -r` | – | 33/33 requests, 80/80 tests |
-| Industry Core Hub journey | `./ichub-journey.sh` | not deployed | 9/9 |
+| Industry Core Hub journey | `./ichub-journey.sh` | not deployed | 9/9 (10/10 since Bob is registered in his own ICHub, 4 Dec) |
 | Dataspace Protocol TCK 1.0.3 | fork harness (above) | – | 65/65 |
 | DCP TCK 1.2.2, verifier suite | fork harness (above) | – | 22/22 |
 | DCP TCK 1.2.2, credential service and issuer suites | `./dcp-tck.sh` | – | 19/19, 35/35, 41/41 |
 | Industry Core Hub backend unit tests | pytest in the ICHub image | – | 637 passed, 15 skipped |
+
+On 4 December 2026 the TestLab suites ran again on the running stack (no reset), with the same results: `./tck.sh`
+4/4, `./smoke.sh` 17/17, `./cx0126.sh` 4/4, 1/1, 2/2, 3/3. Since then they run in GitHub Actions on every push, together
+with `./e2e.sh`, the ICHub journey and the MCP add-on: workflow
+[`.github/workflows/stack-tests.yml`](../.github/workflows/stack-tests.yml), runs on
+[GitHub](https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/stack-tests.yml).
 
 The rows from `./e2e.sh` to `./dcp-tck.sh` ran once more after a full reset with the cx-policy fix (fork `46d988a5`)
 and the third participant, all green. The two Bruno rows with the partner, BOM, serialized part and identity folders

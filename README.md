@@ -1,5 +1,7 @@
 # Tractus-X EDC 1.0 local stack
 
+[![EDC 1.0 stack tests](https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/stack-tests.yml/badge.svg)](https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/stack-tests.yml)
+
 Two Tractus-X EDC control planes ported to Eclipse EDC **1.0.0-RC8** (fork `ma3u/tractusx-edc`, branch `edc-1.0`)
 exchanging data over DSP 2025-1 with DCP, next to the 0.12.3 umbrella on OrbStack. Local test credentials only.
 

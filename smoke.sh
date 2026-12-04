@@ -23,7 +23,7 @@ cd "$(dirname "$0")"
 ROOT=$(cd .. && pwd)
 IMAGE=tx-testlab-neptune:local
 SUITE="$ROOT/repos/tractusx-testlab/tests/e2e/connector-dtr-smoke"
-CONFIG="$ROOT/practice/edc10-run-config.yaml"
+CONFIG=${TESTLAB_CONFIG:-$PWD/config/testlab-run-config.yaml}
 LOGS="$PWD/logs/smoke-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$LOGS"
 

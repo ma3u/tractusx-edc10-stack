@@ -32,7 +32,7 @@ python3 industry-core/seed_part_type.py --api v4 \
   --data-server http://localhost:19080 --data-server-internal http://submodelserver:8080 \
   --dataplane-public http://tx-data-proxy:8080/provider --dsp http://provider:8082/api/v1/dsp/2025-1 \
   --owner-bpn BPNL000000000001 --provider-bpn BPNL000000000001 --consumer-bpn BPNL000000000002 --partner-bpn BPNL000000000003 \
-  --base-config "$ROOT/practice/edc10-run-config.yaml" --out "$LOGS/run-config.yaml"
+  --base-config "${TESTLAB_CONFIG:-$PWD/config/testlab-run-config.yaml}" --out "$LOGS/run-config.yaml"
 
 docker --context orbstack run --rm --network tractus-x-edc-1-0_default \
   -v "$TCK":/tck:ro -v "$LOGS":/logs "$IMAGE" \

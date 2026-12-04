@@ -1,0 +1,126 @@
+# Builds the Tractus-X EDC 1.0 stack from the public forks, starts it on the runner and runs its test suites:
+# the stack's own end-to-end checks, Tractus-X TestLab (EDC E2E TCK, connector-dtr-smoke, CX-0126 Part Type TCK,
+# CX-0126/CX-0127 Industry Core suites) and the Industry Core Hub journey.
+# Local test credentials only: the stack is ephemeral and reachable only on the runner.
+name: EDC 1.0 stack tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * 1-5" # weekdays: the forks' branches move too
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: edc-1.0-stack
+    steps:
+      # the scripts expect the layout of the local workspace: edc-1.0-stack/ next to forks/ and repos/
+      - uses: actions/checkout@v4
+        with:
+          path: edc-1.0-stack
+      - uses: actions/checkout@v4
+        with:
+          repository: ma3u/tractusx-edc
+          ref: edc-1.0
+          path: forks/tractusx-edc
+      - uses: actions/checkout@v4
+        with:
+          repository: ma3u/bpn-did-resolution-service
+          ref: feat/vcdm2-presentations
+          path: repos/bpn-did-resolution-service
+      - uses: actions/checkout@v4
+        with:
+          repository: ma3u/tractusx-sdk
+          ref: feat/edc-1.0-management-api-v4
+          path: repos/tractusx-sdk
+      - uses: actions/checkout@v4
+        with:
+          repository: ma3u/tractusx-testlab
+          ref: feat/edc-1.0-management-api-v4
+          path: repos/tractusx-testlab
+      - uses: actions/checkout@v4
+        with:
+          repository: ma3u/industry-core-hub
+          ref: feat/edc-1.0-local-stack
+          path: repos/industry-core-hub
+
+      - name: Branches the scripts read with git archive
+        working-directory: .
+        run: |
+          # tck.sh: the EDC E2E TCK of the fork; ichub.sh: the SDK on ICHub's 0.8 line
+          git -C forks/tractusx-edc fetch -q --depth=1 origin \
+            test/e2e-offer-carries-policy:refs/remotes/origin/test/e2e-offer-carries-policy
+          git -C repos/tractusx-sdk fetch -q --depth=1 origin \
+            feat/edc-1.0-neptune-0.8.x:feat/edc-1.0-neptune-0.8.x
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the connector, BDRS and IdentityHub jars
+        working-directory: .
+        run: |
+          mkdir -p edc-1.0-stack/jars
+          (cd forks/tractusx-edc && ./gradlew -q :edc-controlplane:edc-runtime-memory:shadowJar)
+          cp forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runtime-memory.jar edc-1.0-stack/jars/
+          (cd repos/bpn-did-resolution-service && ./gradlew -q :runtimes:bdrs-server-memory:shadowJar)
+          cp repos/bpn-did-resolution-service/runtimes/bdrs-server-memory/build/libs/bdrs-server-memory.jar edc-1.0-stack/jars/
+          (cd edc-1.0-stack/runtimes && ./gradlew -q shadowJar)
+
+      - name: Docker context "orbstack" (the scripts name it) on the runner's engine
+        run: docker context create orbstack --docker host=unix:///var/run/docker.sock
+
+      - name: Start the stack
+        run: ./stack.sh up
+      - name: Data exchange (e2e.sh)
+        run: ./e2e.sh
+      - name: TestLab, Tractus-X EDC E2E TCK (tck.sh)
+        run: ./tck.sh
+      - name: TestLab, connector-dtr-smoke (smoke.sh)
+        if: ${{ !cancelled() }}
+        run: ./smoke.sh
+      - name: TestLab, CX-0126 Part Type TCK and the Industry Core suites (cx0126.sh)
+        if: ${{ !cancelled() }}
+        run: ./cx0126.sh
+      - name: Start the Industry Core Hub
+        if: ${{ !cancelled() }}
+        run: ./ichub.sh up
+      - name: Industry Core Hub journey (ichub-journey.sh)
+        if: ${{ !cancelled() }}
+        run: |
+          for i in $(seq 60); do curl -sf http://localhost:19800/v1/partner-management/business-partner >/dev/null && break; sleep 3; done
+          ./ichub-journey.sh
+      - name: ICHub MCP add-on (ichub-mcp.sh)
+        if: ${{ !cancelled() }}
+        run: |
+          ./ichub-mcp.sh tools
+          ./ichub-mcp.sh call get_connector_info
+
+      - name: Container logs
+        if: ${{ failure() }}
+        run: |
+          mkdir -p ../ci-logs
+          for s in $(docker compose -p tractus-x-edc-1-0 ps -a --services); do
+            docker compose -p tractus-x-edc-1-0 logs --no-color "$s" > "../ci-logs/$s.log" 2>&1
+          done
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: container-logs
+          path: ci-logs/
+          retention-days: 7

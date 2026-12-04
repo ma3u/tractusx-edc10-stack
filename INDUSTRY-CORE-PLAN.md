@@ -17,7 +17,7 @@ values of this stack only; see [README.md](README.md#repositories).
 - [x] **Phase 1: Industry Core building blocks in the 1.0 stack**
   - [x] Digital Twin Registry 0.12.0, `local` profile, configured like the umbrella
   - [x] `Edc-Bpn` and `Edc-Contract-Agreement-Id` headers in `tx-data-proxy` (DID → BPN map)
-  - [x] TestLab run config with registry, helpers and mock server (`practice/edc10-run-config.yaml`)
+  - [x] TestLab run config with registry, helpers and mock server (`config/testlab-run-config.yaml`)
   - [x] Push transfers: `tx-data-proxy` as `HttpData-PUSH` data plane on both sides
 - [x] **Phase 2: TestLab smoke suite on 1.0** (17/17)
   - [x] SDK `neptune`: agreement retirement over v4 (`a4e5d23`), push destination in `dataplaneMetadata` (`b894276`)

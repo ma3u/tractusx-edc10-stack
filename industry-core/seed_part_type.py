@@ -32,7 +32,7 @@ for the umbrella):
   python3 seed_part_type.py --api v4 --management http://localhost:19181/management --dtr http://localhost:14243/api/v3 \
       --dtr-internal http://dtr:4243/api/v3 --data-server http://localhost:19080 --data-server-internal http://submodelserver:8080 \
       --dsp http://provider:8082/api/v1/dsp/2025-1 --owner-bpn BPNL000000000001 --provider-bpn BPNL000000000001 \
-      --consumer-bpn BPNL000000000002 --base-config ../../practice/edc10-run-config.yaml --out /tmp/cx0126.yaml
+      --consumer-bpn BPNL000000000002 --base-config ../config/testlab-run-config.yaml --out /tmp/cx0126.yaml
 
 Local test data only.
 """

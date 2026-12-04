@@ -22,7 +22,7 @@ cd "$(dirname "$0")"
 
 ROOT=$(cd .. && pwd)
 IMAGE=tx-testlab-neptune:local
-CONFIG="$ROOT/practice/edc10-run-config.yaml"
+CONFIG=${TESTLAB_CONFIG:-$PWD/config/testlab-run-config.yaml}
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 

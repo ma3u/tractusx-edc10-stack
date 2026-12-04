@@ -1,0 +1,31 @@
+# TestLab run config for the local Tractus-X EDC 1.0 stack (edc-1.0-stack/, docker compose project tractus-x-edc-1-0).
+# SUT = provider (BPNL...01), engine/partner = consumer (BPNL...02); both connectors are EDC 1.0 single participant
+# runtimes with Management API v4, bound as the SDK's "neptune" dialect.
+# Hostnames resolve inside the compose network, so run testlab in a container on network tractus-x-edc-1-0_default.
+# Local test values only.
+variables:
+  infrastructure.sut.connector.management_url: http://provider:8081/management
+  infrastructure.sut.connector.dsp_url: http://provider:8082/api/v1/dsp/2025-1
+  infrastructure.sut.connector.api_key: password
+  infrastructure.sut.connector.participant_id: did:web:identityhub%3A7083:provider
+  infrastructure.sut.connector.version: neptune
+  infrastructure.engine.connector.management_url: http://consumer:8081/management
+  infrastructure.engine.connector.dsp_url: http://consumer:8082/api/v1/dsp/2025-1
+  infrastructure.engine.connector.api_key: password
+  infrastructure.engine.connector.participant_id: did:web:identityhub%3A7083:consumer
+  infrastructure.engine.connector.version: neptune
+  sut_bpnl: BPNL000000000001
+  engine_bpnl: BPNL000000000002
+  product_internal_url: http://backend:8080
+  # Digital Twin Registry of the provider (SUT), service `dtr` of the stack (local profile, no OAuth2).
+  # base_url = app root, dtr_internal_url = AAS API as the data plane (tx-data-proxy) reaches it.
+  infrastructure.sut.dtr.base_url: http://dtr:4243
+  infrastructure.engine.dtr.base_url: http://dtr:4243
+  dtr_internal_url: http://dtr:4243/api/v3
+  # Helpers of the TestLab smoke suite (profile "tck" of the stack): the engine's submodel store, the stand-in SUT
+  # that calls back, and TestLab's own mock server in the runner container `testlab`.
+  infrastructure.engine.dtr.submodel_base_url: http://tck-submodel:8080
+  stub_caller_url: http://tck-stub:8080
+  mock_server_external_url: http://testlab:8100
+  # Management API version the dataplane_callback smoke test calls directly on the engine connector
+  engine_management_api: v4
