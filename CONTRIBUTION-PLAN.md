@@ -125,7 +125,7 @@ Notes:
 
 Questions for Stephan Bauer and the maintainers:
 
-1. Owners for Eclipse EDC 1.0 in upstream Tractus-X EDC: Lars (lgblaumeiser), Matthias Brunkow, Andrii (AndrYurk), the GitHub contributors? Is there a plan or timeline, and is a PR series from our fork welcome (wave 2)?
+1. Owners for Eclipse EDC 1.0 in upstream Tractus-X EDC: Lars (lgblaumeiser), Mathias (matbmoser), Andrii (AndrYurk), the GitHub contributors? Is there a plan or timeline, and is a PR series from our fork welcome (wave 2)?
 2. Reviewers: who reviews tractusx-edc, the SDK and TestLab? Can Stephan be named as reviewer for the Industry Core tests?
 3. Where should the Bruno collections live, and in which format (item 20)?
 4. Is the SDK dialect name and version line OK (item 17)?
