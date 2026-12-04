@@ -587,6 +587,37 @@
    ]
   },
   {
+   "id": "tx-recap",
+   "audio": "audio/tx-recap.mp3",
+   "duration": 22.756,
+   "spoken": "f25eed5953015dbb",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 6.304,
+     "text": "Here are the last five slides in one minute, as they play on the web."
+    },
+    {
+     "start": 6.304,
+     "end": 12.179,
+     "text": "The whole talk is online, on GitHub Pages, at the address on the slide.",
+     "frag": 1
+    },
+    {
+     "start": 12.179,
+     "end": 17.786,
+     "text": "Press N and it plays in my voice; press C for captions.",
+     "frag": 2
+    },
+    {
+     "start": 17.786,
+     "end": 22.756,
+     "text": "The deck, the script and the tool that speaks it are all in the stack's repository.",
+     "frag": 3
+    }
+   ]
+  },
+  {
    "id": "tx-findings",
    "audio": "audio/tx-findings.mp3",
    "duration": 53.777,

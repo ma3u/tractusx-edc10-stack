@@ -433,6 +433,27 @@
    ]
   },
   {
+   "id": "tx-recap",
+   "cues": [
+    {
+     "text": "Here are the last five slides in one minute, as they play on the web."
+    },
+    {
+     "text": "The whole talk is online, on GitHub Pages, at the address on the slide.",
+     "frag": 1
+    },
+    {
+     "text": "Press N and it plays in my voice; press C for captions.",
+     "say": "Press N, and it plays in my voice. Press C for captions.",
+     "frag": 2
+    },
+    {
+     "text": "The deck, the script and the tool that speaks it are all in the stack's repository.",
+     "frag": 3
+    }
+   ]
+  },
+  {
    "id": "tx-findings",
    "cues": [
     {
