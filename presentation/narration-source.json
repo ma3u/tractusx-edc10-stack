@@ -51,7 +51,13 @@
   "400": "four hundred",
   "500": "five hundred",
   "315": "three hundred and fifteen",
-  "Run 10": "Run ten"
+  "Run 10": "Run ten",
+  "363": "three hundred and sixty-three",
+  "153": "a hundred and fifty-three",
+  "DPS": "D-P-S",
+  "STS": "S-T-S",
+  "DSP 2025": "D-S-P twenty twenty-five",
+  "DSP 0.8": "D-S-P zero point eight"
  },
  "slides": [
   {
@@ -61,10 +67,14 @@
      "text": "Hello Tractus-X community! I'm Matthias Buchhorn-Roth, a cloud and AI engineer in Berlin."
     },
     {
-     "text": "This talk is about the move from EDC 0.x to EDC 1.0: what changes, and what to plan for."
+     "text": "Three words for this talk: upstream is Eclipse EDC, downstream is Tractus-X EDC, and our private downstream is our fork of Tractus-X EDC."
     },
     {
-     "text": "We ported Tractus-X EDC and the Industry Core to release candidate 8. I'll show what changed, what we found, and how we would like to contribute."
+     "text": "We ported Tractus-X EDC and the Industry Core to EDC 1.0, release candidate 8. I'll show what upstream breaks downstream, what we found, and how we would like to contribute."
+    },
+    {
+     "text": "The whole talk is online, at the address on the slide: press N for my voice, and C for captions.",
+     "say": "The whole talk is online, at the address on the slide. Press N for my voice, and C for captions."
     }
    ]
   },
@@ -434,23 +444,38 @@
    ]
   },
   {
-   "id": "tx-recap",
+   "id": "tx-breaks",
    "cues": [
     {
-     "text": "Here are the last five slides in one minute, as they play on the web."
+     "text": "So what does upstream EDC 1.0 break in Tractus-X EDC? Of the 363 upstream types it uses, 153 are gone."
     },
     {
-     "text": "The whole talk is online, on GitHub Pages, at the address on the slide.",
+     "text": "The biggest: the data-plane framework is removed, and signalling is DPS 1.0 only. The Tractus-X data plane has no base left; our fork uses siglet and a small proxy.",
      "frag": 1
     },
     {
-     "text": "Press N and it plays in my voice; press C for captions.",
-     "say": "Press N, and it plays in my voice. Press C for captions.",
+     "text": "The EDR store and Management API v3 are gone too. Our fork runs on v4 with an API key and reads the token from the consumer's data plane.",
      "frag": 2
     },
     {
-     "text": "The deck, the script and the tool that speaks it are all in the stack's repository.",
+     "text": "Modules are merged and Jackson moves to version 3: about forty Gradle modules to rewire.",
      "frag": 3
+    },
+    {
+     "text": "Policies are validated more strictly, so cx-policy now takes a list of BPNs.",
+     "frag": 4
+    },
+    {
+     "text": "Upstream speaks only DSP 2025, so we backported DSP 0.8 for partners on 0.x.",
+     "frag": 5
+    },
+    {
+     "text": "The SQL schema needs a migration.",
+     "frag": 6
+    },
+    {
+     "text": "And identity changes: no default STS, stricter credential checks, and agreement retirement is now native.",
+     "frag": 7
     }
    ]
   },
@@ -469,15 +494,15 @@
      "frag": 2
     },
     {
-     "text": "cx-policy refused a policy with two BPNs. Fixed in the fork.",
+     "text": "cx-policy refused a policy with two BPNs. Fixed in our fork.",
      "frag": 3
     },
     {
-     "text": "An expired cached presentation turned every DSP request into a 401. Fixed in the fork.",
+     "text": "An expired cached presentation turned every DSP request into a 401. Fixed in our fork.",
      "frag": 4
     },
     {
-     "text": "The IssuerService approves an issuance without attested claims, and BDRS stores a malformed BPN. Those become issues.",
+     "text": "The IssuerService approves an issuance without attested claims, and BDRS stores a malformed BPN. Those become issues: upstream for IdentityHub, downstream for BDRS.",
      "frag": 6
     }
    ]
@@ -493,7 +518,7 @@
      "frag": 1
     },
     {
-     "text": "Wave two is the EDC 1.0 migration itself: an issue first, then eight pull requests. That is the one I need your decision on.",
+     "text": "Wave two is the EDC 1.0 migration itself: an issue in tractusx-edc first, then eight pull requests from our fork. That is the one I need your decision on.",
      "frag": 2
     },
     {
@@ -513,12 +538,16 @@
      "text": "This map shows where each piece goes, and where its code is today. Everything is public."
     },
     {
-     "text": "Tractus-X EDC, the Industry Core Hub, TestLab, BDRS and the SDK each have a branch ready.",
-     "frag": 5
+     "text": "Upstream, in Eclipse EDC, two issues for IdentityHub.",
+     "frag": 1
+    },
+    {
+     "text": "Downstream, Tractus-X EDC, the Industry Core Hub, TestLab, BDRS and the SDK each have a branch ready in our forks.",
+     "frag": 6
     },
     {
      "text": "The last row is an open question for you: where should the Bruno collections live?",
-     "frag": 6
+     "frag": 7
     }
    ]
   },
@@ -529,7 +558,7 @@
      "text": "So, five questions for the maintainers."
     },
     {
-     "text": "Is there a plan and an owner for EDC 1.0 in tractusx-edc, and is a pull request series from the fork welcome?",
+     "text": "Who owns EDC 1.0 in tractusx-edc? Lars, Matthias Brunkow and Andrii carry it on GitHub today. Is there a plan, and is a pull request series from our fork welcome?",
      "frag": 1
     },
     {
@@ -554,10 +583,10 @@
    "id": "checklist",
    "cues": [
     {
-     "text": "Before you plan your cutover, here is a checklist of eight items: the extensions, the policy vocabulary, the scopes, the API paths, the data plane and the credentials."
+     "text": "Before you plan your cutover to Tractus-X EDC on 1.0, here is a checklist of eight items: the extensions, Management API v4, the policies, the data plane and the EDR, DSP, and identity."
     },
     {
-     "text": "Tick them in the deck. The one that matters most is the last: gate from empty volumes, with every suite, for every tenant."
+     "text": "Tick them in the deck. The one that matters most is the last: gate from empty volumes, with the TCKs, TestLab and the Industry Core suite."
     }
    ]
   },
@@ -565,10 +594,10 @@
    "id": "questions",
    "cues": [
     {
-     "text": "Now it's your turn. What did your migration break that is not on these slides?"
+     "text": "Now it's your turn. What does EDC 1.0 break in your Tractus-X setup that is not on these slides?"
     },
     {
-     "text": "The full record, with fifteen learnings, is in the discussion on GitHub, and the stack, the tests and this deck are public."
+     "text": "Our fork, the stack, the Bruno suites and this deck are all public, on GitHub."
     },
     {
      "text": "Thank you!"
