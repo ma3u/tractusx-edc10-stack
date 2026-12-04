@@ -32,6 +32,10 @@ desk). They are not used here and not repeated: this page needs none of them.
 | **D** · partner side, where the test runs from | connector `edc-ai-test-dev-1`, held by the Test Suite | **Alice**, `BPNL000000000002`: consumer connector; TestLab runs in a container on the stack's network (SDK dialect neptune) |
 | Needs from the toolbox | connector, wallet, BDRS, DTR, submodel server | all on the stack, plus **Charlie** (`BPNL000000000003`), a partner who is not named in the share |
 
+Names such as `ichub-backend:8000` or `backend:8080` exist only on the stack's Docker network. From the Mac, use the
+published ports (`localhost:19800` for the hub) or OrbStack's container names, `<service>.tractus-x-edc-1-0.orb.local`:
+the echo backend behind Bob's test assets is <http://backend.tractus-x-edc-1-0.orb.local:8080/>.
+
 ## 2 · Step 1: Hello World
 
 The tutorial's first test, by hand and in CI. On a Mac with Python 3.12 and `tractusx-testlab==1.0.0a25`: 3 passed,
@@ -97,6 +101,11 @@ The workflow validates and compiles the test on every pull request with TestLab 
 the developer toolbox has no submodel server and does not deploy the hub (the spec says `run-in-toolbox: false`).
 
 [![E2E test of the Industry Core Hub: validate and compile, green](screenshots/ci-ichub-e2e-validate.jpg)](https://github.com/ma3u/industry-core-hub/actions/runs/47308638234/job/144957990138)
+
+The pull request with all of the repository's own checks (backend unit tests, Helm deployment tests, image builds,
+CodeQL, KICS, licence headers, secret scan) and the E2E test: 15 passed, the toolbox run skipped as intended:
+
+[![The pull request: all checks have passed, 1 skipped, 15 successful](screenshots/team07-pr-checks.png)](https://github.com/ma3u/industry-core-hub/pull/1)
 
 Runs: [#1](https://github.com/ma3u/industry-core-hub/actions/runs/47308638234) (first commit),
 [#2](https://github.com/ma3u/industry-core-hub/actions/runs/47309458574) (test 7 accepts both names of the empty
