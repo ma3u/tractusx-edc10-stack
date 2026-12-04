@@ -215,7 +215,7 @@ jobs:
           testlab validate index.yaml
           testlab compile index.yaml -o "$RUNNER_TEMP/hello.tck"
           testlab run "$RUNNER_TEMP/hello.tck" --config "$RUNNER_TEMP/run-config.yaml" --yes
-      - name: Red on purpose (the tutorial's rule: a test that has never failed has proven nothing)
+      - name: "Red on purpose: a test that has never failed has proven nothing"
         working-directory: tutorial-resources/e2e-testing/examples/hello/tck/hello
         env:
           SERVICE_URL: ${{ matrix.target == 'workshop' && 'https://test-suite-engine-txcd.test.tractus-x.com/hello-service' || 'http://localhost:8080' }}
