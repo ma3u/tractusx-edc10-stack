@@ -86,6 +86,9 @@ offer, an asset Bob never published, no token at the data plane.
 
 ## Step 3 for the Industry Core Hub: the test in the product's repository
 
+The whole exercise of team 07 (Industry Core Hub) on EDC 1.0, box by box of the handout, with every result:
+[team-07-industry-core-hub-on-edc10.md](team-07-industry-core-hub-on-edc10.md).
+
 Step 3 of the exercise puts the test where the product lives. For the Industry Core Hub that is
 [ma3u/industry-core-hub#1](https://github.com/ma3u/industry-core-hub/pull/1) (branch `test/e2e-test`, from upstream
 `main`; in the fork, nothing upstream yet). It follows the tutorial's

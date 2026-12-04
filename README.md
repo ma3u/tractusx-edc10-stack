@@ -10,6 +10,8 @@ collections, security): [docs/industry-core-on-edc10.md](docs/industry-core-on-e
 Ask the local ICHub from Claude Code through its MCP add-on: [docs/ichub-mcp-claude-code.md](docs/ichub-mcp-claude-code.md).
 The Community Days E2E exercise (*One green check for every product*) on this stack, and the CI that runs it all:
 [docs/e2e-exercise-and-ci.md](docs/e2e-exercise-and-ci.md).
+Team 07's exercise (the Industry Core Hub E2E test) on EDC 1.0, every step with screenshots and live links:
+[docs/team-07-industry-core-hub-on-edc10.md](docs/team-07-industry-core-hub-on-edc10.md).
 
 ```bash
 cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runtime-memory.jar jars/
