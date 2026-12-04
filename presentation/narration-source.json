@@ -57,20 +57,30 @@
   "DPS": "D-P-S",
   "STS": "S-T-S",
   "DSP 2025": "D-S-P twenty twenty-five",
-  "DSP 0.8": "D-S-P zero point eight"
+  "DSP 0.8": "D-S-P zero point eight",
+  "512": "five hundred and twelve"
  },
  "slides": [
   {
    "id": "cover",
    "cues": [
     {
-     "text": "Hello Tractus-X community! I'm Matthias Buchhorn-Roth, a cloud and AI engineer in Berlin."
+     "text": "Hello Tractus-X community! I'm Matthias."
     },
     {
-     "text": "Three words for this talk: upstream is Eclipse EDC, downstream is Tractus-X EDC, and our private downstream is our fork of Tractus-X EDC."
+     "text": "I ported Tractus-X EDC and the Industry Core to EDC 1.0, and this is what I found."
     },
     {
-     "text": "We ported Tractus-X EDC and the Industry Core to EDC 1.0, release candidate 8. I'll show what upstream breaks downstream, what we found, and how we would like to contribute."
+     "text": "Upstream EDC 1.0 removes the data-plane framework, the EDR store and Management API v3: 153 of the 363 types Tractus-X EDC uses are gone."
+    },
+    {
+     "text": "Still, the port runs: every suite is green, 512 tests in CI on every push."
+    },
+    {
+     "text": "And the port found six problems, from BDRS rejecting VCDM 2 presentations to a data plane that never sets the Edc-Bpn header."
+    },
+    {
+     "text": "So this talk is about what breaks, what I found, and how I would like to contribute it."
     },
     {
      "text": "The whole talk is online, at the address on the slide: press N for my voice, and C for captions.",
