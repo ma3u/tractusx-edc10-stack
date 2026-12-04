@@ -12,7 +12,8 @@ The workshop runs on Tractus-X EDC 0.12 in the ARENA2036 cloud. This page does t
 | What | Result | Live link |
 |---|---|---|
 | The mission: the E2E test in the product's repository, pull request with one green check | ✅ green | [ma3u/industry-core-hub#1](https://github.com/ma3u/industry-core-hub/pull/1), check [E2E test / Validate and compile](https://github.com/ma3u/industry-core-hub/actions/runs/47309458574) |
-| The test against the real hub on EDC 1.0 (6 tests) | 3 passed, 3 failed: **three bugs in the hub** | [`tck/e2e`](https://github.com/ma3u/industry-core-hub/tree/test/e2e-test/tck/e2e) |
+| The test against the real hub on EDC 1.0 (6 tests) | ✅ 6/6 after the fixes; before them 3 passed, 3 failed: **three bugs in the hub** | [`tck/e2e`](https://github.com/ma3u/industry-core-hub/tree/test/e2e-test/tck/e2e) |
+| The three hub bugs fixed, with 16 unit tests (backend suite 653 passed) | ✅ in the stack's hub | [ma3u/industry-core-hub#2](https://github.com/ma3u/industry-core-hub/pull/2) |
 | Red on purpose | ✅ fails as the spec predicts | [`register_and_share.yaml`](https://github.com/ma3u/industry-core-hub/blob/test/e2e-test/tck/e2e/tests/register_and_share.yaml) |
 | The same test against the tutorial's mock (box M) | 1 passed, 2 failed: **the mock departs from the hub's OpenAPI** | [the mock](https://github.com/eclipse-tractusx/tutorial-resources/tree/main/e2e-testing/mocks/industry-core-hub) |
 | The ICHub journey: share as Bob, find and read as Alice over EDC 1.0 | ✅ 10/10 checks | [`ichub-journey.sh`](../ichub-journey.sh) |
@@ -126,7 +127,7 @@ docker --context orbstack run --rm --network tractus-x-edc-1-0_default \
   --var hub_url=http://ichub-backend:8000/v1 --var owner_bpnl=BPNL000000000001 --var engine_bpnl=BPNL000000000002"
 ```
 
-![TestLab against the real ICHub on EDC 1.0: 3 passed, 3 failed](screenshots/team07-tck-real-ichub.png)
+![TestLab against the real ICHub on EDC 1.0, before the fixes: 3 passed, 3 failed](screenshots/team07-tck-real-ichub.png)
 
 Test 1, the journey of the spec, step by step: the hub answers, the share names a twin, Alice's connector negotiates
 access to Bob's registry over EDC 1.0 and the lookup finds exactly that twin (10 checks):
@@ -150,6 +151,33 @@ Two checks that the reds are not the test's:
   back empty, so test 1 fails for exactly that reason:
 
 ![Red on purpose: shared with Charlie, the partner finds nothing](screenshots/team07-red-on-purpose.png)
+
+### Fixed: 6/6 against the hub
+
+The three bugs are fixed in [ma3u/industry-core-hub#2](https://github.com/ma3u/industry-core-hub/pull/2) (branch
+`fix/e2e-test-findings`, one commit per bug), and the same commits are on `feat/edc-1.0-local-stack`, which
+`./ichub.sh up` builds. The tests did not change: they expected 404, 409 and a working unshare from the start.
+
+| Call | Before | After |
+|---|---|---|
+| `GET` a deleted catalog part | 500 | 404 with ErrorDetail |
+| register a partner twice | 500 | 409 |
+| unshare a serialized twin | 500, and the partner kept finding it | 201; the BPN is removed from the twin's specific asset IDs in the registry, the share is cancelled, the partner's lookup is empty; sharing again reactivates it |
+
+```
+✓ A shared catalog part is found and read by the partner                      PASS
+✓ A part never registered is not found                                        PASS
+✓ A catalog part is created, read, changed and deleted through the hub's API  PASS
+✓ A business partner is registered and gets its own number for a catalog part PASS
+✓ A shared serialized part is found by the partner, and is gone once unshared PASS
+✓ The hub finds nothing when the partner offers no matching twin              PASS
+RESULT: PASS  |  6 passed  0 failed  0 skipped
+```
+
+The ICHub journey stays 10/10 on the rebuilt hub, and the backend's own suite passes (653 passed, 15 skipped, with
+16 new unit tests for the three fixes). Still open in the hub: four other `GET` routes answer `200 null` instead of
+404 for an unknown id (`business-partner/{bpnl}`, `catalog-part-twin/{id}`, `catalog-part-twin/{m}/{p}`,
+`serialized-part-twin/{id}`).
 
 ## 5 · The same test against the tutorial's mock (box M)
 
@@ -193,5 +221,6 @@ journey and its MCP add-on, and the exercise's Hello World. All runs:
 |---|---|
 | Test 6 of the spec (the hub as consumer of a twin TestLab offers) | needs a registry offered on the partner's side |
 | The test runs in the pull request, not only validate and compile | the developer toolbox installs EDC 0.12 (Umbrella 26.03.00), has no submodel server and does not deploy the hub |
-| The pull request upstream, the three hub bugs as issues | upstream contributions wait for the Eclipse Contributor Agreement |
+| The test and the three hub fixes as pull requests upstream | upstream contributions wait for the Eclipse Contributor Agreement |
+| `200 null` instead of 404 on four other `GET` routes of the hub | not yet covered by a test |
 | The Test Suite IDE (box B) | needs the team's sign-in; the files it would produce are the ones above |
