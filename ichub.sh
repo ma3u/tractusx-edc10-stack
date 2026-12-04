@@ -17,6 +17,8 @@
 #
 #   ./ichub.sh up        build backend and frontend, write the config, start backend, frontend and discovery-mock
 #   ./ichub.sh down      stop them (the stack keeps running)
+#   ./ichub.sh edrs-reset  forget ICHub's cached EDRs (in Alice's connector and ICHub's table): after some hours
+#                        siglet cannot renew their tokens and lookups at Bob fail with "not possible to get the edr"
 #
 # Backend API: http://localhost:19800/docs · Frontend: http://localhost:19300
 set -euo pipefail
@@ -49,8 +51,22 @@ up() {
   $DC up -d --no-deps --force-recreate discovery-mock provider-gw ichub-backend ichub-frontend
 }
 
+edrs_reset() {
+  local psql="docker --context orbstack compose -p tractus-x-edc-1-0 exec -T postgres psql -U postgres -d ichub -tA"
+  local ids id
+  ids=$($psql -c "SELECT transfer_id FROM edr_connections")
+  for id in $ids; do
+    curl -s -o /dev/null -X DELETE "http://localhost:29181/management/v4/edrs/$id" -H 'x-api-key: password'
+  done
+  $psql -c "DELETE FROM edr_connections" >/dev/null
+  # the backend keeps them in memory too
+  $DC restart ichub-backend >/dev/null 2>&1
+  echo "forgot $(echo "$ids" | grep -c .) EDR(s); ICHub negotiates new ones on the next lookup"
+}
+
 case "${1:-}" in
   up) up ;;
+  edrs-reset) edrs_reset ;;
   down) $DC stop discovery-mock provider-gw ichub-backend ichub-frontend ;;
-  *) echo "usage: $0 up|down"; exit 2 ;;
+  *) echo "usage: $0 up|down|edrs-reset"; exit 2 ;;
 esac

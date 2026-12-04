@@ -112,6 +112,7 @@ Notes:
 | onboarding: STS 401 | Bob's secret is new after each `stack.sh up` | `tools/sync-secrets.sh` in the onboarding collection |
 | catalog or negotiation fails with "BPN not found" | BDRS was recreated and has no entries | `./stack.sh bdrs` |
 | transfer: no data plane | the siglets were restarted | `./stack.sh dataplanes` |
+| ICHub finds no twins at Bob (log: "not possible to get the edr") after the stack ran for some hours | ICHub reuses EDRs whose tokens siglet can no longer renew | `./ichub.sh edrs-reset` |
 | DSP 401 after a few minutes | an expired cached presentation (fixed in `f2e4137e`) | check that the jar in `jars/` is from the current `edc-1.0` branch; restart the stack |
 | a Bruno IC run fails at `01-Provide` with 409 | an earlier run stopped before its cleanup | run `07-Cleanup`, then again |
 | docker commands hit the wrong engine | another docker context is active | every script uses `--context orbstack`; for your own commands add it too |

@@ -12,7 +12,7 @@
 #
 # The Industry Core Hub journey on the EDC 1.0 stack, through ICHub's own API (needs ./stack.sh up and ./ichub.sh up):
 #
-#   provider (Bob, BPNL...01)  business partner Alice -> catalog part -> share with Alice: twin, 3 aspects and the
+#   provider (Bob, BPNL...01)  Bob himself and Alice as business partners -> catalog part -> share with Alice: twin, 3 aspects and the
 #                              registry and submodel offers on the EDC 1.0 provider
 #   consumer (Alice's side)    discover Bob's registries (discovery-mock -> connector discovery -> catalog by dct:type)
 #                              -> find the twin by part number -> read its submodels (contracts over EDC 1.0)
@@ -36,6 +36,10 @@ check() { # name, condition (python expression over `r`), json
 post() { curl -s -m 300 -H 'Content-Type: application/json' -X POST "$API$1" -d "$2"; }
 
 echo "provider: Bob shares $PART with Alice"
+# Bob in his own partner table, as "Bob (self)" like Caesar's ICHub: get_connector_info names him from it.
+post /partner-management/business-partner "{\"bpnl\":\"$BOB\",\"name\":\"Bob (self)\"}" >/dev/null # 500 when he exists already
+r=$(curl -s "$API/partner-management/business-partner/$BOB")
+check "business partner Bob (self)" "r.get('bpnl') == '$BOB'" "$r"
 post /partner-management/business-partner "{\"bpnl\":\"$ALICE\",\"name\":\"Alice\"}" >/dev/null # 500 when she exists already
 r=$(curl -s "$API/partner-management/business-partner/$ALICE")
 check "business partner Alice" "r.get('bpnl') == '$ALICE'" "$r"

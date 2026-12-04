@@ -147,16 +147,16 @@ Prompts that work on the seeded stack:
 
 | Ask | Tool Claude Code calls | Answer on this stack |
 |---|---|---|
-| Who are my dataspace partners in IC-Hub? | `list_known_partners` | Alice, `BPNL000000000002` |
+| Who are my dataspace partners in IC-Hub? | `list_known_partners` | Alice, `BPNL000000000002`, and Bob himself as *Bob (self)* |
 | Which catalog parts do I have, and are they shared? | `list_my_catalog_parts` | Sensor housing 09689, category Sensor, shared (the number changes with every `./ichub-journey.sh` run) |
-| Which company and which EDC version is this IC-Hub? | `get_connector_info` | `BPNL000000000001: Tractus-X EDC 1.0 (neptune)`, consumer and provider on Management API v4 |
+| Which company and which EDC version is this IC-Hub? | `get_connector_info` | `Bob (self): Tractus-X EDC 1.0 (neptune)`, consumer and provider on Management API v4 |
 | Which digital twins does Alice offer me? | `list_partner_twins` (through Bob's consumer connector, the DTR and EDC 1.0) | Alice's shells |
 | Show the submodels of that twin and fetch the part type information | `list_twin_submodels`, `fetch_submodel` | the aspect data, read over the dataspace |
 | Create a catalog part "Brake caliper" in category Brakes | `create_catalog_part` | first a preview, see below |
 
 Asked which company and EDC version the IC-Hub is, Claude Code called `get_connector_info` (again an excerpt of the
-terminal, rendered from its text). Bob has not registered himself as a partner in his own ICHub, so the name is empty
-and the BPNL identifies him:
+terminal, rendered from its text). This answer is from before `./ichub-journey.sh` registered Bob in his own ICHub,
+so the name was empty and the BPNL identified him; now the answer names him *Bob (self)*:
 
 ![Claude Code calling get_connector_info](screenshots/ichub-mcp-7-get-connector-info.png)
 
@@ -270,7 +270,7 @@ it reads ICHub's configuration and partner table, makes no dataspace call and ne
 
 ```json
 {
-  "participant": { "bpnl": "BPNL000000000001", "name": null },
+  "participant": { "bpnl": "BPNL000000000001", "name": "Bob (self)" },
   "ichub_hostname": "http://ichub-backend:8000/v1",
   "mcp_path": "/addons/mcp-addon/mcp",
   "consumer_connector": { "sdk_dialect": "neptune", "edc": "Tractus-X EDC 1.0", "management_api": "v4",
@@ -279,11 +279,12 @@ it reads ICHub's configuration and partner table, makes no dataspace call and ne
   "provider_connector": { "sdk_dialect": "neptune", "edc": "Tractus-X EDC 1.0", "management_api": "v4",
     "dataspace_protocol": "DSP 2025-1", "management_url": "http://provider-gw:8080/management",
     "dsp_url": "http://provider-gw:8080/api/v1/dsp" },
-  "summary": "BPNL000000000001: Tractus-X EDC 1.0 (neptune)"
+  "summary": "Bob (self): Tractus-X EDC 1.0 (neptune)"
 }
 ```
 
-`name` is filled when the ICHub has registered itself as a business partner (Caesar has: *Caesar (self)*). During a
+`name` comes from ICHub's partner table: `./ichub-journey.sh` registers Bob in his own ICHub as *Bob (self)*, the way
+Caesar's ICHub lists *Caesar (self)*. Without that entry `name` is `null` and only the BPNL identifies the ICHub. During a
 migration the two connectors can differ, and the summary says so: `consumer Tractus-X EDC 1.0 (neptune), provider
 Tractus-X EDC 0.11 and later (0.x) (saturn)`. The URLs are the ones ICHub uses, so on this stack they are names inside
 the compose network. Caesar's ICHub runs upstream's MCP KIT, which does not have the tool.
@@ -295,7 +296,8 @@ the compose network. Caesar's ICHub runs upstream's MCP KIT, which does not have
 | `./ichub-mcp.sh`: *No MCP answer from …* | the ICHub backend is not running: `./ichub.sh up`, or `docker logs tractus-x-edc-1-0-ichub-backend-1` |
 | `claude mcp get`: *Pending approval* | approve it in a **new** session (`claude`); it is not loaded into a session that was already running |
 | `/mcp`: *failed* | the backend was down when the session started; start it, then *Reconnect* in `/mcp` |
-| `list_partner_twins` or `fetch_submodel` fail | they go through the connectors: run `./ichub-journey.sh` (9 checks) to see which step fails |
+| `list_partner_twins` or `fetch_submodel` fail | they go through the connectors: run `./ichub-journey.sh` (10 checks) to see which step fails |
+| *It was not possible to get the edr* (ICHub log), after the stack ran for some hours | ICHub reuses EDRs whose tokens Alice's siglet can no longer renew: `./ichub.sh edrs-reset`, then ICHub negotiates new ones |
 | claude.ai in the browser cannot use it | the web chat runs in the cloud and cannot reach `127.0.0.1`; use Claude Code or Claude Desktop on the same machine |
 | *406 Not Acceptable* with your own curl | the endpoint speaks streamable HTTP: send `Accept: application/json, text/event-stream`, then the `mcp-session-id` from the `initialize` answer (as `ichub-mcp.sh` does) |
 
