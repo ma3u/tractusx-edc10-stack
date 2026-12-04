@@ -760,41 +760,41 @@
   {
    "id": "tx-asks",
    "audio": "audio/tx-asks.mp3",
-   "duration": 41.239,
-   "spoken": "78b98e1355a2ae80",
+   "duration": 39.056,
+   "spoken": "c3a8fcd6c91cff5a",
    "cues": [
     {
      "start": 0.0,
-     "end": 2.473,
+     "end": 2.972,
      "text": "So, five questions for the maintainers."
     },
     {
-     "start": 2.473,
-     "end": 17.125,
-     "text": "Who owns EDC 1.0 in tractusx-edc? Lars, Matthias Brunkow and Andrii carry it on GitHub today. Is there a plan, and is a pull request series from our fork welcome?",
+     "start": 2.972,
+     "end": 17.02,
+     "text": "Who owns EDC 1.0 in tractusx-edc? Lars, Mathias and Andrii carry it on GitHub today. Is there a plan, and is a pull request series from our fork welcome?",
      "frag": 1
     },
     {
-     "start": 17.125,
-     "end": 24.335,
+     "start": 17.02,
+     "end": 23.707,
      "text": "Who reviews tractusx-edc, the SDK and TestLab, and the Industry Core tests?",
      "frag": 2
     },
     {
-     "start": 24.335,
-     "end": 29.106,
+     "start": 23.707,
+     "end": 27.434,
      "text": "Where should the Bruno collections live, and in which format?",
      "frag": 3
     },
     {
-     "start": 29.106,
-     "end": 36.049,
+     "start": 27.434,
+     "end": 33.645,
      "text": "What should the SDK dialect for Management API v4 be called?",
      "frag": 4
     },
     {
-     "start": 36.049,
-     "end": 41.239,
+     "start": 33.645,
+     "end": 39.056,
      "text": "And is an EDC 1.0 profile wanted in the starter kit?",
      "frag": 5
     }
