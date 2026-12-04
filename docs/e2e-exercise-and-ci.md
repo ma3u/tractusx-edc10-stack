@@ -39,6 +39,7 @@ workshop, start it with Docker as its
 curl https://test-suite-engine-txcd.test.tractus-x.com/hello-service/hello      # {"message": "Hello, Tractus-X!"}
 curl https://test-suite-engine-txcd.test.tractus-x.com/hello-service/parts      # P-1001 Brake disc, P-1002 Brake pad set
 
+python3.12 -m venv .venv-testlab && source .venv-testlab/bin/activate          # Python 3.12 or newer
 pip install "tractusx-testlab==1.0.0a25"                                         # the tutorial's version
 git clone --depth 1 https://github.com/eclipse-tractusx/tutorial-resources
 cd tutorial-resources/e2e-testing/examples/hello/tck/hello                       # the finished Hello World TCK
@@ -48,7 +49,7 @@ testlab compile index.yaml -o /tmp/hello.tck
 testlab run /tmp/hello.tck --config /tmp/hello.yaml --yes
 ```
 
-Result on 4 Dec 2026: **3 passed** (*The service says hello*, *An unknown part is not found*, *A part has the shape
+Result on a Mac (Python 3.12 venv, 4 Dec 2026, also kept in `practice/hello-world/` of the local workspace): **3 passed** (*The service says hello*, *An unknown part is not found*, *A part has the shape
 the specification promises*). The address is not in the tests: `service_url` comes from the run config, so the same
 tests run against the workshop or `http://localhost:8080`.
 
