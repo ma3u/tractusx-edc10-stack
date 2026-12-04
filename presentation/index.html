@@ -224,6 +224,53 @@
       section[data-id-slide="tx-repos"] .cmp td {
         padding: 10px 18px;
       }
+      /* Eclipse Tractus-X: the logo on the cover, the X on every other slide (CC-BY-4.0, img/*.license) */
+      .cover .tx-logo {
+        position: absolute;
+        right: 120px;
+        top: 64px;
+        width: 400px;
+        height: auto;
+      }
+      .tx-mark {
+        position: fixed;
+        top: 18px;
+        right: 24px;
+        width: 42px;
+        height: auto;
+        z-index: 30;
+        opacity: 0.9;
+        transition: opacity 0.3s;
+        pointer-events: none;
+      }
+      .is-cover .tx-mark {
+        opacity: 0;
+      }
+      .cover .cicd {
+        position: absolute;
+        right: 120px;
+        bottom: 160px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font: 600 20px "JetBrains Mono", Menlo, monospace;
+        color: var(--muted);
+        letter-spacing: 0.08em;
+      }
+      .cover .cicd img,
+      .foot .badge img {
+        height: 34px;
+        width: auto;
+        display: block;
+      }
+      .foot .badge {
+        display: inline-block;
+        vertical-align: middle;
+        margin-right: 10px;
+      }
+      .foot .badge img {
+        height: 28px;
+      }
       .cover .online {
         font-size: 27px;
         color: var(--body);
@@ -602,6 +649,8 @@
         z-index: 1;
       }
       .cover > .who,
+      .cover > .tx-logo,
+      .cover > .cicd,
       .cover > .version-jump {
         position: absolute;
       }
@@ -840,11 +889,13 @@
     </style>
   </head>
   <body>
+    <img class="tx-mark" src="img/tractus-x-icon.svg" alt="" aria-hidden="true" />
     <div class="reveal">
       <div class="slides">
         <!-- 1 · cover -->
-        <section data-id-slide="cover" class="cover">
+        <section data-id-slide="cover" class="cover" data-state="is-cover">
           <p class="eyebrow">ECLIPSE TRACTUS-X COMMUNITY DAYS</p>
+          <img class="tx-logo" src="img/tractus-x-logo-light.png" alt="Eclipse Tractus-X: where we build dataspaces" width="900" height="233" />
           <canvas class="cover-net" id="cover-net" width="1920" height="1080" aria-hidden="true"></canvas>
           <h1><span class="w" style="animation-delay: 0.25s">EDC</span> <span class="w" style="animation-delay: 0.32s">0.x</span> <span class="w" style="animation-delay: 0.39s">to</span> <span class="w" style="animation-delay: 0.46s">1.0:</span> <span class="w" style="animation-delay: 0.53s">what</span> <span class="w" style="animation-delay: 0.60s">changes,</span> <span class="w" style="animation-delay: 0.67s">and</span> <span class="w" style="animation-delay: 0.74s">what</span> <span class="w" style="animation-delay: 0.81s">to</span> <span class="w" style="animation-delay: 0.88s">plan</span> <span class="w" style="animation-delay: 0.95s">for</span></h1>
           <p class="sub">
@@ -860,6 +911,11 @@
             <div class="v old" style="--c: var(--old)">0.x</div>
             <div class="arrow-wrap"><div class="arrow">→</div></div>
             <div class="v new" style="--c: var(--accent)">1.0</div>
+          </div>
+          <div class="cicd">
+            <span>CI/CD</span>
+            <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/stack-tests.yml" target="_blank" rel="noopener"><img src="https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/stack-tests.yml/badge.svg?branch=main" alt="GitHub Actions: EDC 1.0 stack tests on main" /></a>
+            <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/pages.yml" target="_blank" rel="noopener"><img src="https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/pages.yml/badge.svg?branch=main" alt="GitHub Actions: the deck on GitHub Pages" /></a>
           </div>
           <p class="who">
             <b>Matthias Buchhorn-Roth</b> · Cloud and AI Engineer, Berlin ·
@@ -2061,6 +2117,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/tools/ci-summary.py" target="_blank" rel="noopener">tools/ci-summary.py</a>
             ·
             <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/docs/e2e-exercise-and-ci.md" target="_blank" rel="noopener">the exercise in CI</a>
+            <a class="badge" style="margin: 0 0 0 14px" href="https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/stack-tests.yml" target="_blank" rel="noopener"><img src="https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/stack-tests.yml/badge.svg?branch=main" alt="GitHub Actions: EDC 1.0 stack tests on main, now" /></a>
           </p>
           <aside class="notes">
             [1:00] What runs on my laptop runs in GitHub Actions on every push: the whole stack is built
