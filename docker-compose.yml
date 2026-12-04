@@ -263,6 +263,18 @@ services:
     <<: *tckhelper
     command: ["python", "/ci/stub_caller.py", "--port", "8080"]
 
+  # the suite's test asset is the umbrella's echo service (http://tck-echo.umbrella.svc.cluster.local, port 80):
+  # the stack answers that name itself, so the suite does not reach into the EDC 0.12 umbrella (OrbStack resolves
+  # Kubernetes names from containers) and runs where there is no umbrella, such as a CI runner
+  tck-echo:
+    image: tx-edc10/echo:43
+    profiles: ["tck"]
+    environment:
+      HTTP_PORT: "80"
+    networks:
+      default:
+        aliases: [tck-echo.umbrella.svc.cluster.local]
+
   # --- Industry Core Hub (profile "ichub", ./ichub.sh up) -------------------------------------------------------
   # the central discovery services ICHub's consumer side calls (IdP, Discovery Finder, EDC Discovery), as a mock
   discovery-mock:
