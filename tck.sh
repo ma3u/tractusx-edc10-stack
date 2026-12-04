@@ -27,6 +27,7 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
 if [ -n "${REBUILD:-}" ] || ! docker --context orbstack image inspect "$IMAGE" >/dev/null 2>&1; then
+  mkdir -p "$WORK/image" # GNU rsync (CI runners) creates only the last directory of the target
   for r in tractusx-sdk tractusx-testlab; do
     rsync -a --exclude .git --exclude '.venv*' --exclude __pycache__ --exclude '.*_cache' --exclude dist --exclude build \
       "$ROOT/repos/$r/" "$WORK/image/$r/"
