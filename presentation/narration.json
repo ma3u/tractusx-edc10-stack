@@ -377,53 +377,53 @@
   {
    "id": "tx-results",
    "audio": "audio/tx-results.mp3",
-   "duration": 40.356,
-   "spoken": "adf5a413b78f9198",
+   "duration": 42.586,
+   "spoken": "3fe2a7f5caaa1133",
    "cues": [
     {
      "start": 0.0,
-     "end": 2.566,
+     "end": 2.531,
      "text": "Then the gate, from empty volumes."
     },
     {
-     "start": 2.566,
-     "end": 4.957,
+     "start": 2.531,
+     "end": 5.19,
      "text": "The data exchange: 18 of 18.",
      "frag": 1
     },
     {
-     "start": 4.957,
-     "end": 15.0,
+     "start": 5.19,
+     "end": 16.428,
      "text": "TestLab: the Tractus-X EDC end-to-end TCK, the connector smoke test and the CX-0126 part type suite, all green.",
      "frag": 2
     },
     {
-     "start": 15.0,
-     "end": 18.1,
+     "start": 16.428,
+     "end": 19.656,
      "text": "The Industry Core Hub journey: 10 of 10 checks.",
      "frag": 3
     },
     {
-     "start": 18.1,
-     "end": 22.338,
+     "start": 19.656,
+     "end": 24.544,
      "text": "The DCP TCK for IdentityHub and IssuerService.",
      "frag": 4
     },
     {
-     "start": 22.338,
-     "end": 28.317,
-     "text": "In Bruno, the Industry Core suite: 121 requests, 271 tests.",
+     "start": 24.544,
+     "end": 31.034,
+     "text": "In Bruno, the Industry Core suite: 148 requests, 330 tests.",
      "frag": 5
     },
     {
-     "start": 28.317,
-     "end": 32.682,
+     "start": 31.034,
+     "end": 35.387,
      "text": "Data exchange and onboarding: 121 tests more.",
      "frag": 6
     },
     {
-     "start": 32.682,
-     "end": 40.356,
+     "start": 35.387,
+     "end": 42.586,
      "text": "And the same suites run in GitHub Actions on every push: 452 passed, none failed.",
      "frag": 7
     }
@@ -432,27 +432,27 @@
   {
    "id": "tx-bruno",
    "audio": "audio/tx-bruno.mp3",
-   "duration": 33.112,
-   "spoken": "aa02d724bd689ca1",
+   "duration": 25.542,
+   "spoken": "7fcc900a18967261",
    "cues": [
     {
      "start": 0.0,
-     "end": 4.772,
+     "end": 3.982,
      "text": "This is the Industry Core suite in the Bruno app, click by click."
     },
     {
-     "start": 4.772,
-     "end": 11.865,
+     "start": 3.982,
+     "end": 11.204,
      "text": "Open the collection, choose the local environment, and send one request: its four tests pass."
     },
     {
-     "start": 11.865,
-     "end": 27.713,
-     "text": "Then the Runner runs every request. This recording is from 2 December, with 77 requests. Today the collection has 121, with the negotiation step by step and the registry API."
+     "start": 11.204,
+     "end": 20.84,
+     "text": "Then the Runner runs all 148 requests, with 330 tests, in about two minutes: 148 passed, none failed."
     },
     {
-     "start": 27.713,
-     "end": 33.112,
+     "start": 20.84,
+     "end": 25.542,
      "text": "Every request says what it shows, and the refusals are tests too."
     }
    ]

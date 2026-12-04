@@ -318,7 +318,7 @@
      "frag": 4
     },
     {
-     "text": "In Bruno, the Industry Core suite: 121 requests, 271 tests.",
+     "text": "In Bruno, the Industry Core suite: 148 requests, 330 tests.",
      "frag": 5
     },
     {
@@ -341,7 +341,7 @@
      "text": "Open the collection, choose the local environment, and send one request: its four tests pass."
     },
     {
-     "text": "Then the Runner runs every request. This recording is from 2 December, with 77 requests. Today the collection has 121, with the negotiation step by step and the registry API."
+     "text": "Then the Runner runs all 148 requests, with 330 tests, in about two minutes: 148 passed, none failed."
     },
     {
      "text": "Every request says what it shows, and the refusals are tests too."

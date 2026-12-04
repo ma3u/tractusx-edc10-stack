@@ -1750,8 +1750,8 @@
               </tr>
               <tr class="fragment">
                 <td>Bruno: Industry Core</td>
-                <td class="new" style="color: var(--ok)">121 requests · 271 / 271 tests</td>
-                <td class="todo">Part type twin provided and consumed, 8 refusals, a partner without released ids, BOM as planned (CX-0126), serialized parts and BOM as built (CX-0127), the negotiation step by step, the registry API</td>
+                <td class="new" style="color: var(--ok)">148 requests · 330 / 330 tests</td>
+                <td class="todo">Part type twin provided and consumed, 8 refusals, a partner without released ids, BOM as planned (CX-0126), serialized parts and BOM as built (CX-0127), the negotiation step by step, the registry API, Unique ID Push</td>
               </tr>
               <tr class="fragment">
                 <td>Bruno: exchange, identity</td>
@@ -1813,10 +1813,10 @@
               .bru-steps li { opacity: 1; }
             }
           </style>
-          <p class="eyebrow">BRUNO DESKTOP · TRACTUS-X EDC 1.0 INDUSTRY CORE · 2 DECEMBER 2026</p>
+          <p class="eyebrow">BRUNO DESKTOP · TRACTUS-X EDC 1.0 INDUSTRY CORE (XL) · 4 DECEMBER 2026</p>
           <h2 class="h2">The Industry Core suite, click by click in Bruno</h2>
           <div class="bru-wrap">
-            <div class="bru-stage" role="img" aria-label="Click path in Bruno Desktop: open the Tractus-X EDC 1.0 Industry Core collection, choose the edc10-local environment, send one request and read its four passing tests, then run all 77 requests in the Runner: 77 passed, 0 failed">
+            <div class="bru-stage" role="img" aria-label="Click path in Bruno Desktop: open the Tractus-X EDC 1.0 Industry Core collection, choose the edc10-local environment, send one request and read its four passing tests, then run all 148 requests in the Runner: 148 passed, 0 failed">
               <img class="bru-f1" src="img/bruno-1.jpg" alt="" />
               <img class="bru-f2" src="img/bruno-2.jpg" alt="" />
               <img class="bru-f3" src="img/bruno-3.jpg" alt="" />
@@ -1830,23 +1830,23 @@
               </div>
             </div>
             <ol class="bru-steps">
-              <li class="bru-s1"><b>1 · Open the collection</b><span>Tractus-X EDC 1.0 Industry Core, folders 00 to 07</span></li>
+              <li class="bru-s1"><b>1 · Open the collection</b><span>Tractus-X EDC 1.0 Industry Core (XL), folders 00 to 10</span></li>
               <li class="bru-s2"><b>2 · Environment <code>edc10-local</code></b><span>Bob, Alice and Charlie on EDC 1.0.0-RC8</span></li>
               <li class="bru-s3"><b>3 · One request: Send</b><span>00-Preflight / 02: all three connectors have a pull data plane</span></li>
               <li class="bru-s4"><b>4 · Its tests</b><span>4 of 4 passed</span></li>
-              <li class="bru-s5"><b>5 · Runner → Run 77 Requests</b><span>provide, consume, refusals, partner, BOM, serialized parts, cleanup</span></li>
-              <li class="bru-s6"><b>6 · 77 passed, 0 failed</b><span>186 tests, about 80 s</span></li>
+              <li class="bru-s5"><b>5 · Runner → Run 148 Requests</b><span>provide, consume, refusals, partner, BOM, serialized parts, cleanup, negotiation, registry API, Unique ID Push</span></li>
+              <li class="bru-s6"><b>6 · 148 passed, 0 failed</b><span>330 tests, about 110 s</span></li>
             </ol>
           </div>
           <p class="foot">
             <a href="https://github.com/ma3u/tractusx-edc10-industry-core" target="_blank" rel="noopener">ma3u/tractusx-edc10-industry-core</a>
-            · recorded on 2 December in Bruno Desktop 3.4.2 (77 requests); today 121 requests, 271 tests, with the negotiation step by step and the registry API
+            · recorded on 4 December in Bruno Desktop 3.4.2; the full run in Developer mode, because the Desktop's safe mode stops running scripts after about 72 requests (the CLI's does not)
             · CLI: <code>bru run --env edc10-local --sandbox safe -r</code>
           </p>
           <aside class="notes">
             [1:00] The click path I will show live in Bruno Desktop. Open the collection, choose the
-            local environment, send one request and look at its tests, then the Runner: all 77
-            requests, 186 tests, about 80 seconds. The refusals are tests too.
+            local environment, send one request and look at its tests, then the Runner: all 148
+            requests, 330 tests, about two minutes. The refusals are tests too.
           </aside>
         </section>
 
