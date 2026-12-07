@@ -295,8 +295,28 @@ ran the same suites on RC9 the same morning, from empty volumes:
 [run #13](https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47776955144), 512 passed, 0 failed, 1 skipped, in
 14 min 36 s.
 
-Not run again on RC9: the fork's Dataspace Protocol TCK and DCP verifier harnesses, and the ICHub backend unit tests;
-their last results are in the table above.
+#### All TCKs on RC9
+
+The fork's two harnesses ran on RC9 the same afternoon, with the command from
+[Dataspace Protocol and DCP TCKs](#dataspace-protocol-and-dcp-tcks). On RC9 they first did not boot: the e2e fixtures
+pull in `aws-s3-core` 0.18.0, whose `S3CoreExtension` uses a transfer-spi type that RC9 removed
+(`NoClassDefFoundError: ProcessRemoteMessage`). The TCKs use no S3, so both harnesses now keep `aws-s3-core` off their
+test runtime class path (fork `1034de31`). Together with the stack runs above, every TCK there is for this stack:
+
+| TCK | Version | Against | Result |
+|---|---|---|---|
+| Dataspace Protocol TCK | 1.0.3 | fork control plane, embedded, PostgreSQL | **65/65** (metadata 1, catalog 3, negotiation 15 + 16, transfer 15 + 15) |
+| DCP TCK, verifier | 1.2.2 | fork control plane, embedded | **22/22** |
+| DCP TCK, credential service (presentation, issuance) | 1.2.2 | IdentityHub RC9 | **19/19, 35/35** |
+| DCP TCK, issuer | 1.2.2 | IssuerService RC9 | **41/41** |
+| Tractus-X EDC E2E TCK (TestLab) | – | running stack | **4/4** |
+| CX-0126 Part Type TCK v2.1.1 | 2.1.1 | running stack | **4/4** |
+
+In all 190 of 190 TCK cases, 0 failed. RC9 also pins dps-tck 1.3.3, the Data Plane Signaling TCK. It would apply to
+the stack's two data planes, siglet and `tx-data-proxy`, but neither the fork nor this stack has a harness for it yet,
+so it did not run.
+
+Not run again on RC9: the ICHub backend unit tests; their last results are in the table above.
 
 ## Bruno collections
 
