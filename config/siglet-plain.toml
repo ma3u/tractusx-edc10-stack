@@ -1,0 +1,10 @@
+# siglet as the data plane of "plain" (Data Plane Signaling); it issues the access tokens of pull transfers.
+# The data endpoint is the backend directly: tx-data-proxy verifies tokens for the Tractus-X provider only.
+[[transfer_types]]
+transfer_type = "HttpData-PULL"
+endpoint_type = "HTTP"
+token_source = "provider"
+endpoint = "http://backend:8080/plain"
+
+[token.refresh_endpoint_policy]
+allow_http = true

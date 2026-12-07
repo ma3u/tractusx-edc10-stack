@@ -1,0 +1,101 @@
+# The participant "plain" (BPNL000000000004): the upstream EDC control plane image with the Catena-X profile
+# (catenax-profile/), no Tractus-X code. Used next to docker-compose.yml, see plain.sh:
+#
+#   ./plain.sh up      database, migrations, runtime, participant context, Catena-X policy seed, demo offers
+#   ./plain.sh test    policy unit tests and the gate against the Tractus-X consumer and partner
+#   ./plain.sh down
+#
+# Images are pinned to the build of 2026-12-07 (EDC 1.0.0-SNAPSHOT); migrations and runtime come from the same build.
+x-plain-images:
+  runtime: &runtime-image ${PLAIN_IMAGE:-ghcr.io/eclipse-cfm/platform-images/controlplane@sha256:9d4a89ed4aa441399445610358f0e5ff285e38fa402f549828ff13a4302ff630}
+  migrations: &migrations-image ${PLAIN_MIGRATIONS_IMAGE:-ghcr.io/eclipse-cfm/platform-images/controlplane-migrations@sha256:997e317c5e151e73981c0fea70a95a3de21df9898398b849dee8cfbe9e70eb45}
+
+services:
+  # database and user of plain in the stack's PostgreSQL (idempotent)
+  plain-db:
+    image: tx-edc10/postgres:17.12
+    profiles: ["plain"]
+    restart: "no"
+    environment:
+      PGPASSWORD: postgres
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        psql -h postgres -U postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname='plain'" | grep -q 1 || psql -h postgres -U postgres -c "CREATE USER plain WITH PASSWORD 'plain'"
+        psql -h postgres -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname='plain'" | grep -q 1 || psql -h postgres -U postgres -c "CREATE DATABASE plain OWNER plain"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # versioned SQL migrations of the control plane (Flyway), run before the runtime starts
+  plain-migrations:
+    image: *migrations-image
+    profiles: ["plain"]
+    restart: "no"
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/plain
+      FLYWAY_USER: plain
+      FLYWAY_PASSWORD: plain
+    depends_on:
+      plain-db:
+        condition: service_completed_successfully
+
+  # JWKS of the local Management API token issuer (tools/mgmt-token.py)
+  plain-jwks:
+    image: python:3.13-slim
+    profiles: ["plain"]
+    restart: unless-stopped
+    working_dir: /srv
+    command: ["python", "-m", "http.server", "8000"]
+    volumes:
+      - ./.secrets/plain-jwks:/srv:ro
+
+  siglet-plain:
+    image: tx-edc10/siglet:0.1.7
+    profiles: ["plain"]
+    restart: unless-stopped
+    environment:
+      SIGLET_CONFIG_FILE: /config/siglet.toml
+      SIGLET__STORAGE_BACKEND__TYPE: memory
+      SIGLET__VAULT__URL: http://vault:8200
+      SIGLET__VAULT__TOKEN: root
+      SIGLET__VAULT__USE_HTTP_RESOLUTION: "true"
+      SIGLET__TOKEN__ISSUER: siglet-plain
+      SIGLET__TOKEN__REFRESH_ENDPOINT: http://siglet-plain:8082/token
+      SIGLET__SIGNALING_AUTH__MODE: disabled
+      SIGLET__TOKEN_API_AUTH__MODE: disabled
+      SIGLET__MANAGEMENT_API_AUTH__MODE: disabled
+    volumes:
+      - ./config/siglet-plain.toml:/config/siglet.toml:ro
+    depends_on:
+      vault-init:
+        condition: service_completed_successfully
+
+  plain:
+    image: *runtime-image
+    profiles: ["plain"]
+    restart: unless-stopped
+    env_file:
+      - catenax-profile/profile.env   # the Catena-X profile
+      - config/plain.env              # this participant's deployment
+    volumes:
+      - ./catenax-profile:/catenax-profile:ro
+    ports:
+      - "127.0.0.1:49180:8080" # health
+      - "127.0.0.1:49181:8081" # Management API v5
+      - "127.0.0.1:49182:8082" # DSP
+    # the image's own HEALTHCHECK calls /api/check/health, which answers 404 with edc.feature.persistence=postgres
+    # (image of 2026-12-07); readiness, liveness and startup answer
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail -s -o /dev/null http://localhost:8080/api/check/readiness"]
+      interval: 5s
+      retries: 40
+    depends_on:
+      plain-migrations:
+        condition: service_completed_successfully
+      plain-jwks:
+        condition: service_started
+      siglet-plain:
+        condition: service_started
+      vault:
+        condition: service_healthy

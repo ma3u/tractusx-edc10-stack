@@ -1,0 +1,521 @@
+{
+  "fixtures": {
+    "membership": {
+      "@context": [
+        "https://www.w3.org/ns/credentials/v2",
+        "https://w3id.org/catenax/credentials/v1.0.0"
+      ],
+      "type": [
+        "VerifiableCredential",
+        "MembershipCredential"
+      ],
+      "issuer": {
+        "id": "did:web:issuerservice%3A10016:issuer"
+      },
+      "issuanceDate": "2026-01-01T00:00:00Z",
+      "credentialSubject": [
+        {
+          "id": "did:web:identityhub%3A7083:consumer",
+          "memberOf": "Catena-X",
+          "holderIdentifier": "BPNL000000000002"
+        }
+      ]
+    },
+    "membershipExpired": {
+      "@context": [
+        "https://www.w3.org/ns/credentials/v2",
+        "https://w3id.org/catenax/credentials/v1.0.0"
+      ],
+      "type": [
+        "VerifiableCredential",
+        "MembershipCredential"
+      ],
+      "issuer": {
+        "id": "did:web:issuerservice%3A10016:issuer"
+      },
+      "issuanceDate": "2026-01-01T00:00:00Z",
+      "credentialSubject": [
+        {
+          "id": "did:web:identityhub%3A7083:consumer",
+          "memberOf": "Catena-X"
+        }
+      ],
+      "expirationDate": "2026-01-02T00:00:00Z"
+    },
+    "bpn": {
+      "@context": [
+        "https://www.w3.org/ns/credentials/v2",
+        "https://w3id.org/catenax/credentials/v1.0.0"
+      ],
+      "type": [
+        "VerifiableCredential",
+        "BpnCredential"
+      ],
+      "issuer": {
+        "id": "did:web:issuerservice%3A10016:issuer"
+      },
+      "issuanceDate": "2026-01-01T00:00:00Z",
+      "credentialSubject": [
+        {
+          "id": "did:web:identityhub%3A7083:consumer",
+          "bpn": "BPNL000000000002",
+          "holderIdentifier": "BPNL000000000002"
+        }
+      ]
+    },
+    "degc": {
+      "@context": [
+        "https://www.w3.org/ns/credentials/v2",
+        "https://w3id.org/catenax/credentials/v1.0.0"
+      ],
+      "type": [
+        "VerifiableCredential",
+        "DataExchangeGovernanceCredential"
+      ],
+      "issuer": {
+        "id": "did:web:issuerservice%3A10016:issuer"
+      },
+      "issuanceDate": "2026-01-01T00:00:00Z",
+      "credentialSubject": [
+        {
+          "id": "did:web:identityhub%3A7083:consumer",
+          "group": "UseCaseFramework",
+          "useCase": "DataExchangeGovernance",
+          "contractTemplate": "https://example.org/temp-1",
+          "contractVersion": "1.0"
+        }
+      ]
+    },
+    "dismantler": {
+      "@context": [
+        "https://www.w3.org/ns/credentials/v2",
+        "https://w3id.org/catenax/credentials/v1.0.0"
+      ],
+      "type": [
+        "VerifiableCredential",
+        "DismantlerCredential"
+      ],
+      "issuer": {
+        "id": "did:web:issuerservice%3A10016:issuer"
+      },
+      "issuanceDate": "2026-01-01T00:00:00Z",
+      "credentialSubject": [
+        {
+          "id": "did:web:identityhub%3A7083:consumer",
+          "activityType": "vehicleDismantle",
+          "allowedVehicleBrands": [
+            "Moskvich"
+          ]
+        }
+      ]
+    },
+    "consumer": {
+      "agent": {
+        "id": "did:web:identityhub%3A7083:consumer",
+        "claims": {
+          "vc": [
+            "$membership",
+            "$bpn",
+            "$degc"
+          ]
+        }
+      },
+      "partners": {
+        "participantContextId": "plain"
+      }
+    },
+    "nobody": {
+      "agent": {
+        "id": "did:web:nobody",
+        "claims": {
+          "vc": []
+        }
+      },
+      "partners": {
+        "participantContextId": "plain"
+      }
+    },
+    "expired": {
+      "agent": {
+        "id": "did:web:identityhub%3A7083:consumer",
+        "claims": {
+          "vc": [
+            "$membershipExpired"
+          ]
+        }
+      }
+    },
+    "dismantlerAgent": {
+      "agent": {
+        "id": "did:web:x",
+        "claims": {
+          "vc": [
+            "$membership",
+            "$dismantler"
+          ]
+        }
+      }
+    },
+    "signedLongAgo": {
+      "agreement": {
+        "id": "a",
+        "contractSigningDate": 1577836800
+      }
+    },
+    "signedInFuture": {
+      "agreement": {
+        "id": "a",
+        "contractSigningDate": 4102444800
+      }
+    }
+  },
+  "cases": [
+    {
+      "term": "Membership",
+      "operator": "EQ",
+      "rightOperand": "active",
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "Membership",
+      "operator": "EQ",
+      "rightOperand": "active",
+      "ctx": "$nobody",
+      "expect": false
+    },
+    {
+      "term": "Membership",
+      "operator": "EQ",
+      "rightOperand": "active",
+      "ctx": "$expired",
+      "expect": false
+    },
+    {
+      "term": "Membership",
+      "operator": "EQ",
+      "rightOperand": "inactive",
+      "ctx": "$consumer",
+      "expect": false
+    },
+    {
+      "term": "FrameworkAgreement",
+      "operator": "EQ",
+      "rightOperand": "DataExchangeGovernance:1.0",
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "FrameworkAgreement",
+      "operator": "EQ",
+      "rightOperand": "DataExchangeGovernance",
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "FrameworkAgreement",
+      "operator": "EQ",
+      "rightOperand": "DataExchangeGovernance:2.0",
+      "ctx": "$consumer",
+      "expect": false
+    },
+    {
+      "term": "FrameworkAgreement",
+      "operator": "EQ",
+      "rightOperand": "Pcf:1.0",
+      "ctx": "$consumer",
+      "expect": false
+    },
+    {
+      "term": "FrameworkAgreement",
+      "operator": "EQ",
+      "rightOperand": "DataExchangeGovernance:1.0",
+      "ctx": "$nobody",
+      "expect": false
+    },
+    {
+      "term": "BusinessPartnerNumber",
+      "operator": "IS_ANY_OF",
+      "rightOperand": [
+        "BPNL000000000002",
+        "BPNL000000000004"
+      ],
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "BusinessPartnerNumber",
+      "operator": "IS_ANY_OF",
+      "rightOperand": "BPNL000000000002",
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "BusinessPartnerNumber",
+      "operator": "IS_ANY_OF",
+      "rightOperand": [
+        "BPNL000000000003"
+      ],
+      "ctx": "$consumer",
+      "expect": false
+    },
+    {
+      "term": "BusinessPartnerNumber",
+      "operator": "IS_NONE_OF",
+      "rightOperand": [
+        "BPNL000000000003"
+      ],
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "BusinessPartnerNumber",
+      "operator": "IS_NONE_OF",
+      "rightOperand": [
+        "BPNL000000000002"
+      ],
+      "ctx": "$consumer",
+      "expect": false
+    },
+    {
+      "term": "BusinessPartnerNumber",
+      "operator": "IS_ANY_OF",
+      "rightOperand": [
+        "not-a-bpn"
+      ],
+      "ctx": "$consumer",
+      "expect": false
+    },
+    {
+      "term": "BusinessPartnerGroup",
+      "operator": "IS_ANY_OF",
+      "rightOperand": [
+        "tier1"
+      ],
+      "ctx": "$nobody",
+      "expect": false
+    },
+    {
+      "term": "BusinessPartnerGroup",
+      "operator": "IS_NONE_OF",
+      "rightOperand": [
+        "tier1"
+      ],
+      "ctx": "$nobody",
+      "expect": true
+    },
+    {
+      "term": "Dismantler",
+      "operator": "EQ",
+      "rightOperand": "active",
+      "ctx": "$dismantlerAgent",
+      "expect": true
+    },
+    {
+      "term": "Dismantler",
+      "operator": "EQ",
+      "rightOperand": "active",
+      "ctx": "$consumer",
+      "expect": false
+    },
+    {
+      "term": "Dismantler",
+      "operator": "NEQ",
+      "rightOperand": "active",
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "UsagePurpose",
+      "operator": "IS_ANY_OF",
+      "rightOperand": [
+        "cx.core.industrycore:1"
+      ],
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "UsagePurpose",
+      "operator": "IS_ANY_OF",
+      "rightOperand": "cx.core.industrycore:1",
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "ContractReference",
+      "operator": "IS_ALL_OF",
+      "rightOperand": [
+        "x12345"
+      ],
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "JurisdictionLocation",
+      "operator": "EQ",
+      "rightOperand": "Germany",
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "JurisdictionLocationReference",
+      "operator": "EQ",
+      "rightOperand": "cx.location.dataConsumer:1",
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "JurisdictionLocationReference",
+      "operator": "EQ",
+      "rightOperand": "cx.location.moon:1",
+      "ctx": "$consumer",
+      "expect": false
+    },
+    {
+      "term": "Liability",
+      "operator": "EQ",
+      "rightOperand": "cx.slightNegligence:1",
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "Warranty",
+      "operator": "EQ",
+      "rightOperand": "cx.warranty.forever:1",
+      "ctx": "$consumer",
+      "expect": false
+    },
+    {
+      "term": "WarrantyDurationMonths",
+      "operator": "EQ",
+      "rightOperand": "12",
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "WarrantyDurationMonths",
+      "operator": "EQ",
+      "rightOperand": 12,
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "WarrantyDurationMonths",
+      "operator": "EQ",
+      "rightOperand": "twelve",
+      "ctx": "$consumer",
+      "expect": false
+    },
+    {
+      "term": "ConfidentialInformationSharing",
+      "operator": "IS_ANY_OF",
+      "rightOperand": [
+        "cx.sharing.affiliates:1"
+      ],
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "ConfidentialInformationSharing",
+      "operator": "IS_ANY_OF",
+      "rightOperand": [
+        "cx.sharing.everyone:1"
+      ],
+      "ctx": "$consumer",
+      "expect": false
+    },
+    {
+      "term": "AffiliatesBpnl",
+      "operator": "IS_ANY_OF",
+      "rightOperand": [
+        "BPNL000000000005"
+      ],
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "AffiliatesBpnl",
+      "operator": "IS_ANY_OF",
+      "rightOperand": [
+        "BPNS000000000005"
+      ],
+      "ctx": "$consumer",
+      "expect": false
+    },
+    {
+      "term": "AffiliatesRegion",
+      "operator": "IS_ANY_OF",
+      "rightOperand": "cx.region.europe:1,cx.region.asia:1",
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "UsageRestriction",
+      "operator": "IS_ALL_OF",
+      "rightOperand": [
+        "cx.thirdParty.forbidden:1",
+        "cx.derivations.forbidden:1"
+      ],
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "UsageRestriction",
+      "operator": "IS_ALL_OF",
+      "rightOperand": [
+        "cx.anything.goes:1"
+      ],
+      "ctx": "$consumer",
+      "expect": false
+    },
+    {
+      "term": "DataUsageEndDefinition",
+      "operator": "EQ",
+      "rightOperand": "cx.dataUsageEnd.unlimited:1",
+      "ctx": "$consumer",
+      "expect": true
+    },
+    {
+      "term": "DataUsageEndDate",
+      "operator": "EQ",
+      "rightOperand": "2099-12-31T23:59:59Z",
+      "ctx": "$signedLongAgo",
+      "expect": true
+    },
+    {
+      "term": "DataUsageEndDate",
+      "operator": "EQ",
+      "rightOperand": "2020-12-31T23:59:59Z",
+      "ctx": "$signedLongAgo",
+      "expect": false
+    },
+    {
+      "term": "DataUsageEndDurationDays",
+      "operator": "EQ",
+      "rightOperand": 30,
+      "ctx": "$signedLongAgo",
+      "expect": false
+    },
+    {
+      "term": "DataUsageEndDurationDays",
+      "operator": "EQ",
+      "rightOperand": "1",
+      "ctx": "$signedInFuture",
+      "expect": true
+    },
+    {
+      "term": "DataProvisioningEndDate",
+      "operator": "EQ",
+      "rightOperand": "2099-12-31T23:59:59+01:00",
+      "ctx": "$signedLongAgo",
+      "expect": true
+    },
+    {
+      "term": "DataProvisioningEndDurationDays",
+      "operator": "EQ",
+      "rightOperand": 30,
+      "ctx": "$signedLongAgo",
+      "expect": false
+    }
+  ]
+}

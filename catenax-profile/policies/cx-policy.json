@@ -1,0 +1,325 @@
+{
+  "namespace": "https://w3id.org/catenax/2025/9/policy/",
+  "expressions": [
+    {
+      "term": "Membership",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "this.rightOperand == 'active' && size(ctx.agent.claims.vc.valid().withType('MembershipCredential')) > 0",
+      "description": "Catena-X membership: a valid MembershipCredential. Right operand 'active'."
+    },
+    {
+      "term": "FrameworkAgreement",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "cel.bind(t, string(this.rightOperand).split(':'), size(t) <= 2 && t[0] != '' && ctx.agent.claims.vc.valid().withType(t[0] + 'Credential').exists(c, size(t) == 1 || c.credentialSubject.exists(s, has(s.contractVersion) && string(s.contractVersion) == t[1])))",
+      "description": "Framework agreement signed: '<subtype>[:<version>]' needs a valid <subtype>Credential, with contractVersion if a version is given."
+    },
+    {
+      "term": "BusinessPartnerNumber",
+      "supportedOperators": [
+        "IS_ANY_OF",
+        "IS_NONE_OF"
+      ],
+      "expression": "cel.bind(v, (type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim())), v.all(b, b.matches('^BPNL[0-9A-Z]{12}$')) && cel.bind(hit, v.exists(b, ctx.agent.claims.vc.valid().withType('BpnCredential').hasClaim('bpn', b)), this.operator == 'IS_NONE_OF' ? !hit : hit))",
+      "description": "BPN of the counterparty, read from its BpnCredential (Tractus-X resolved it with BDRS)."
+    },
+    {
+      "term": "BusinessPartnerGroup",
+      "supportedOperators": [
+        "IS_ANY_OF",
+        "IS_NONE_OF"
+      ],
+      "expression": "cel.bind(v, (type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim())), cel.bind(p, ctx.partners.byIdentity(ctx.agent.id), cel.bind(hit, v.exists(g, p.inGroup(g)), this.operator == 'IS_NONE_OF' ? !hit : hit)))",
+      "description": "Partner group of the counterparty (DID), from the participant's partners and partner groups (Tractus-X: BPN groups)."
+    },
+    {
+      "term": "Dismantler",
+      "supportedOperators": [
+        "EQ",
+        "NEQ"
+      ],
+      "expression": "this.rightOperand == 'active' && (this.operator == 'NEQ') != (size(ctx.agent.claims.vc.valid().withType('DismantlerCredential')) > 0)",
+      "description": "Dismantler: a valid DismantlerCredential (EQ) or none (NEQ). Right operand 'active'."
+    },
+    {
+      "term": "UsagePurpose",
+      "supportedOperators": [
+        "IS_ANY_OF"
+      ],
+      "expression": "size((type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim()))) > 0",
+      "description": "Usage purposes agreed by the consumer: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "ContractReference",
+      "supportedOperators": [
+        "IS_ALL_OF"
+      ],
+      "expression": "cel.bind(v, (type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x != ''))",
+      "description": "References of the governing contracts: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "JurisdictionLocation",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "type(this.rightOperand) == string && this.rightOperand != ''",
+      "description": "Jurisdiction location: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "JurisdictionLocationReference",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "this.rightOperand in ['cx.location.dataConsumer:1', 'cx.location.contractReference:1']",
+      "description": "Jurisdiction location reference: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "VersionChanges",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "this.rightOperand in ['cx.versionChanges.minor:1', 'cx.versionChanges.major:1']",
+      "description": "Version changes: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "Liability",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "this.rightOperand in ['cx.grossNegligence:1', 'cx.slightNegligence:1']",
+      "description": "Liability: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "ExclusiveUsage",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "this.rightOperand in ['cx.exclusiveUsage.dataConsumer:1']",
+      "description": "Exclusive usage: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "DataFrequency",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "this.rightOperand in ['cx.dataFrequency.once:1', 'cx.dataFrequency.unlimited:1']",
+      "description": "Data frequency: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "ContractTermination",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "this.rightOperand in ['cx.data.deletion:1', 'cx.data.keeping:1']",
+      "description": "Contract termination: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "Precedence",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "this.rightOperand in ['cx.precedence.contractReference:1', 'cx.precedence.rcAgreement:1']",
+      "description": "Precedence: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "ConfidentialInformationMeasures",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "this.rightOperand in ['cx.confidentiality.measures:1']",
+      "description": "Confidential information measures: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "ConfidentialInformationSharing",
+      "supportedOperators": [
+        "IS_ANY_OF"
+      ],
+      "expression": "cel.bind(v, (type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x in ['cx.sharing.affiliates:1', 'cx.sharing.managedLegalEntity:1']))",
+      "description": "Confidential information sharing: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "Warranty",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "this.rightOperand in ['cx.warranty.none:1', 'cx.warranty.contractReference:1', 'cx.warranty.dataQualityIssues:1']",
+      "description": "Warranty: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "WarrantyDefinition",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "this.rightOperand in ['cx.warranty.contractEndDate:1']",
+      "description": "Warranty definition: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "WarrantyDurationMonths",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "string(this.rightOperand).matches('^[0-9]+$')",
+      "description": "Warranty duration in months: the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "AffiliatesBpnl",
+      "supportedOperators": [
+        "IS_ANY_OF"
+      ],
+      "expression": "cel.bind(v, (type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x.matches('^BPNL[0-9A-Z]{12}$')))",
+      "description": "Affiliates by BPNL (permission or prohibition): the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "AffiliatesRegion",
+      "supportedOperators": [
+        "IS_ANY_OF"
+      ],
+      "expression": "cel.bind(v, (type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x in ['cx.region.all:1', 'cx.region.europe:1', 'cx.region.northAmerica:1', 'cx.region.southAmerica:1', 'cx.region.africa:1', 'cx.region.asia:1', 'cx.region.oceania:1', 'cx.region.antarctica:1']))",
+      "description": "Affiliates by region (permission or prohibition): the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "UsageRestriction",
+      "supportedOperators": [
+        "IS_ALL_OF"
+      ],
+      "expression": "cel.bind(v, (type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x in ['cx.thirdParty.forbidden:1', 'cx.manipulation.forbidden:1', 'cx.derivations.forbidden:1', 'cx.extraordinaryAnalytics.forbidden:1', 'cx.dataProviderRemoval.forbidden:1']))",
+      "description": "Usage restrictions (prohibition): the value is checked, the term is accepted (as in Tractus-X EDC).",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process"
+      ]
+    },
+    {
+      "term": "DataUsageEndDefinition",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "this.rightOperand in ['cx.dataUsageEnd.unlimited:1']",
+      "description": "Data usage end definition: the value is checked, the term is accepted.",
+      "scopes": [
+        "contract.negotiation",
+        "transfer.process",
+        "policy.monitor"
+      ]
+    },
+    {
+      "term": "DataUsageEndDate",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "now <= timestamp(string(this.rightOperand))",
+      "description": "Usage ends at the given instant (RFC 3339).",
+      "scopes": [
+        "transfer.process",
+        "policy.monitor"
+      ]
+    },
+    {
+      "term": "DataUsageEndDurationDays",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "cel.bind(day, int(ctx.agreement.contractSigningDate) / 86400 * 86400, now < timestamp('1970-01-01T00:00:00Z') + duration(string(day + int(this.rightOperand) * 86400) + 's'))",
+      "description": "Usage ends N days after the day the agreement was signed.",
+      "scopes": [
+        "transfer.process",
+        "policy.monitor"
+      ]
+    },
+    {
+      "term": "DataProvisioningEndDate",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "now <= timestamp(string(this.rightOperand))",
+      "description": "Provisioning (duty) ends at the given instant.",
+      "scopes": [
+        "transfer.process",
+        "policy.monitor"
+      ]
+    },
+    {
+      "term": "DataProvisioningEndDurationDays",
+      "supportedOperators": [
+        "EQ"
+      ],
+      "expression": "cel.bind(day, int(ctx.agreement.contractSigningDate) / 86400 * 86400, now < timestamp('1970-01-01T00:00:00Z') + duration(string(day + int(this.rightOperand) * 86400) + 's'))",
+      "description": "Provisioning (duty) ends N days after the agreement was signed.",
+      "scopes": [
+        "transfer.process",
+        "policy.monitor"
+      ]
+    }
+  ]
+}
