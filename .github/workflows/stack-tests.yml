@@ -115,6 +115,9 @@ jobs:
       - name: TestLab, CX-0126 Part Type TCK and the Industry Core suites (cx0126.sh)
         if: ${{ !cancelled() && steps.up.outcome == 'success' }}
         run: ./cx0126.sh 2>&1 | tee "$GITHUB_WORKSPACE/ci-out/cx0126.txt"
+      - name: Data Plane Signaling TCK against siglet and tx-data-proxy (dps-tck.sh)
+        if: ${{ !cancelled() && steps.up.outcome == 'success' }}
+        run: ./dps-tck.sh 2>&1 | tee "$GITHUB_WORKSPACE/ci-out/dps-tck.txt"
       - name: Bruno CLI
         if: ${{ !cancelled() && steps.up.outcome == 'success' }}
         working-directory: .

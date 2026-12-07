@@ -19,7 +19,15 @@ of a pull transfer, but it does not serve data. This proxy does, the way the Tra
 It also is the data plane of push transfers (HttpData-PUSH), which siglet does not move: under /signaling/<side> it
 answers Data Plane Signaling. On the consumer it returns, on prepare, the destination the client named in its
 transfer request; on the provider it reads the asset's source on start, posts it to the destination and reports
-completed (or errored) on the control plane's signaling API.
+completed (or errored) on the control plane's signaling API. It keeps each data flow's state, answers
+GET <id>/status, and accepts the paths of the specification (<base>/dataflows/start, <base>/dataflows/<id>/terminate)
+as well as the shorter ones the connectors were registered with (<base>/start).
+
+DPS_TCK_SENTINELS=true is for the Data Plane Signaling TCK only (./dps-tck.sh runs a second instance with it): the
+TCK cannot make a data plane go asynchronous or finish a transfer, so it names sentinel agreements, as the
+upstream data plane SDK's TCK test does. "async" answers 202 and calls back prepared or started; "complete" calls
+back completed; any other flow stays STARTED, so that suspend, resume and terminate can be tested on it. In this
+mode nothing is pushed: the TCK checks the signaling, ./e2e.sh the delivery.
 
 Local test stack only: no TLS, the management API key comes from the environment.
 """
@@ -40,6 +48,11 @@ CACHE_SECONDS = 30
 _cache = {}
 HEADER_PROPERTY = re.compile(r"(?:^|[:/])(?:additionalHeader|header):(.+)$")
 BPN_BY_DID = dict(pair.split("=", 1) for pair in os.environ.get("BPN_BY_DID", "").split(",") if "=" in pair)
+TCK_SENTINELS = os.environ.get("DPS_TCK_SENTINELS", "").lower() == "true"
+FLOWS = {}  # data flow id -> {"state", "side", "address"}; push flows only, in memory
+FLOWS_LOCK = threading.Lock()
+EVENTS = {"suspend": "SUSPENDED", "resume": "STARTED", "terminate": "TERMINATED", "started": "STARTED",
+          "completed": "COMPLETED"}
 
 
 def side_config(side):
@@ -53,6 +66,7 @@ def side_config(side):
         "management": os.environ[f"{prefix}_MANAGEMENT_URL"],
         "api_key": os.environ[f"{prefix}_API_KEY"],
         "signaling": os.environ.get(f"{prefix}_SIGNALING_URL"),
+        "destination": os.environ.get(f"{prefix}_DEFAULT_DESTINATION"),
     }
 
 
@@ -162,12 +176,10 @@ def to_dsp_address(address):
         props[name] = prop(address, name) if not isinstance(value, (str, int, bool)) else value
     endpoint = props.pop("baseUrl", None) or props.pop("endpoint", None)
     endpoint_type = props.pop("type", None) or "HttpData"
-    return {
-        "@type": "DataAddress",
-        "endpointType": endpoint_type,
-        "endpoint": endpoint,
-        "endpointProperties": [{"@type": "EndpointProperty", "name": k, "value": str(v)} for k, v in props.items()],
-    }
+    dsp = {"@type": "DataAddress", "endpointType": endpoint_type, "endpoint": endpoint}
+    if props:  # the DSP schema allows no empty endpointProperties
+        dsp["endpointProperties"] = [{"@type": "EndpointProperty", "name": k, "value": str(v)} for k, v in props.items()]
+    return dsp
 
 
 def from_dsp_address(address):
@@ -181,12 +193,44 @@ def from_dsp_address(address):
     return flat
 
 
+def flow_state(flow_id, state=None, **fields):
+    """Read a data flow's state, or set it (and other fields) when state is given. None if the flow is unknown."""
+    with FLOWS_LOCK:
+        flow = FLOWS.get(flow_id)
+        if state is not None:
+            flow = FLOWS.setdefault(flow_id, {})
+            flow["state"] = state
+            flow.update(fields)
+        return dict(flow) if flow else None
+
+
+def status(flow_id, state, address=None, error=None):
+    """A DataFlowStatusMessage (Data Plane Signaling): the answer to prepare and start, and the callbacks' body."""
+    message = {"messageId": f"urn:uuid:{os.urandom(16).hex()}", "dataFlowId": flow_id, "state": state}
+    if address:
+        message["dataAddress"] = address
+    if error:
+        message["error"] = error
+    return message
+
+
 def signal(cfg, flow_id, event, body=None):
+    """Call back the control plane. A small push is done before the control plane has finished starting the transfer:
+    it then answers 409 (the transfer process is still leased), so a 409 is tried again for a few seconds."""
     url = f"{cfg['signaling']}/transfers/{urllib.parse.quote(flow_id, safe='')}/dataflow/{event}"
-    try:
-        http_json("POST", url, body or {})
-    except urllib.error.HTTPError as e:
-        sys.stderr.write(f"tx-data-proxy push {flow_id}: {event} refused by the control plane ({e.code}: {e.read()[:300]})\n")
+    for attempt in range(10):
+        try:
+            http_json("POST", url, body or status(flow_id, event.upper()))
+            return
+        except urllib.error.HTTPError as e:
+            if e.code == 409 and attempt < 9:
+                time.sleep(0.5)
+                continue
+            sys.stderr.write(f"tx-data-proxy push {flow_id}: {event} refused by the control plane ({e.code}: {e.read()[:300]})\n")
+            return
+        except urllib.error.URLError as e:
+            sys.stderr.write(f"tx-data-proxy push {flow_id}: {event} not delivered ({e.reason})\n")
+            return
 
 
 def push(cfg, message):
@@ -202,10 +246,20 @@ def push(cfg, message):
         dest_url = destination["baseUrl"].rstrip("/") + ("/" + str(prop(destination, "path")).lstrip("/") if prop(destination, "path") else "")
         with urllib.request.urlopen(urllib.request.Request(dest_url, data=payload, method=out_method, headers=out_headers), timeout=30) as resp:
             sys.stderr.write(f"tx-data-proxy push {flow_id}: {len(payload)} bytes to {dest_url} -> {resp.status}\n")
+        if (flow_state(flow_id) or {}).get("state") in ("SUSPENDED", "TERMINATED"):
+            return  # suspended or terminated while the data was on its way: nothing to report
+        flow_state(flow_id, "COMPLETED")
         signal(cfg, flow_id, "completed")
     except Exception as e:  # report every failure to the control plane, which terminates the transfer
         sys.stderr.write(f"tx-data-proxy push {flow_id} failed: {e}\n")
-        signal(cfg, flow_id, "errored", {"state": "TERMINATED", "error": str(e)})
+        flow_state(flow_id, "TERMINATED")
+        signal(cfg, flow_id, "errored", status(flow_id, "TERMINATED", error=str(e)))
+
+
+def later(seconds, action, *args):
+    timer = threading.Timer(seconds, action, args)
+    timer.daemon = True
+    timer.start()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -277,13 +331,24 @@ class Handler(BaseHTTPRequestHandler):
 
 
     # --- push transfers: a minimal data plane for HttpData-PUSH over Data Plane Signaling -------------------------
-    # The control plane calls <endpoint>/prepare, <endpoint>/start and <endpoint>/<flow id>/<event>; the data plane
-    # reports back on the control plane's signaling API (/transfers/<id>/dataflow/completed | errored).
+    # The control plane calls <base>/dataflows/prepare, <base>/dataflows/start, <base>/dataflows/<id>/<event> and
+    # GET <base>/dataflows/<id>/status (the connectors were registered with <base> = /signaling/<side>/dataflows
+    # left out, so /signaling/<side>/start works too); the data plane reports back on the control plane's signaling
+    # API (/transfers/<id>/dataflow/prepared | started | completed | errored).
 
     def handle_signaling(self, path):
         side, _, rest = path.partition("/")
         cfg = side_config(side)
-        if cfg is None or self.command != "POST":
+        if cfg is None:
+            return self.reply(404, {"error": "unknown signaling endpoint"})
+        rest = rest[len("dataflows/"):] if rest.startswith("dataflows/") else rest
+        flow_id, _, event = rest.rpartition("/")
+        if self.command == "GET" and event == "status" and flow_id:
+            flow = flow_state(flow_id)
+            if flow is None:
+                return self.reply(404, {"error": f"unknown data flow {flow_id}"})
+            return self.reply(200, {"dataFlowId": flow_id, "state": flow["state"]})
+        if self.command != "POST":
             return self.reply(404, {"error": "unknown signaling endpoint"})
         length = int(self.headers.get("content-length") or 0)
         raw = self.rfile.read(length) if length else b""
@@ -293,33 +358,80 @@ class Handler(BaseHTTPRequestHandler):
         if rest == "prepare":
             return self.prepare(cfg, message)
         if rest == "start":
-            return self.start(side, cfg, message)
-        return self.reply(200, {})
+            return self.start(cfg, message)
+        if flow_id and event in EVENTS:
+            return self.event(flow_id, event)
+        return self.reply(404, {"error": "unknown signaling endpoint"})
+
+    def event(self, flow_id, event):
+        """suspend, resume, terminate and the started and completed notifications of the control plane."""
+        flow = flow_state(flow_id)
+        if flow is None:
+            # a flow this proxy does not know (it restarted, or only siglet served it): nothing to stop
+            return self.reply(200, status(flow_id, EVENTS[event]))
+        if flow["state"] in ("COMPLETED", "TERMINATED") and event != "terminate":
+            return self.reply(409, {"error": f"data flow {flow_id} is {flow['state']}"})
+        flow_state(flow_id, EVENTS[event])
+        return self.reply(200, status(flow_id, EVENTS[event]))
 
     def prepare(self, cfg, message):
         """Consumer side: deliver to the destination the client named in its transfer request.
 
         EDC 1.0 keeps no dataDestination of a v4 transfer request, but it hands the request's dataplaneMetadata to
         the data plane: the destination travels there as property `dataDestination` (an HttpData data address, as
-        JSON text or object). As a fallback the transfer process is read from the Management API.
+        JSON text or object). As a fallback the transfer process is read from the Management API, and then the
+        side's <SIDE>_DEFAULT_DESTINATION.
         """
+        flow_id = message.get("dataFlowId") or message.get("processId")
         destination = metadata_destination(message.get("metadata") or {})
-        if not destination:
-            flow_id = message.get("dataFlowId") or message.get("processId")
+        if not destination and cfg["management"]:
             try:
                 process = http_json("GET", f"{cfg['management']}/v4/transferprocesses/{urllib.parse.quote(flow_id, safe='')}",
                                     headers={"x-api-key": cfg["api_key"]})
                 destination = process.get("dataDestination") or {}
-            except urllib.error.HTTPError:
+            except urllib.error.URLError:
                 destination = {}
+        if not destination and cfg["destination"]:
+            destination = {"baseUrl": cfg["destination"]}
         if not destination:
             return self.reply(400, {"error": "a push transfer needs a destination: dataplaneMetadata property dataDestination"})
-        return self.reply(200, {"state": "PREPARED", "dataAddress": to_dsp_address(destination)})
+        address = to_dsp_address(destination)
+        if TCK_SENTINELS and message.get("agreementId") == "async":
+            flow_state(flow_id, "PREPARING")
+            later(0.1, self.prepared, cfg, flow_id, address)
+            return self.reply(202, status(flow_id, "PREPARING"))
+        flow_state(flow_id, "PREPARED", address=address)
+        return self.reply(200, status(flow_id, "PREPARED", address))
 
-    def start(self, side, cfg, message):
+    @staticmethod
+    def prepared(cfg, flow_id, address):
+        flow_state(flow_id, "PREPARED", address=address)
+        signal(cfg, flow_id, "prepared", status(flow_id, "PREPARED", address))
+
+    def start(self, cfg, message):
         """Provider side: accept, then read the asset's source and deliver it to the destination."""
-        threading.Thread(target=push, args=(cfg, message), daemon=True).start()
-        return self.reply(200, {"state": "STARTED"})
+        flow_id = message.get("dataFlowId") or message.get("processId")
+        agreement = message.get("agreementId")
+        if TCK_SENTINELS and agreement == "async":
+            flow_state(flow_id, "STARTING")
+            later(0.1, self.started_async, cfg, flow_id)
+            return self.reply(202, status(flow_id, "STARTING"))
+        flow_state(flow_id, "STARTED")
+        if not TCK_SENTINELS:
+            threading.Thread(target=push, args=(cfg, message), daemon=True).start()
+        elif agreement == "complete":
+            later(0.25, self.completed, cfg, flow_id)
+        return self.reply(200, status(flow_id, "STARTED"))
+
+    @staticmethod
+    def completed(cfg, flow_id):
+        flow_state(flow_id, "COMPLETED")
+        signal(cfg, flow_id, "completed")
+
+    @staticmethod
+    def started_async(cfg, flow_id):
+        flow_state(flow_id, "STARTED")
+        signal(cfg, flow_id, "started", status(flow_id, "STARTED"))
 
     do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = handle_any
 

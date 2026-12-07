@@ -58,7 +58,9 @@
   "STS": "S-T-S",
   "DSP 2025": "D-S-P twenty twenty-five",
   "DSP 0.8": "D-S-P zero point eight",
-  "512": "five hundred and twelve"
+  "512": "five hundred and twelve",
+  "CEL": "C-E-L",
+  "env file": "E-N-V file"
  },
  "slides": [
   {
@@ -107,7 +109,7 @@
      "frag": 3
     },
     {
-     "text": "And every protocol has its TCK. Our control plane passes all 65 tests of the DSP TCK.",
+     "text": "And every protocol has its TCK. Our control plane passes all 65 tests of the DSP TCK and all 11 of the signaling TCK.",
      "frag": 4
     }
    ]
@@ -519,6 +521,61 @@
    ]
   },
   {
+   "id": "tx-profile",
+   "cues": [
+    {
+     "text": "Then the EDC core team told us: no downstream distribution, just upstream images and a profile, a set of configuration."
+    },
+    {
+     "text": "So we tried it the same day: a fourth participant, plain, runs the upstream control plane image, without one Tractus-X EDC module."
+    },
+    {
+     "text": "The image comes with PostgreSQL through its own migration image, a vault and a siglet.",
+     "frag": 1
+    },
+    {
+     "text": "The Tractus-X profile is one env file: the DSP profile with the Catena-X vocabulary, the trusted issuer, the DCP scopes and the cached contexts.",
+     "frag": 2
+    },
+    {
+     "text": "The policies are the other half: the 28 Catena-X left operands as CEL expressions, seeded through Management API v5, because upstream has no loader for them.",
+     "frag": 3
+    },
+    {
+     "text": "Result: 45 of 45 policy cases, and the gate 11 of 11, with plain as provider and as consumer of our Tractus-X connectors.",
+     "frag": 4
+    }
+   ]
+  },
+  {
+   "id": "tx-profile-interop",
+   "cues": [
+    {
+     "text": "What did the profile have to carry?"
+    },
+    {
+     "text": "Tractus-X EDC strips the Bearer prefix unless the URL contains 2025-1, so the profile must be named 2025-1.",
+     "frag": 1
+    },
+    {
+     "text": "The Tractus-X auth context, the IdentityHub scope alias and the BPN from the BpnCredential: all three are in the profile today.",
+     "frag": 2
+    },
+    {
+     "text": "Two questions go upstream: POLICY scopes on the provider's messages,",
+     "frag": 3
+    },
+    {
+     "text": "and whether CEL expressions and partners can be seeded from configuration.",
+     "frag": 4
+    },
+    {
+     "text": "Token-checked data access, the TCKs, migration and Helm values are the next phase.",
+     "frag": 5
+    }
+   ]
+  },
+  {
    "id": "tx-waves",
    "cues": [
     {
@@ -566,7 +623,7 @@
    "id": "tx-asks",
    "cues": [
     {
-     "text": "So, five questions for the maintainers."
+     "text": "So, six questions for the maintainers."
     },
     {
      "text": "Who owns EDC 1.0 in tractusx-edc? Lars, Mathias and Andrii carry it on GitHub today. Is there a plan, and is a pull request series from our fork welcome?",
@@ -587,6 +644,10 @@
     {
      "text": "And is an EDC 1.0 profile wanted in the starter kit?",
      "frag": 5
+    },
+    {
+     "text": "And the Tractus-X profile: does it replace Tractus-X EDC on 1.0, and which repository carries it?",
+     "frag": 6
     }
    ]
   },

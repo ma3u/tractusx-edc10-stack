@@ -2,7 +2,8 @@
 
 This document describes how the Industry Core runs on a local Tractus-X EDC 1.0 stack (EDC 1.0.0-RC9, Management API
 v4), how participants are onboarded, which calls the Industry Core Hub makes, and how the stack was tested: the
-Dataspace Protocol and DCP TCKs, the Tractus-X TCKs, the Bruno collections and a vulnerability scan.
+Dataspace Protocol, DCP and Data Plane Signaling TCKs, the Tractus-X TCKs, the Bruno collections and a vulnerability
+scan.
 
 It complements:
 - [`../README.md`](../README.md): how to start the stack and what `stack.sh up` does;
@@ -20,6 +21,7 @@ It complements:
 | Digital Twin Registry | 0.12.0 | Bob's registry, behind his connector |
 | Industry Core Hub | backend `feat/edc-1.0-local-stack`, frontend `main` | Bob's provider UI/API and Alice's consumer side |
 | Tractus-X SDK | `feat/edc-1.0-neptune-0.8.x` (ICHub), `feat/edc-1.0-management-api-v4` (TestLab) | Management API v4 client ("neptune") |
+| plain | upstream `controlplane` image (EDC 1.0.0-SNAPSHOT) + `tractusx-profile/` | a Catena-X participant without Tractus-X EDC code, Management API v5; see [Tractus-X profile on the upstream EDC image](#tractus-x-profile-on-the-upstream-edc-image-7-december-2026) |
 
 ## Onboarding of the participants
 
@@ -311,12 +313,125 @@ test runtime class path (fork `1034de31`). Together with the stack runs above, e
 | DCP TCK, issuer | 1.2.2 | IssuerService RC9 | **41/41** |
 | Tractus-X EDC E2E TCK (TestLab) | – | running stack | **4/4** |
 | CX-0126 Part Type TCK v2.1.1 | 2.1.1 | running stack | **4/4** |
+| Data Plane Signaling TCK, control plane (CP_C, CP_P) | 1.3.3 | fork control plane, embedded, in memory | **11/11** |
+| Data Plane Signaling TCK, push (DP_P_PUSH, DP_C_PUSH) | 1.3.3 | `tx-data-proxy` | **12/12** |
+| Data Plane Signaling TCK, HTTP pull profile | 1.3.3 | siglet 0.1.7 | **5/5** |
+| Data Plane Signaling TCK, pull (DP_P_PULL, DP_C_PULL) | 1.3.3 | siglet 0.1.7, provider and consumer | **4/11, 4/11** |
 
-In all 190 of 190 TCK cases, 0 failed. RC9 also pins dps-tck 1.3.3, the Data Plane Signaling TCK. It would apply to
-the stack's two data planes, siglet and `tx-data-proxy`, but neither the fork nor this stack has a harness for it yet,
-so it did not run.
+In all 226 of 240 TCK cases passed. The 14 that did not are all siglet's, 7 on each siglet; none is in the
+connectors, the identity services or `tx-data-proxy`.
+
+#### Data Plane Signaling TCK
+
+dps-tck 1.3.3 is the release RC9 pins. It checks the signaling between a control plane and its data planes, from
+either side: the TCK plays the data plane against a control plane, and the control plane against a data plane.
+
+**Control plane.** `edc-tests/e2e/dps-tck-tests` in the fork runs the TCK in JUnit against an embedded
+`edc-runtime-memory`, the runtime this stack runs (module `edc-tests/runtime/runtime-dps`, after the upstream
+`system-tests/tck/dps-tck-*`). The TCK is registered as the data plane, an agreement between the TCK's participants
+is stored, and the TCK gets a webhook to start a transfer as the consumer. All 11 cases pass: the provider control
+plane sends start, suspend, resume, terminate and completed to its data plane, the consumer sends prepare and takes
+the started notification with the provider's data address, both handle a data plane that answers 202 and calls back.
+
+```bash
+cd ../forks/tractusx-edc
+./gradlew :edc-tests:e2e:dps-tck-tests:test -DincludeTags="EndToEndTest"
+```
+
+**Data planes.** `./dps-tck.sh` runs the TCK's container on the stack's network, as the control plane of each data
+plane (needs the running stack; also a step in CI):
+
+| Target | Package | Result |
+|---|---|---|
+| `siglet-provider`, `siglet-consumer` as they run (transfer type `HttpData-PULL`) | `dataplane.pull` | 4/11 each |
+| a throwaway siglet whose endpoint type is the profile's IRI | `dataplane.http.pull` | 5/5 |
+| a throwaway `tx-data-proxy` whose control plane is the TCK (`DPS_TCK_SENTINELS=true`) | `dataplane.push` | 12/12 |
+
+The 7 siglet cases that fail, on both siglets:
+
+- **4: a siglet bug.** Suspend or terminate of a flow that holds no token answers 500 (DP_P_PULL:02-02, a terminate
+  after a suspend; DP_C_PULL:01-02, 02-01, 02-02, a consumer flow after prepare). In siglet 0.1.7 (and on main as of
+  7 December) `cleanup_tokens` ignores `TokenNotFound` from `revoke_token`, but then calls `remove_token`, which fails
+  with "Token not found" as well. In the stack a control plane would get this 500 when it terminates a suspended
+  pull transfer, or a consumer's pull transfer before it started.
+- **3: a test hook siglet does not have.** The TCK cannot make a data plane answer asynchronously or finish a pull by
+  itself, so it names sentinel agreements, `async` and `complete`, that the data plane under test must honour through
+  a hook (as the upstream data plane SDK's TCK test does). siglet answers synchronously and never completes a pull:
+  DP_P_PULL:04-01, DP_C_PULL:04-01 (async), DP_C_PULL:03-01 (complete). Not a fault of siglet.
+
+What the TCK found in this stack, and what changed:
+
+- **`tx-data-proxy` failed all 12 push cases.** It answered on paths other than the specification's, without the
+  data flow's id or state, kept no state, sent empty callbacks and an empty `endpointProperties` (which the DSP
+  schema forbids). It now serves `<base>/dataflows/…` (the short paths stay), keeps each flow's state with
+  `GET …/status`, answers and calls back with a `DataFlowStatusMessage` and leaves out empty endpoint properties. Its
+  `DPS_TCK_SENTINELS` mode, only for the TCK's instance, honours the sentinels and pushes nothing (`./e2e.sh`,
+  `./smoke.sh` check the delivery).
+- **A push transfer never reached COMPLETED.** A small push was done before the provider had released the transfer
+  process, so its completed callback got 409 ("already leased") and was dropped; the transfer stayed STARTED. The
+  proxy now repeats a callback that gets 409 for up to 5 s. `./smoke.sh` "Transfer, pushed": the provider's transfer
+  process is COMPLETED now, STARTED before.
+- **The siglets' endpoint type.** `config/siglet-*.toml` give pull data addresses the endpoint type `HTTP`; the HTTP
+  pull profile asks for `https://w3id.org/dspace-sig/profile/http-pull`. With that type siglet passes the profile
+  (5/5); with `HTTP` its first case fails. The stack keeps `HTTP` for now; switching needs the pull suites run again.
+
+After these changes `./e2e.sh` 18/18, Bruno data exchange 41/41 and `./smoke.sh` 17/17 (1 skipped) again.
 
 Not run again on RC9: the ICHub backend unit tests; their last results are in the table above.
+
+### Tractus-X profile on the upstream EDC image, 7 December 2026
+
+The EDC core team's direction: no downstream distribution, but upstream images and a *profile*, a set of configuration
+loaded into the runtime ([#1](https://github.com/ma3u/tractusx-edc10-stack/issues/1)). The Tractus-X profile carries
+what Tractus-X EDC added for Catena-X. The stack runs it as a fourth participant, `plain` (BPNL000000000004): the upstream control plane image
+`ghcr.io/eclipse-cfm/platform-images/controlplane` (EDC 1.0.0-SNAPSHOT, pinned by digest) with PostgreSQL and its
+Flyway migration image, HashiCorp Vault and a siglet, and not one Tractus-X EDC module.
+
+The profile, [tractusx-profile/](../tractusx-profile/README.md), has two halves:
+
+- **Configuration**, loaded at start-up: the DSP 2025-1 dataspace profile with the Catena-X vocabulary and JSON-LD
+  contexts, the trusted issuer, the DCP scopes and the cached JSON-LD documents (`edc.dataspace.profiles.*`,
+  `edc.iam.dcp.scopes.*`, `edc.jsonld.document.*`).
+- **The policy set**, seeded through Management API v5: one CEL expression for each of the 28 Catena-X left operands
+  that Tractus-X EDC's `cx-policy` evaluates (credentials, BPN, partner groups instead of BPN groups, contract terms,
+  dates and durations). Upstream has no configuration loader for CEL expressions or partners.
+
+```bash
+./plain.sh up      # migrations, runtime, participant context, policy seed, demo partners and offers
+./plain.sh test    # policy cases and the gate (plain-e2e.sh)
+```
+
+| Check | Result |
+|---|---|
+| Catena-X policy cases on the image's CEL engine (`POST /v5/celexpressions/test`) | **45/45** |
+| Catalog of plain: the Tractus-X consumer (BPN list, partner group tier1) sees both offers, the partner (tier2) none | passed |
+| Negotiations under FrameworkAgreement, UsagePurpose, ContractReference, DataUsageEndDate | 2 × FINALIZED |
+| HttpData-PULL transfer, access token from `siglet-plain` | STARTED, token held by the consumer |
+| plain as consumer (Management API v5): catalog and negotiation with the Tractus-X provider | FINALIZED |
+| Restart: 28 expressions and the offers still there (PostgreSQL) | passed |
+| Gate `plain-e2e.sh` | **11/11** |
+| The stack's `./e2e.sh` with plain running | 18/18 |
+
+Interop, Tractus-X EDC 1.0 with a plain connector:
+
+- **`token-interceptor`.** Tractus-X EDC strips `Bearer ` from DSP calls unless the URL contains `/2025-1`, so the
+  profile must be named `2025-1`.
+- **JSON-LD.** Tractus-X sends the `tractusx/auth/v1.0.0` context, which plain needs as a cached document.
+- **Scope alias.** IdentityHub accepts only the `org.eclipse.dspace.dcp.vc.type` alias.
+- **BPN.** It is read from the BpnCredential (Tractus-X uses BDRS).
+- **DCP scopes.** POLICY scopes were not applied to the provider's agreement message, so all DCP scopes are DEFAULT.
+
+On the image itself: `/api/check/health` answers 404 with PostgreSQL (readiness works), and the CEL test endpoint
+takes right operands as strings only.
+
+Not done:
+
+- token-checked data access for plain;
+- the DSP, DCP and DPS TCKs against the image;
+- migration of Tractus-X 0.x data (BPN groups to partner groups);
+- Helm values;
+- `Dismantler.activityType`/`allowedBrands`;
+- the pre-2025 policy vocabulary.
 
 ## Bruno collections
 

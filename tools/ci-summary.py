@@ -19,6 +19,7 @@ SUITES = [  # file stem, title, kind
     ("tck", "TestLab: Tractus-X EDC E2E TCK (tck.sh)", "testlab"),
     ("smoke", "TestLab: connector-dtr-smoke (smoke.sh)", "testlab"),
     ("cx0126", "TestLab: CX-0126 Part Type TCK and the Industry Core suites (cx0126.sh)", "testlab"),
+    ("dps-tck", "Data Plane Signaling TCK: siglet, tx-data-proxy (dps-tck.sh)", "dps"),
     ("ichub-journey", "Industry Core Hub journey (ichub-journey.sh)", "checks"),
     ("ichub-mcp", "ICHub MCP add-on (ichub-mcp.sh)", "exit"),
     ("hello", "Community Days exercise: Hello World TCK", "testlab"),
@@ -51,6 +52,16 @@ def checks(text: str) -> list[tuple[str, str]]:
     return rows
 
 
+def dps(text: str) -> list[tuple[str, str]]:
+    """Lines '    PASS|KNOWN|FAILED  <target> <case>[: reason]' of dps-tck.sh; a known failure is shown as skipped."""
+    rows = []
+    for line in text.splitlines():
+        m = re.match(r"^\s+(PASS|KNOWN|FAILED)\s+(.+)$", line)
+        if m:
+            rows.append(({"PASS": "PASS", "KNOWN": "SKIP", "FAILED": "FAIL"}[m.group(1)], m.group(2).strip()))
+    return rows
+
+
 def bruno(path: pathlib.Path) -> list[tuple[str, str]]:
     rows = []
     for case in ET.parse(path).getroot().iter("testcase"):
@@ -73,6 +84,8 @@ def main() -> None:
             rows = testlab(text)
         elif kind == "checks":
             rows = checks(text)
+        elif kind == "dps":
+            rows = dps(text)
         else:
             code = (out / f"{stem}.exit").read_text().strip() if (out / f"{stem}.exit").exists() else "?"
             rows = [("PASS" if code == "0" else "FAIL", "tools listed, get_connector_info answered")]

@@ -26,10 +26,13 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
                    # and industry-core/: cx0126-partner (TC-17 as Charlie), cx0126-planned (BOM as planned),
                    # cx0127-built (serialized parts, CX-0127)
 ./dcp-tck.sh       # DCP TCK 1.2.2 credential service and issuer suites against IdentityHub and IssuerService (95 tests)
+./dps-tck.sh       # Data Plane Signaling TCK 1.3.3 against siglet and tx-data-proxy (25 passed, 14 known siglet failures)
 ./security-scan.sh # trivy over every image and jar of the stack (see SECURITY.md)
 ./ichub.sh up      # Industry Core Hub on the stack: backend (localhost:19800/docs) and frontend (localhost:19300)
 ./ichub-journey.sh # ICHub journey on EDC 1.0: share a part type, then discover and read it as a partner (10 checks)
 ./ichub-mcp.sh     # ICHub's MCP add-on: list its 19 tools, call one (Claude Code: docs/ichub-mcp-claude-code.md)
+./plain.sh up      # participant "plain": the upstream EDC 1.0 image + the Tractus-X profile, no Tractus-X EDC code
+./plain.sh test    # its 45 Catena-X policy cases and the gate against the Tractus-X connectors (11 checks)
 ./stack.sh down    # the stack is ephemeral: IdentityHub and IssuerService keep their keys in memory
 ```
 
@@ -48,6 +51,8 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 | ichub-backend, ichub-frontend | backend built from `repos/industry-core-hub` (branch `feat/edc-1.0-local-stack`) with the SDK branch `feat/edc-1.0-neptune-0.8.x`; frontend built by `ichub.sh` from the same checkout (its committed state, the fork's Dockerfile) | Industry Core Hub as Bob: shares part types through the provider connector and registry, discovers and reads partners' twins through the consumer connector (profile `ichub`) |
 | discovery-mock | `industry-core/discovery-mock/discovery_mock.py` (stdlib) | the central IdP, Discovery Finder and EDC Discovery ICHub's consumer side calls |
 | provider-gw | `images/gateway` (nginx) | the provider connector under one hostname (`/management`, `/api/v1/dsp`), as ICHub expects |
+| plain (profile `plain`) | upstream `ghcr.io/eclipse-cfm/platform-images/controlplane` (EDC 1.0.0-SNAPSHOT, pinned by digest) + [tractusx-profile/](tractusx-profile/) | fourth participant (BPNL000000000004) without Tractus-X EDC code: Tractus-X profile as configuration, CEL policy set seeded through Management API v5 (OAuth2, `./plain.sh token`) on `localhost:49181/api/mgmt`, DSP on `49182` |
+| plain-migrations, plain-db, plain-jwks, siglet-plain | upstream `controlplane-migrations` (Flyway); `postgres` (database `plain`); `images/python`; siglet | schema of plain, its local OAuth2 issuer (JWKS) for Management API v5, its data plane |
 | postgres, vault | `images/postgres` (`postgres:17.12-alpine`, upgraded, without `gosu`), `images/vault` (`hashicorp/vault:2.2`, upgraded) | IdentityHub/IssuerService stores and attestation table; transit key of siglet |
 
 ## Repositories
@@ -137,6 +142,12 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
   hardened, which brought the critical findings from 21 to 2 (both not exploitable in the registry).
 - **Industry Core Hub:** runs on the stack with the SDK dialect `neptune` carried onto ICHub's SDK line (0.8.5). What it
   took is in [INDUSTRY-CORE-PLAN.md](INDUSTRY-CORE-PLAN.md), Phase 5.
+- **Tractus-X profile instead of Tractus-X EDC:** the EDC core team's direction is upstream images plus a profile (a
+  set of configuration), no downstream distribution ([#1](https://github.com/ma3u/tractusx-edc10-stack/issues/1)). The
+  participant `plain` runs that: the upstream control plane image with the Tractus-X profile
+  ([tractusx-profile/](tractusx-profile/README.md)), that is the Catena-X dataspace settings as configuration and the
+  28 Catena-X left operands as CEL expressions. It passes 45 of 45 policy cases and its gate against the Tractus-X EDC 1.0 connectors (11 of 11: catalog by BPN and partner group,
+  negotiation, pull transfer, plain as consumer, persistence). Interop findings and what is not done are in its README.
 - **Contributing upstream:** what goes to which Eclipse repository, and in which order, is in
   [CONTRIBUTION-PLAN.md](CONTRIBUTION-PLAN.md).
 - **Demo:** preparation, a 15-minute flow and troubleshooting for the Tractus-X Community Days are in
