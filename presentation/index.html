@@ -903,13 +903,13 @@
 
         <!-- 2 · where upstream stands -->
         <section data-id-slide="upstream">
-          <p class="eyebrow">WHERE UPSTREAM STANDS · 20 NOVEMBER 2026</p>
+          <p class="eyebrow">WHERE UPSTREAM STANDS · 7 DECEMBER 2026</p>
           <h2 class="h2">1.0 is a release candidate, and it is a different product</h2>
           <div class="row body">
             <div class="card fragment" style="--c: var(--accent)">
               <span class="tag">RELEASE</span>
               <p>
-                <b>v1.0.0-RC8</b>, 2026-11-19. No final date. RC6, RC7 and RC8 came within ten days.
+                <b>v1.0.0-RC9</b>, 2026-12-03. No final date. RC6 to RC8 came within ten days, RC9 two weeks later.
               </p>
               <p>0.18 gets backports only now and then (v0.18.2: one fix). 1.0 is not an LTS release.</p>
             </div>
@@ -931,14 +931,14 @@
             </div>
             <div class="card fragment" style="--c: var(--ok)">
               <span class="tag">TCKs</span>
-              <p>dsp-tck 1.0.2, dcp-tck 1.2.1, dps-tck 1.3.3.</p>
+              <p>dsp-tck 1.0.3, dcp-tck 1.2.2, dps-tck 1.3.3 (pinned by RC9).</p>
               <p>Our RC8 control plane: <b>dsp-tck 65 passed, 0 failed</b>.</p>
             </div>
           </div>
           <p class="foot">
             Sources:
-            <a href="https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0-RC8" target="_blank" rel="noopener"
-              >Connector v1.0.0-RC8</a
+            <a href="https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0-RC9" target="_blank" rel="noopener"
+              >Connector v1.0.0-RC9</a
             >
             ·
             <a href="https://eclipse-edc.github.io/blog/2026/03/06/the-path-to-version-1-for-the-eclipse-dataspace-components/" target="_blank" rel="noopener"
@@ -1675,12 +1675,12 @@
 
         <!-- what this means for Tractus-X EDC -->
         <section data-id-slide="tractus-x">
-          <p class="eyebrow">WHAT THIS MEANS FOR TRACTUS-X EDC · 2 DECEMBER 2026</p>
+          <p class="eyebrow">WHAT THIS MEANS FOR TRACTUS-X EDC · 7 DECEMBER 2026</p>
           <h2 class="h2">Main is on 0.18.2. 1.0 is the next step, and it runs.</h2>
           <p class="stand">
             Tractus-X EDC <b>0.12.3</b> (2026-11-13) builds on EDC <b>0.17.0</b>. Main moved to EDC
             <b>0.18.2</b> on 1 December (#2933, closed); there is no 1.0 issue yet. We ported a fork to
-            <b>1.0.0-RC8</b> to find out what it takes.
+            <b>1.0.0-RC8</b> to find out what it takes, and moved it to <b>RC9</b> on 7 December.
           </p>
           <div class="row body">
             <div class="card fragment" style="--c: var(--ok)">
@@ -1719,12 +1719,12 @@
 
         <!-- Tractus-X EDC on 1.0: the port -->
         <section id="tractus-x-edc10" data-id-slide="tx-port">
-          <p class="eyebrow">TRACTUS-X EDC ON 1.0.0-RC8 · A FORK, NOT A RELEASE</p>
+          <p class="eyebrow">TRACTUS-X EDC ON 1.0.0-RC9 · A FORK, NOT A RELEASE</p>
           <h2 class="h2">We ported Tractus-X EDC to 1.0 and ran the Industry Core on it</h2>
           <p class="stand">
-            <code>ma3u/tractusx-edc</code>, branch <code>edc-1.0</code>: <b>44 commits, 280 files</b>,
-            +7,182 / −3,061. Three connectors for Bob, Alice and Charlie, IdentityHub and IssuerService
-            1.0.0-RC8, BDRS, a Digital Twin Registry and the Industry Core Hub, on one laptop.
+            <code>ma3u/tractusx-edc</code>, branch <code>edc-1.0</code>: <b>45 commits, 284 files</b>,
+            +7,216 / −3,066. Three connectors for Bob, Alice and Charlie, IdentityHub and IssuerService
+            1.0.0-RC9, BDRS, a Digital Twin Registry and the Industry Core Hub, on one laptop.
           </p>
           <div class="row body">
             <div class="card fragment" style="--c: var(--accent)">
@@ -2142,7 +2142,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           <p class="eyebrow">UPSTREAM EDC 1.0 → DOWNSTREAM TRACTUS-X EDC · 0.18.2 TO 1.0.0-RC8</p>
           <h2 class="h2">What upstream EDC 1.0 breaks in Tractus-X EDC</h2>
           <p class="stand" style="margin-top: 14px">
-            Tractus-X EDC uses <b>363 upstream types</b>: <b>153 are removed</b>, 10 moved, 75 changed.
+            Tractus-X EDC uses <b>363 upstream types</b>: <b>153 are removed</b>, 10 moved, 75 changed. RC9 removes and moves none more; 12 more changed.
           </p>
           <table class="cmp body" style="font-size: 20px; margin-top: 18px">
             <thead>
@@ -2196,6 +2196,8 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             <a href="https://github.com/ma3u/tractusx-edc/tree/edc-1.0" target="_blank" rel="noopener">ma3u/tractusx-edc edc-1.0</a>
             ·
             <a href="https://github.com/eclipse-edc/Connector/compare/v0.18.2...v1.0.0-RC8" target="_blank" rel="noopener">eclipse-edc/Connector 0.18.2...1.0.0-RC8</a>
+            ·
+            <a href="https://github.com/eclipse-edc/Connector/compare/v1.0.0-RC8...v1.0.0-RC9" target="_blank" rel="noopener">1.0.0-RC8...RC9</a>
           </p>
           <aside class="notes">
             [2:00] Upstream is Eclipse EDC, downstream is Tractus-X EDC. Most of the 153 removed types
@@ -2438,7 +2440,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           <div class="close">
           <div class="links">
             <a href="https://github.com/ma3u/tractusx-edc/tree/edc-1.0" target="_blank" rel="noopener"
-              >ma3u/tractusx-edc · edc-1.0<span>Tractus-X EDC on EDC 1.0.0-RC8, with the migration analysis</span></a
+              >ma3u/tractusx-edc · edc-1.0<span>Tractus-X EDC on EDC 1.0.0-RC9, with the migration analysis</span></a
             >
             <a href="https://github.com/ma3u/tractusx-edc10-stack" target="_blank" rel="noopener"
               >ma3u/tractusx-edc10-stack<span>The stack, its CI, the contribution plan and this deck</span></a

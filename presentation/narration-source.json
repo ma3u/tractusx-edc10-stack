@@ -95,7 +95,7 @@
      "text": "First, where upstream stands. 1.0 is a release candidate, and it is a different product."
     },
     {
-     "text": "Release candidate 8 came out on 19 November. There is no final date yet, and 0.18 gets a backport only now and then.",
+     "text": "Release candidate 9 came out on 3 December. There is no final date yet, and 0.18 gets a backport only now and then.",
      "frag": 1
     },
     {
@@ -296,7 +296,7 @@
    "id": "tx-port",
    "cues": [
     {
-     "text": "So we ported Tractus-X EDC to 1.0. A fork with 44 commits, and on one laptop: connectors for Bob, Alice and Charlie, IdentityHub, BDRS, a twin registry and the Industry Core Hub."
+     "text": "So we ported Tractus-X EDC to 1.0. A fork with 45 commits, and on one laptop: connectors for Bob, Alice and Charlie, IdentityHub, BDRS, a twin registry and the Industry Core Hub."
     },
     {
      "text": "The runtime is the classic single participant one, so the Management API stays on v4 with an API key.",
