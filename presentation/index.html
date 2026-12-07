@@ -1766,8 +1766,8 @@
 
         <!-- Tractus-X EDC on 1.0: the gate -->
         <section data-id-slide="tx-results">
-          <p class="eyebrow">THE GATE · 4 DECEMBER 2026 · FROM EMPTY VOLUMES, ON THE LAPTOP AND IN CI</p>
-          <h2 class="h2">Every suite green on RC8</h2>
+          <p class="eyebrow">THE GATE · 7 DECEMBER 2026 · FROM EMPTY VOLUMES, ON THE LAPTOP AND IN CI</p>
+          <h2 class="h2">Every suite green on RC9</h2>
           <table class="cmp body">
             <thead>
               <tr>
@@ -1795,7 +1795,7 @@
               <tr class="fragment">
                 <td>DCP TCK 1.2.2</td>
                 <td class="new" style="color: var(--ok)">19 / 19 · 35 / 35 · 41 / 41</td>
-                <td class="todo">IdentityHub and IssuerService 1.0.0-RC8</td>
+                <td class="todo">IdentityHub and IssuerService 1.0.0-RC9</td>
               </tr>
               <tr class="fragment">
                 <td>Bruno: Industry Core</td>
@@ -1812,7 +1812,7 @@
           <p class="stand fragment">
             TestLab and ICHub talk to the connectors through an SDK dialect for Management API v4
             (working name <code>neptune</code>). The same suites run in GitHub Actions on every push:
-            <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47320328864" target="_blank" rel="noopener">run #10</a>,
+            <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47776955144" target="_blank" rel="noopener">run #13</a>,
             512 passed, 0 failed.
           </p>
           <p class="foot">
@@ -2063,7 +2063,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
 
         <!-- Tractus-X EDC on 1.0: every suite in GitHub Actions -->
         <section data-id-slide="tx-ci">
-          <p class="eyebrow">GITHUB ACTIONS · MA3U/TRACTUSX-EDC10-STACK · RUN #10, 4 DECEMBER 2026</p>
+          <p class="eyebrow">GITHUB ACTIONS · MA3U/TRACTUSX-EDC10-STACK · RUN #13, 7 DECEMBER 2026 · EDC 1.0.0-RC9</p>
           <h2 class="h2">Every push builds the stack and runs every suite</h2>
           <div class="row body" style="gap: 44px; margin-top: 34px; align-items: flex-start">
             <ol style="flex: 0.9; font-size: 25px; line-height: 1.35; margin: 0; padding-left: 1.2em">
@@ -2074,14 +2074,14 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
               <li class="fragment"><b>The workshop's Hello World TCK</b> in a second job: green, then red on purpose.</li>
             </ol>
             <div style="flex: 1.1" class="fragment">
-              <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47320328864" target="_blank" rel="noopener"><img src="img/ci-summary.jpg" alt="The Summary page of run 10: nine suites, all green. Data exchange 18, TestLab E2E TCK 4, connector-dtr-smoke 17 and 1 skipped, CX-0126 11, ICHub journey 10, ICHub MCP 1, Bruno data exchange 41, Industry Core 330, onboarding 80" style="width: 100%; border-radius: 14px; border: 1px solid var(--rule); display: block" /></a>
+              <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47776955144" target="_blank" rel="noopener"><img src="img/ci-summary.jpg" alt="The Summary page of run 13: nine suites, all green. Data exchange 18, TestLab E2E TCK 4, connector-dtr-smoke 17 and 1 skipped, CX-0126 11, ICHub journey 10, ICHub MCP 1, Bruno data exchange 41, Industry Core 330, onboarding 80" style="width: 100%; border-radius: 14px; border: 1px solid var(--rule); display: block" /></a>
               <p style="font-size: 23px; color: var(--body); margin-top: 16px">
-                <b style="color: var(--ok)">512 passed, 0 failed, 1 skipped</b> · 11 min 12 s · on every push, pull request and weekday morning
+                <b style="color: var(--ok)">512 passed, 0 failed, 1 skipped</b> · 14 min 36 s · on every push, pull request and weekday morning
               </p>
             </div>
           </div>
           <p class="foot">
-            <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47320328864" target="_blank" rel="noopener">run #10</a>
+            <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47776955144" target="_blank" rel="noopener">run #13</a>
             ·
             <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/.github/workflows/stack-tests.yml" target="_blank" rel="noopener">stack-tests.yml</a>
             ·
@@ -2093,7 +2093,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           <aside class="notes">
             [1:00] What runs on my laptop runs in GitHub Actions on every push: the whole stack is built
             from the public branches, started from empty volumes, and every suite runs against it.
-            Eleven minutes, 512 tests, one table on the Summary page. The second job is the workshop's
+            Fifteen minutes, 512 tests, one table on the Summary page. The second job is the workshop's
             Hello World: green, and then red on purpose, because a test that never failed proves nothing.
           </aside>
         </section>
