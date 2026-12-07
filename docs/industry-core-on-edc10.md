@@ -175,7 +175,8 @@ Configuration that the exchange needs on EDC 1.0 (all in `industry-core/ichub/ma
 
 ## Test results
 
-All runs after a full reset (`./stack.sh down && ./stack.sh up && ./ichub.sh up`), 2 Dec 2026.
+All runs after a full reset (`./stack.sh down && ./stack.sh up && ./ichub.sh up`), 2 Dec 2026. The run on EDC 1.0.0-RC9 of
+7 December 2026 is below, under [EDC 1.0.0-RC9, 7 December 2026](#edc-100-rc9-7-december-2026).
 
 ### Dataspace Protocol and DCP TCKs
 
@@ -269,6 +270,33 @@ add-on: workflow
 The rows from `./e2e.sh` to `./dcp-tck.sh` ran once more after a full reset with the cx-policy fix (fork `46d988a5`)
 and the third participant, all green. The two Bruno rows with the partner, BOM, serialized part and identity folders
 ran after `./stack.sh down && ./stack.sh up` with the identity ports published (below), each twice in a row.
+
+### EDC 1.0.0-RC9, 7 December 2026
+
+The stack on EDC **1.0.0-RC9** (fork `88f1b344` on `edc-1.0`, stack `54b097a`): connectors, IdentityHub and
+IssuerService on RC9. Started from empty containers on the laptop (`tools/stacks.sh start edc10` in the Bruno
+workspace, that is `./stack.sh up && ./ichub.sh up`), then every suite once, in this order:
+
+| Suite | Command | Result |
+|---|---|---|
+| Data exchange, EDR, push, refusals | `./e2e.sh` | 18/18 |
+| Tractus-X EDC E2E TCK (TestLab) | `./tck.sh` | 4/4 |
+| TestLab connector-dtr-smoke (offer guard skipped by design) | `./smoke.sh` | 17/17, 1 skipped |
+| CX-0126 Part Type TCK, TC-17 as Charlie, BOM as planned, CX-0127 serialized parts, Unique ID Push | `./cx0126.sh` | 4/4, 1/1, 2/2, 3/3, 1/1 |
+| Bruno data exchange | `bru run -r --env edc10-local` | 18/18 requests, 41/41 tests |
+| Bruno Industry Core | `bru run --env edc10-local --sandbox safe -r` | 148/148 requests, 330/330 tests |
+| Bruno onboarding and identity | `tools/sync-secrets.sh && bru run --env edc10-local --sandbox safe -r` | 33/33 requests, 80/80 tests |
+| Industry Core Hub journey | `./ichub-journey.sh` | 10/10 |
+| ICHub MCP add-on | `./ichub-mcp.sh tools`, `./ichub-mcp.sh call get_connector_info` | passed |
+| DCP TCK 1.2.2, credential service and issuer suites | `./dcp-tck.sh` | 19/19, 35/35, 41/41 |
+
+In all **512 passed, 0 failed, 1 skipped** across the suites that CI runs, plus 95 of 95 in the DCP TCK. GitHub Actions
+ran the same suites on RC9 the same morning, from empty volumes:
+[run #13](https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47776955144), 512 passed, 0 failed, 1 skipped, in
+14 min 36 s.
+
+Not run again on RC9: the fork's Dataspace Protocol TCK and DCP verifier harnesses, and the ICHub backend unit tests;
+their last results are in the table above.
 
 ## Bruno collections
 
