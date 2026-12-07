@@ -10,8 +10,8 @@
 #
 #  SPDX-License-Identifier: Apache-2.0
 #
-# The participant "plain" (BPNL000000000004): the upstream EDC control plane image with the Catena-X profile
-# (catenax-profile/), next to the Tractus-X EDC 1.0 connectors of this stack. Needs the stack started (./stack.sh up).
+# The participant "plain" (BPNL000000000004): the upstream EDC control plane image with the Tractus-X profile
+# (tractusx-profile/), next to the Tractus-X EDC 1.0 connectors of this stack. Needs the stack started (./stack.sh up).
 #
 #   ./plain.sh up      onboard (IdentityHub, issuer, BDRS), start database migrations and runtime, create the
 #                      participant context, seed the Catena-X policy set and the demo offers and partners
@@ -106,7 +106,7 @@ onboard() {
 }
 
 start() {
-  log "runtime: upstream EDC image, Catena-X profile, PostgreSQL with versioned migrations"
+  log "runtime: upstream EDC image, Tractus-X profile, PostgreSQL with versioned migrations"
   [ -s .secrets/plain-mgmt-key.pem ] || python3 tools/mgmt-token.py init
   ok "Management API issuer: .secrets/plain-mgmt-key.pem, JWKS in .secrets/plain-jwks"
   docker --context orbstack exec -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_TOKEN=root "$($DC ps -q vault)" \
@@ -141,15 +141,15 @@ participant() {
   [ "$code" = 204 ] && ok "config: participant id, STS client" || fail "config: HTTP $code $(head -c 300 "$V5_OUT")"
   body="{$MGMT_CTX,\"@type\":\"AssociateDataspaceProfile\",\"profiles\":[\"2025-1\"]}"
   code=$(v5 PUT /v5/participants/$CTX/profiles "$body")
-  [ "$code" = 204 ] && ok "dataspace profile 2025-1 (Catena-X) associated" || fail "profiles: HTTP $code $(head -c 300 "$V5_OUT")"
+  [ "$code" = 204 ] && ok "dataspace profile 2025-1 (Tractus-X profile) associated" || fail "profiles: HTTP $code $(head -c 300 "$V5_OUT")"
   body="{$MGMT_CTX,\"dataplaneId\":\"siglet-plain\",\"endpoint\":\"http://siglet-plain:8081/api/v1/$CTX/dataflows\",\"profiles\":[\"HttpData-PULL\"]}"
   code=$(v5 PUT /v5/participants/$CTX/dataplanes "$body")
   [ "$code" = 200 ] && ok "data plane siglet-plain (HttpData-PULL)" || fail "dataplanes: HTTP $code $(head -c 300 "$V5_OUT")"
 }
 
 seed() {
-  log "Catena-X policy set (catenax-profile/policies/cx-policy.json)"
-  MGMT_TOKEN=$(token) catenax-profile/seed.py apply | tail -1 | sed 's/^/  /'
+  log "Catena-X policy set (tractusx-profile/policies/cx-policy.json)"
+  MGMT_TOKEN=$(token) tractusx-profile/seed.py apply | tail -1 | sed 's/^/  /'
 
   log "demo data: partner groups, partners, offers"
   MGMT_TOKEN=$(token)
@@ -188,7 +188,7 @@ case "${1:-}" in
   up) onboard; start; participant; seed; log "plain is up: Management API v5 on $MGMT_URL (./plain.sh token), DSP $DSP" ;;
   test)
     log "policy unit tests (CEL engine of the running image)"
-    MGMT_TOKEN=$(token) catenax-profile/seed.py test | grep -E '✗|cases pass' | sed 's/^/  /'
+    MGMT_TOKEN=$(token) tractusx-profile/seed.py test | grep -E '✗|cases pass' | sed 's/^/  /'
     ./plain-e2e.sh ;;
   token) token ;;
   down) $DC rm -sf plain plain-jwks siglet-plain plain-migrations plain-db >/dev/null 2>&1; ok "plain stopped and removed" ;;

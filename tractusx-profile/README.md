@@ -1,6 +1,6 @@
-# Catena-X profile for the upstream EDC 1.0 control plane
+# Tractus-X profile for the upstream EDC 1.0 control plane
 
-A Catena-X connector without Tractus-X EDC code: the upstream image `ghcr.io/eclipse-cfm/platform-images/controlplane` (EDC 1.0, one image for all deployments, features selected by configuration) plus this profile. Plan and background: ma3u/tractusx-edc10-stack#1.
+What Tractus-X EDC added for Catena-X, as configuration and a policy seed. With it, a Catena-X connector needs no Tractus-X EDC code: the upstream image `ghcr.io/eclipse-cfm/platform-images/controlplane` (EDC 1.0, one image for all deployments, features selected by configuration) plus this profile. Plan and background: ma3u/tractusx-edc10-stack#1.
 
 The profile has two halves, because upstream loads only one of them from configuration:
 
@@ -62,7 +62,7 @@ The stack's own `e2e.sh` stays at 18 of 18 with plain running.
 
 ## Interop with Tractus-X EDC
 
-| Topic | What a Catena-X profile has to do |
+| Topic | What a Tractus-X profile has to do |
 |---|---|
 | Tractus-X `token-interceptor` strips `Bearer ` from DSP calls unless the URL contains `/2025-1` | The profile name must be `2025-1`: the path is `/api/dsp/<participant>/2025-1` |
 | Tractus-X sends `https://w3id.org/tractusx/auth/v1.0.0` in DSP messages | Cached document `jsonld/tx-auth-v1.jsonld` |

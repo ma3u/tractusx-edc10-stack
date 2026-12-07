@@ -10,7 +10,7 @@
 #
 #  SPDX-License-Identifier: Apache-2.0
 #
-# Gate of the participant "plain" (upstream EDC image + Catena-X profile) against the Tractus-X EDC 1.0 connectors.
+# Gate of the participant "plain" (upstream EDC image + Tractus-X profile) against the Tractus-X EDC 1.0 connectors.
 # Needs ./stack.sh up and ./plain.sh up. Exit code 0 only if every check passes.
 set -uo pipefail
 cd "$(dirname "$0")"
@@ -63,7 +63,7 @@ p['assigner']='$PLAIN_DID'; p['target']='$2'; print(json.dumps(p))") || { echo "
 }
 
 step "1. Catena-X policy set: unit tests on the CEL engine of the running image"
-out=$(MGMT_URL=$PLAIN_MGMT MGMT_TOKEN=$(python3 tools/mgmt-token.py token) catenax-profile/seed.py test)
+out=$(MGMT_URL=$PLAIN_MGMT MGMT_TOKEN=$(python3 tools/mgmt-token.py token) tractusx-profile/seed.py test)
 summary=$(echo "$out" | tail -1)
 if echo "$out" | grep -q '✗'; then ko "$summary"; echo "$out" | grep '✗'; else ok "$summary"; fi
 

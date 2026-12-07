@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seed the policy half of the Catena-X profile into an EDC 1.0 control plane, through Management API v5.
+"""Seed the policy half of the Tractus-X profile into an EDC 1.0 control plane, through Management API v5.
 
   seed.py apply   upsert every expression of policies/cx-policy.json as CEL expression "cx-<term>"
   seed.py test    run policies/cx-policy.tests.json against the expressions (POST /v5/celexpressions/test)

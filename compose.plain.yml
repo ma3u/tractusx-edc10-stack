@@ -1,5 +1,5 @@
-# The participant "plain" (BPNL000000000004): the upstream EDC control plane image with the Catena-X profile
-# (catenax-profile/), no Tractus-X code. Used next to docker-compose.yml, see plain.sh:
+# The participant "plain" (BPNL000000000004): the upstream EDC control plane image with the Tractus-X profile
+# (tractusx-profile/), no Tractus-X EDC code. Used next to docker-compose.yml, see plain.sh:
 #
 #   ./plain.sh up      database, migrations, runtime, participant context, Catena-X policy seed, demo offers
 #   ./plain.sh test    policy unit tests and the gate against the Tractus-X consumer and partner
@@ -76,10 +76,10 @@ services:
     profiles: ["plain"]
     restart: unless-stopped
     env_file:
-      - catenax-profile/profile.env   # the Catena-X profile
+      - tractusx-profile/profile.env   # the Tractus-X profile
       - config/plain.env              # this participant's deployment
     volumes:
-      - ./catenax-profile:/catenax-profile:ro
+      - ./tractusx-profile:/tractusx-profile:ro
     ports:
       - "127.0.0.1:49180:8080" # health
       - "127.0.0.1:49181:8081" # Management API v5
