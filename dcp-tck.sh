@@ -11,7 +11,7 @@
 #  SPDX-License-Identifier: Apache-2.0
 #
 # Runs the official Eclipse DCP TCK (https://github.com/eclipse-dataspacetck/dcp-tck) as a protocol peer against this
-# stack's IdentityHub and IssuerService (EDC 1.0.0-RC8), in memory, with the hooks IdentityHub's own TCK tests install
+# stack's IdentityHub and IssuerService (EDC 1.0.0-RC9), in memory, with the hooks IdentityHub's own TCK tests install
 # (runtimes/identity-hub-tck, runtimes/issuerservice-tck). See docker-compose.dcp-tck.yml. Independent of the running
 # tractus-x-edc-1-0 stack: its own compose project (tractus-x-edc-1-0-dcp-tck) and network.
 #

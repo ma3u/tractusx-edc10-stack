@@ -1,6 +1,6 @@
 # Plan: the Industry Core on Tractus-X EDC 1.0
 
-Goal: run the Industry Core tests against two Tractus-X EDC control planes on Eclipse EDC 1.0.0-RC8 (this stack),
+Goal: run the Industry Core tests against two Tractus-X EDC control planes on Eclipse EDC 1.0.0-RC9 (this stack),
 and run the same tests against the 0.12.3 umbrella. A test that passes on 0.12.3 and fails on 1.0 is then a migration
 finding, not a test or setup problem.
 
@@ -112,9 +112,9 @@ All rows were run again on the hardened stack after a full reset.
 
 | Component | In the stack | Notes |
 |---|---|---|
-| Tractus-X EDC control plane on EDC 1.0.0-RC8 | ✅ provider and consumer | Fork `ma3u/tractusx-edc`, branch `edc-1.0`; single participant runtime, Management API v4 |
-| IdentityHub 1.0.0-RC8 | ✅ | `runtimes/identity-hub` (upstream BOM + SQL + super-user seed); wallets, DIDs, STS |
-| IssuerService 1.0.0-RC8 | ✅ | `runtimes/issuerservice`; DCP issuance with database attestation, VCDM 2.0 |
+| Tractus-X EDC control plane on EDC 1.0.0-RC9 | ✅ provider and consumer | Fork `ma3u/tractusx-edc`, branch `edc-1.0`; single participant runtime, Management API v4 |
+| IdentityHub 1.0.0-RC9 | ✅ | `runtimes/identity-hub` (upstream BOM + SQL + super-user seed); wallets, DIDs, STS |
+| IssuerService 1.0.0-RC9 | ✅ | `runtimes/issuerservice`; DCP issuance with database attestation, VCDM 2.0 |
 | Data plane | ✅ siglet 0.1.7 + `tx-data-proxy` | siglet issues tokens over Data Plane Signaling; the proxy serves pull data and moves push data. The Tractus-X data plane on the dataplane SDK (M4d) is not built yet |
 | BDRS | ✅ patched (EDC 0.18.2) | Not yet on EDC 1.0 (Phase 4) |
 | Digital Twin Registry, submodel server | ✅ | DTR 0.12.0 hardened; TestLab's submodel server |

@@ -10,7 +10,7 @@
 #  SPDX-License-Identifier: Apache-2.0
 #
 # The official Eclipse DCP TCK (https://github.com/eclipse-dataspacetck/dcp-tck) against this stack's IdentityHub
-# (Credential Service) and IssuerService, both EDC 1.0.0-RC8 built from the same upstream BOMs as runtimes/identity-hub
+# (Credential Service) and IssuerService, both EDC 1.0.0-RC9 built from the same upstream BOMs as runtimes/identity-hub
 # and runtimes/issuerservice.
 #
 #   ./dcp-tck.sh            build the two jars, run, report, clean up
@@ -111,7 +111,7 @@ services:
       timeout: 3s
       retries: 60
 
-  # Started by dcp-tck.sh with `run`, once per test package. IdentityHub's own TCK tests pin 1.2.1 at v1.0.0-RC8.
+  # Started by dcp-tck.sh with `run`, once per test package. IdentityHub's own TCK tests pin 1.2.2 at v1.0.0-RC9.
   dcp-tck:
     image: eclipsedataspacetck/dcp-tck-runtime:${DCP_TCK_VERSION:-1.2.2}
     # published for linux/amd64 only; an arm64 Mac runs it emulated

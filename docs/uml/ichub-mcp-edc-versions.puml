@@ -24,7 +24,7 @@ node "Railway-X sandbox: Tractus-X EDC 0.12" as rx {
 node "Local stack (OrbStack on your computer): Tractus-X EDC 1.0" as loc {
   component "ICHub Bob\nMCP add-on, 19 tools\nget_connector_info\n/addons/mcp-addon/mcp" as hubB
   component "SDK dialect\nneptune" as nepB
-  component "Bob's connectors\nEDC 1.0.0-RC8, Management API v4" as edcB
+  component "Bob's connectors\nEDC 1.0.0-RC9, Management API v4" as edcB
   component "Alice's, Charlie's\nconnectors" as partnersLoc
   component "IdentityHub, IssuerService, BDRS\n(local DIDs)" as trustLoc
 }

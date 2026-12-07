@@ -1,4 +1,4 @@
-# Local Tractus-X EDC 1.0 stack: the Tractus-X EDC control plane ported to upstream Eclipse EDC 1.0.0-RC8
+# Local Tractus-X EDC 1.0 stack: the Tractus-X EDC control plane ported to upstream Eclipse EDC 1.0.0-RC9
 # (fork ma3u/tractusx-edc, branch edc-1.0), next to the 0.12.3 umbrella on OrbStack Kubernetes.
 #
 #   ./stack.sh up        infrastructure, onboarding, then the two connectors

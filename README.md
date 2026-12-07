@@ -2,7 +2,7 @@
 
 [![EDC 1.0 stack tests](https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/stack-tests.yml/badge.svg)](https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/stack-tests.yml)
 
-Two Tractus-X EDC control planes ported to Eclipse EDC **1.0.0-RC8** (fork `ma3u/tractusx-edc`, branch `edc-1.0`)
+Two Tractus-X EDC control planes ported to Eclipse EDC **1.0.0-RC9** (fork `ma3u/tractusx-edc`, branch `edc-1.0`)
 exchanging data over DSP 2025-1 with DCP, next to the 0.12.3 umbrella on OrbStack. Local test credentials only.
 
 The Industry Core on this stack (onboarding and ICHub data exchange as sequence diagrams, TCK and regression results, Bruno
@@ -36,8 +36,8 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 | Component | Image / build | Role |
 |---|---|---|
 | provider, consumer, partner | `edc-runtime-memory.jar` of the `edc-1.0` branch | Tractus-X control planes of Bob, Alice and Charlie, single participant runtime, Management API v4 (`x-api-key: password`) on `localhost:19181` / `29181` / `39181` |
-| identityhub | `runtimes/identity-hub` (upstream `identityhub-bom` 1.0.0-RC8 + SQL) | wallets, DIDs (`did:web:identityhub%3A7083:<participant>`) and STS of Bob, Alice and Charlie; on `localhost:17081` (Identity API), `17082` (credentials API, DCP), `17083` (DIDs), `17084` (STS) |
-| issuerservice | `runtimes/issuerservice` (upstream `issuerservice-bom` 1.0.0-RC8 + SQL) | issues MembershipCredential, BpnCredential and DataExchangeGovernanceCredential over DCP issuance (database attestation); on `localhost:10013` (admin), `10012` (DCP issuance), `10016` (its DID) |
+| identityhub | `runtimes/identity-hub` (upstream `identityhub-bom` 1.0.0-RC9 + SQL) | wallets, DIDs (`did:web:identityhub%3A7083:<participant>`) and STS of Bob, Alice and Charlie; on `localhost:17081` (Identity API), `17082` (credentials API, DCP), `17083` (DIDs), `17084` (STS) |
+| issuerservice | `runtimes/issuerservice` (upstream `issuerservice-bom` 1.0.0-RC9 + SQL) | issues MembershipCredential, BpnCredential and DataExchangeGovernanceCredential over DCP issuance (database attestation); on `localhost:10013` (admin), `10012` (DCP issuance), `10016` (its DID) |
 | siglet-provider, siglet-consumer, siglet-partner | `images/siglet`: siglet 0.1.7 on distroless with the fixed libssl3 | data planes over Data Plane Signaling: issue (provider) and cache (consumer, partner) the access tokens of pull transfers |
 | tx-data-proxy | `tx-data-proxy/proxy.py` on `images/python` | the data endpoint behind siglet: verifies the token with siglet, forwards to the asset's `baseUrl` |
 | bdrs | `bdrs-server-memory.jar` of `repos/bpn-did-resolution-service`, branch `feat/vcdm2-presentations` | BPN to DID directory; accepts VCDM 2.0 presentations and status lists; on `localhost:18581` (management), `18582` (directory) |
@@ -57,7 +57,7 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
 | Repository | Branch | What |
 |---|---|---|
 | [ma3u/tractusx-edc10-stack](https://github.com/ma3u/tractusx-edc10-stack) | `main` | this stack |
-| [ma3u/tractusx-edc](https://github.com/ma3u/tractusx-edc/tree/edc-1.0) | `edc-1.0` | Tractus-X EDC on Eclipse EDC 1.0.0-RC8 |
+| [ma3u/tractusx-edc](https://github.com/ma3u/tractusx-edc/tree/edc-1.0) | `edc-1.0` | Tractus-X EDC on Eclipse EDC 1.0.0-RC9 |
 | [ma3u/bpn-did-resolution-service](https://github.com/ma3u/bpn-did-resolution-service/tree/feat/vcdm2-presentations) | `feat/vcdm2-presentations` | BDRS with VCDM 2.0 presentations and status lists |
 | [ma3u/tractusx-sdk](https://github.com/ma3u/tractusx-sdk/tree/feat/edc-1.0-management-api-v4) | `feat/edc-1.0-management-api-v4`, `feat/edc-1.0-neptune-0.8.x` | SDK dialect `neptune` (Management API v4), on `main` and on ICHub's 0.8 line |
 | [ma3u/tractusx-testlab](https://github.com/ma3u/tractusx-testlab/tree/feat/edc-1.0-management-api-v4) | `feat/edc-1.0-management-api-v4` | TestLab on Management API v4, CX-0126 cases |

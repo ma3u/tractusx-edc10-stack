@@ -1,6 +1,6 @@
 # The Industry Core on Tractus-X EDC 1.0
 
-This document describes how the Industry Core runs on a local Tractus-X EDC 1.0 stack (EDC 1.0.0-RC8, Management API
+This document describes how the Industry Core runs on a local Tractus-X EDC 1.0 stack (EDC 1.0.0-RC9, Management API
 v4), how participants are onboarded, which calls the Industry Core Hub makes, and how the stack was tested: the
 Dataspace Protocol and DCP TCKs, the Tractus-X TCKs, the Bruno collections and a vulnerability scan.
 
@@ -13,8 +13,8 @@ It complements:
 
 | Component | Version / branch | Role |
 |---|---|---|
-| Tractus-X EDC | fork `ma3u/tractusx-edc`, branch `edc-1.0` (EDC 1.0.0-RC8) | provider and consumer connectors, classic single participant runtimes, Management API v4 |
-| IdentityHub, IssuerService | EDC 1.0.0-RC8 (`runtimes/`) | wallets, DIDs, STS; issues Membership, BPN and DataExchangeGovernance credentials (VCDM 2.0 JOSE) |
+| Tractus-X EDC | fork `ma3u/tractusx-edc`, branch `edc-1.0` (EDC 1.0.0-RC9) | provider and consumer connectors, classic single participant runtimes, Management API v4 |
+| IdentityHub, IssuerService | EDC 1.0.0-RC9 (`runtimes/`) | wallets, DIDs, STS; issues Membership, BPN and DataExchangeGovernance credentials (VCDM 2.0 JOSE) |
 | BDRS | `feat/vcdm2-presentations` (EDC 0.18.2) | BPN to DID directory; verifies VCDM 2.0 presentations |
 | siglet, tx-data-proxy | siglet 0.1.7, stack's `tx-data-proxy` | data plane: siglet issues and checks EDR tokens, the proxy forwards PULL requests and pushes PUSH transfers |
 | Digital Twin Registry | 0.12.0 | Bob's registry, behind his connector |
@@ -201,7 +201,7 @@ the stack's containers. The DCP run covers the verifier suite, that is the conne
 
 The DCP TCK's credential service and issuer suites run against the stack's IdentityHub and IssuerService with
 `./dcp-tck.sh` (a compose project of its own, `docker-compose.dcp-tck.yml`). The two runtimes are in-memory variants
-of `runtimes/identity-hub` and `runtimes/issuerservice` (same upstream BOMs, EDC 1.0.0-RC8) with the hooks
+of `runtimes/identity-hub` and `runtimes/issuerservice` (same upstream BOMs, EDC 1.0.0-RC9) with the hooks
 IdentityHub's own TCK tests install: `runtimes/identity-hub-tck` creates the holder and accepts the TCK's scope format,
 `runtimes/issuerservice-tck` creates the issuer, the TCK's holder, an attestation and the two credential definitions
 the TCK asks for.
@@ -347,7 +347,7 @@ the [demo runbook](../DEMO-RUNBOOK.md#bruno-click-path) uses it in the demo.
 | Step | Click | What you see |
 |---|---|---|
 | 1 | Sidebar: **Tractus-X EDC 1.0 Industry Core** | the collection's *Overview*: 148 requests, the documentation with roles, journey and what is tested |
-| 2 | Top right: the environment selector → **edc10-local** | the local stack: Bob, Alice and Charlie on EDC 1.0.0-RC8 |
+| 2 | Top right: the environment selector → **edc10-local** | the local stack: Bob, Alice and Charlie on EDC 1.0.0-RC9 |
 | 3 | Sidebar: **00-Preflight → 02-All three connectors have a pull data plane**, then **Send** | `200 OK`: the data planes of the provider |
 | 4 | Response tab **Tests** | "Tests (4), Passed: 4, Failed: 0" |
 | 5 | Tab **Runner** → **Run 148 Requests** | the requests run in order, each with its status and checks |
