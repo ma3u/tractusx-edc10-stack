@@ -1,6 +1,7 @@
 # CFM for the EDC 1.0 stack: evaluation
 
-Status: proposal, 7 Dec 2026. Nothing in the stack was changed for it.
+Status: proposal, 7 Dec 2026. Phase 0 spike done the same day (see "Phase 0 spike: results"). Nothing in the stack
+was changed for it.
 
 Question: should this stack adopt the Eclipse Component Fabric Manager (CFM) to provision its participants, instead of
 `stack.sh` (`onboard_participant`, `register_holder`, `request_credentials`, ...)?
@@ -100,41 +101,99 @@ dispose, which a demo stack that is rebuilt from scratch every time doesn't need
 
 ## Memory on OrbStack
 
-OrbStack has 28 GB (`memory_mib: 28672`). simpl needs about 20 GB, which leaves about 8 GB. The figures below are
-**estimates**. Nothing was measured: the EDC 1.0 stack is stopped and starting it was out of scope. Most values in
-the chart are `resources: {}`. The only hard limits are jwtlet at 128 Mi and siglet at 512 Mi.
+OrbStack has 28 GB (`memory_mib: 28672`). simpl needs about 20 GB, which leaves about 8 GB. Most values in the chart
+are `resources: {}`. The only hard limits are jwtlet at 128 Mi and siglet at 512 Mi.
 
-| Part | Estimate |
-|---|---|
-| EDC 1.0 stack as it is (6 JVMs at `-Xmx512m`, DTR, Postgres, Vault, Python services, ICHub) | about 3–4 GB |
-| OrbStack Kubernetes itself, plus Traefik and the Gateway API | about 0.8–1 GB |
-| CFM: pmanager, tmanager, 6 agents, keymanagement agent, jwtlet + vault-agent, clearglass (Go/Rust) | about 0.4–0.6 GB |
-| NATS, Postgres, Vault (distribution) | about 0.4 GB |
-| Control plane, IdentityHub, IssuerService, siglet (distribution) | about 2–2.5 GB, **only with limits**. Without limits each JVM sizes its heap from the node's 28 GB. |
-| Telemetry (Jaeger with a 1 Gi limit, Prometheus, Loki, Grafana) | about 1.5 GB; turn it off (`telemetry.*.enabled=false`) |
-| **CFM distribution without telemetry** | **about 3.5–4.5 GB** |
+The first estimate was too high. The spike measured the distribution itself (working set per container from
+`crictl stats`, two participants onboarded, after a transfer). The EDC 1.0 stack row is still an estimate, since the
+stack was stopped.
 
-simpl plus the EDC 1.0 stack (about 23–24 GB) fits. simpl plus the stack plus CFM (about 27–28 GB) does not. A CFM
-spike therefore runs either instead of the EDC 1.0 stack or while simpl is stopped.
+| Part | First estimate | Measured in the spike |
+|---|---|---|
+| EDC 1.0 stack as it is (6 JVMs at `-Xmx512m`, DTR, Postgres, Vault, Python services, ICHub) | about 3–4 GB | not measured |
+| Kubernetes (kind node: kube-system, Traefik, the Gateway API) | about 0.8–1 GB | 0.85 GB |
+| CFM: pmanager, tmanager, 6 agents, keymanagement agent, jwtlet + vault-agent, clearglass (Go/Rust) | about 0.4–0.6 GB | 0.15 GB (each 4–23 MiB) |
+| NATS, Postgres, Vault (distribution) | about 0.4 GB | 0.24 GB |
+| Control plane, IdentityHub, IssuerService, siglet (distribution) | about 2–2.5 GB | 0.98 GB (each JVM 310–330 MiB with a 1.5 Gi limit; siglet 7 MiB). Without limits each JVM sizes its heap from the node's 28 GB. |
+| Telemetry (Jaeger with a 1 Gi limit, Prometheus, Loki, Grafana) | about 1.5 GB | turned off |
+| **CFM distribution without telemetry, including Kubernetes** | **about 3.5–4.5 GB** | **2.4 GiB** (`docker stats` on the kind node) |
+
+simpl plus the EDC 1.0 stack (about 23–24 GB) fits. With the measured 2.4 GiB, simpl plus the stack plus CFM comes
+to about 26 GB of 28 GB. That is tight but possible. Running CFM instead of the EDC 1.0 stack, or while simpl is
+stopped, leaves more room.
 
 ## Effort
 
 | Phase | What | Estimate |
 |---|---|---|
-| 0. Spike (optional) | Turn on OrbStack Kubernetes, install the Gateway API CRDs and Traefik, add the CoreDNS rewrites for `identity.`/`issuer.cpd.localhost` (the README's did:web caveat). Install `core-platform-distribution` without telemetry and with resource limits, create two tenants, run catalog and transfer between them. Upstream EDC SNAPSHOT, no Tractus-X. | 1–2 days |
+| 0. Spike (**done**, 7 Dec 2026) | A separate kind cluster in OrbStack (OrbStack's Kubernetes stayed off), the Gateway API CRDs and Traefik, CoreDNS rewrites for `identity.`/`issuer.cpd.localhost`. `core-platform-distribution` without telemetry and with memory limits, two tenants, catalog, negotiation and pull transfer between them. Upstream EDC SNAPSHOT, no Tractus-X. | half a day, including the seven gaps below |
 | 1. Catena-X profile on upstream EDC | Build `platform-images` against RC9. Write a dataspace profile with the three Catena-X credential definitions, database attestation and claims. Handle the BDRS step (script, or a custom agent at about 1–2 days). Check Ed25519 against BDRS and the verifier. | 3–5 days |
 | 2. Tractus-X control plane as a virtual runtime | Remove the `SingleParticipantContextSupplier` dependencies in 13 modules, add a BPN per participant, v5 APIs, OAuth2, and Postgres/Vault per participant. Move Bruno, TestLab, the SDK and ICHub to v5 with bearer tokens. Most of this belongs upstream in `eclipse-tractusx/tractusx-edc`, not in this stack. | several weeks, plus upstream alignment |
 
 Only phase 2 brings CFM's value (provisioned Tractus-X participants) to this stack.
+
+## Phase 0 spike: results
+
+Setup: kind cluster `cfm-spike` in OrbStack with its own kubeconfig. Traefik 43.1.0 (Gateway API provider), Gateway
+API v1.7.0, and `core-platform-distribution` at 4401034 installed unmodified, with overrides only: no telemetry
+backends, no JDWP, memory limits. Scripts and a rebuild guide are in `~/projects/tractus-x/experiments/cfm-spike/`
+(outside this repository). The install took 3.5 minutes, and every pod became ready on the first try.
+
+What worked, all through the platform's own APIs with jwtlet tokens (no API key anywhere):
+
+1. **Issuer, Catena-X style.** A database attestation over `custom_attestation_claims` (the same pattern as
+   `stack.sh`), with the credential definitions `MembershipCredential` and `BpnCredential` (VC2_0_JOSE, CX context).
+2. **Dataspace profile** in the Tenant Manager, with `credentialSpecs` for both credentials. It was deployed to the
+   seeded cell.
+3. **Two participants** (`did:web:identity.cpd.localhost:bob2` and `alice2`), each a tenant with a participant
+   profile. Every VPA went `pending` → `active` in about 6 seconds. The agents created the following:
+   - a participant context in the control plane, with Vault partition, STS type `signature` and an Ed25519 key;
+   - a participant context and DID in IdentityHub;
+   - the holder at the issuer;
+   - the credential request, with both credentials `ISSUED` and stored in the wallet;
+   - the DSP profile association `http-dsp-profile-2025-1`;
+   - the siglet data plane registration (`http-pull`).
+4. **Catalog → negotiation (`FINALIZED`) → pull transfer (`STARTED`) → EDR → data.** All of it went over Management
+   API v5. The DSP calls went through the Traefik gateway (`http://cpd.localhost/api/dsp/<pcid>/http-dsp-profile-2025-1`)
+   with DCP presentations of the MembershipCredential. The consumer then fetched the EDR from siglet's token API and
+   pulled the data from the provider's backend.
+
+What needed manual work. These are the gaps a Tractus-X adoption would have to close:
+
+| # | Gap | What I did | Kind |
+|---|---|---|---|
+| 1 | The chart seeds only a cell and the issuer's tenant. The dataspace profile, attestation, credential definitions and claims come from a "DataspaceProfile" chart that isn't public. | Wrote them (`onboard.sh`) | missing content |
+| 2 | A participant profile without `vpaProperties` still reports every VPA `active`, but it has no DSP profile association and no data plane. The edcv and siglet agents only log "nothing to configure". | Set `cfm.connector.dataspaceProfiles` and `cfm.dataplane.{transferTypeMappings, authorization}` | silent misconfiguration |
+| 3 | DCP default scopes are runtime-wide bootstrap config (`edc.iam.dcp.scopes.*`, EDC decision record 2026-01-30). The chart has no setting for them, and PATCHing them into a participant's config has no effect. Without them every catalog request fails with `Scope string invalid`. | Patched the control plane ConfigMap and restarted the control plane (`dcp-scopes-patch.sh`, needed again after every `helm upgrade`) | chart gap |
+| 4 | siglet rejects `http` refresh endpoints. The chart has `edc.siglet.refreshEndpointPolicy.allowHttp`, but the siglet Deployment carries no checksum of its ConfigMap, so a `helm upgrade` doesn't roll it. | Set `allowHttp: true` and restarted siglet by hand | chart gap |
+| 5 | **Dispose is broken.** Deleting a participant profile marks all VPAs `disposed`, but every agent's dispose activity fails validation (`'participantContextId' failed on the 'required' tag`). The control plane and IdentityHub contexts stay behind, and deploying the same DID again fails with 409 (`ParticipantContext with identity ... already exists`). | Redeployed under new DIDs (`bob2`, `alice2`); the first pair is orphaned | **bug in cfm-dataspace 0.1.0**, reported as [eclipse-cfm/cfm-dataspace#8](https://github.com/eclipse-cfm/cfm-dataspace/issues/8) and [#9](https://github.com/eclipse-cfm/cfm-dataspace/issues/9) |
+| 6 | No client can read a consumer's EDR out of the box. siglet's token API needs scope `siglet-token-api` with `sub` = participant context, and the only jwtlet mapping with `siglet-token` is the `redline` ServiceAccount bound to context `redline`. | Added a `consumer-app` ServiceAccount and a jwtlet mapping (alice2, `siglet-token`) | missing wiring for consumer apps |
+| 7 | With the telemetry backends off, every component still logs OTLP export errors, because `telemetry-config` keeps pointing at Jaeger, Loki and Prometheus. | Ignored | noise |
+
+Also learned:
+- The transfer type a consumer requests is the **key** of the siglet mapping (`http-pull`), not its `transferType`
+  value.
+- Operator access works only as a Kubernetes ServiceAccount token exchanged at jwtlet: `kubectl create token`, then a
+  token exchange with `resource=<participantContextId>`. Profiles and cells need `tenant-manager-api:admin`. Bruno,
+  TestLab or ICHub would each need such a ServiceAccount, plus a jwtlet mapping per participant.
+- The backend behind siglet in the spike was `http-echo` and did not check the token. A real backend verifies the
+  token at siglet `POST /tokens/verify`, which is what `tx-data-proxy` already does in this stack.
+
+Not covered by the spike: the Tractus-X control plane (blocker 2 is unchanged), BDRS, policies with constraints (CEL
+expressions), push transfer, persistence across restarts (Vault runs in dev mode in memory).
 
 ## Recommendation
 
 1. **Don't add CFM to the stack now.** Keep the single-participant path on Management API v4 and the
    `stack.sh` onboarding. Keep the row in `INDUSTRY-CORE-PLAN.md` ("CFM ... not installed") as it is, but add the
    Kubernetes-only finding.
-2. **If you want to learn the model:** do phase 0 as a separate experiment, outside this repository or in an
-   `experiments/cfm/` folder, while simpl is stopped. Pin the images (`pmanager:0.1.0`, `cfm-dataspace/*:0.1.0`,
-   `jwtlet:0.0.2`), turn telemetry off, and set memory limits on the JVMs.
+2. **Phase 0 is done** (see above). The model works upstream end to end. It confirms that CFM can provision a
+   Catena-X-style credential set: database attestation, Membership and BPN credentials. But it took seven manual
+   fixes, one of them a real dispose bug. The dispose bug (gap 5) is reported upstream as
+   [eclipse-cfm/cfm-dataspace#8](https://github.com/eclipse-cfm/cfm-dataspace/issues/8) (missing
+   `participantContextId` in the dispose payload) and [#9](https://github.com/eclipse-cfm/cfm-dataspace/issues/9)
+   (failed dispose reported as `disposed`). Still open to report: the DCP scopes and the siglet rollout (gaps 3 and
+   4) on `core-platform-distribution`.
 3. **Look at it again when** one of these happens: Tractus-X EDC decides to support the virtual connector or
    Management API v5; TestLab or the SDK move to v5; `platform-images` publishes a release image instead of a
    SNAPSHOT image; or the Tenant Manager API leaves `v1alpha1`.

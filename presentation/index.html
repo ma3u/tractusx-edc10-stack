@@ -1768,7 +1768,7 @@
         <section data-id-slide="tx-results">
           <p class="eyebrow">THE GATE · 7 DECEMBER 2026 · FROM EMPTY VOLUMES, ON THE LAPTOP AND IN CI</p>
           <h2 class="h2">Every suite green on RC9</h2>
-          <table class="cmp body">
+          <table class="cmp body" style="font-size: 21px">
             <thead>
               <tr>
                 <th>SUITE</th>
@@ -1812,13 +1812,17 @@
                 <td class="new" style="color: var(--ok)">51 requests · 121 / 121 tests</td>
                 <td class="todo">Catalog, negotiation, EDR, pull and push; IdentityHub, IssuerService and BDRS, onboarding a new participant</td>
               </tr>
+              <tr class="fragment">
+                <td>Tractus-X profile</td>
+                <td class="new" style="color: var(--ok)">45 / 45 · 11 / 11</td>
+                <td class="todo">Upstream EDC 1.0 image + Tractus-X profile, beside the stack in every suite</td>
+              </tr>
             </tbody>
           </table>
-          <p class="stand fragment">
-            TestLab and ICHub talk to the connectors through an SDK dialect for Management API v4
-            (working name <code>neptune</code>). The same suites run in GitHub Actions on every push:
+          <p class="stand fragment" style="font-size: 24px">
+            The same suites run in GitHub Actions on every push:
             <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47776955144" target="_blank" rel="noopener">run #13</a>,
-            512 passed, 0 failed.
+            512 passed, 0 failed. SDK dialect: <code>neptune</code>.
           </p>
           <p class="foot">
             Bruno suites:
