@@ -94,7 +94,24 @@ From the EDC team in [Connector discussion #6341]({D}):
 
 ## Not done
 
-- **After upstream's answers:** remove the `2025-1` workaround once Tractus-X EDC drops its token interceptor; drop the list-or-string handling after #6347; load the CEL expressions from configuration after #6345; report the health 404 and the deprecated setting in eclipse-cfm/platform-images.
+- **Drop both workarounds from #6341: prepared, waiting for a test run.** Tractus-X EDC side is fixed on `ma3u/tractusx-edc` branch `edc-1.0`, commit `63d0b64a` (pushed): the token interceptor now takes the DSP version from the message (DSP 0.8 namespace `https://w3id.org/dspace/v0.8/` in the body) instead of the URL. Bodyless calls keep `Bearer `. That covers the dataset request (`GET …/catalog/datasets/{id}`), the call that broke with any profile name other than `2025-1`: gate step 3 gets its offer through it. Unit tests: 25 of 25 in `:edc-extensions:token-interceptor`. Stack changes to make, then test:
+
+  | File | Change |
+  |---|---|
+  | `jars/edc-runtime-memory.jar` | rebuild from `edc-1.0` at `63d0b64a` or later (`./gradlew :edc-controlplane:edc-runtime-memory:shadowJar`), copy in, restart the Tractus-X connectors |
+  | `profile.env` | `edc.dataspace.profiles.tractusx.name=tractusx` (was `2025-1`), drop the workaround comment above it. `protocol.version=2025-1` stays |
+  | `profile.env` | remove `edc.iam.trustedissuer.cx.id=…` and its comment; the issuer stays on the profile (`edc.dataspace.profiles.tractusx.trustedissuers.cx.*`) |
+  | `plain.sh` | `DSP="http://plain:8082/api/dsp/$CTX/tractusx"`; `AssociateDataspaceProfile` with `["tractusx"]` and its log line |
+  | `plain-e2e.sh` | `PLAIN_DSP=http://plain:8082/api/dsp/plain/tractusx`; step 5 `"profile":"tractusx"` (twice). `PROTOCOL=dataspace-protocol-http:2025-1` stays: it is the Tractus-X side's protocol |
+  | plain's DID document | its `dsp` service endpoint holds the old path: `./plain.sh purge`, remove `.secrets/plain`, then `./plain.sh up` (re-onboards, new DID document) |
+
+  Test that confirms it, all with the new jar and the renamed profile:
+  1. `./plain.sh test`: the gate at **11 of 11** (45 policy cases; steps 2 to 4 are Tractus-X EDC as consumer against `/api/dsp/plain/tractusx`, including the dataset request; step 5 is plain as consumer of the Tractus-X provider; step 6 survives a restart).
+  2. **Interop against Tractus-X EDC:** `./e2e.sh` still **18 of 18** with plain running (DSP 2025-1 between the Tractus-X connectors is unchanged), and no `401` in `docker logs plain` or the provider/consumer logs during the gate.
+  3. Trusted issuer: steps 2, 3 and 5 pass without `edc.iam.trustedissuer.cx.id`. If credentials are refused (untrusted issuer), put the line back and record that it is not redundant.
+
+  Then: update the interop table above, and the comments in `profile.env`.
+- **After upstream's answers:** drop the list-or-string handling after #6347; load the CEL expressions from configuration after #6345; report the health 404 and the deprecated setting in eclipse-cfm/platform-images.
 
 - **Token-checked data access:** `siglet-plain` points straight at the echo backend, because `tx-data-proxy` checks tokens for the Tractus-X provider only.
 - **TCKs:** the DSP, DCP and DPS TCKs against the image.
