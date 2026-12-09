@@ -2,8 +2,10 @@
 
 Status 9 Dec 2026. The work sits in public forks and repos of `ma3u`. Upstream so far:
 
-- One PR is open in upstream Tractus-X:
-  [bpn-did-resolution-service#560](https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560) (item 2).
+- Two PRs are open in upstream Tractus-X, both blocked by the ECA check (see [the ECA](#prerequisite-the-eca)):
+  - [bpn-did-resolution-service#560](https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560) (item 2);
+  - [tractusx-edc#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198) (item 24), a draft until the
+    check passes.
 - The EDC team answered our question on a Tractus-X profile in
   [Connector discussion #6341](https://github.com/eclipse-edc/Connector/discussions/6341) on 9 Dec: it is the intended
   shape for EDC 1.0. That opens a second route for wave 2, see [Two routes](#two-routes).
@@ -36,7 +38,13 @@ This page says what goes where, in which order, and what to agree with the maint
 - The last PR to upstream Eclipse EDC, [eclipse-edc/Connector#6211](https://github.com/eclipse-edc/Connector/pull/6211), had `eclipsefdn/eca` failing. That was before the account email change.
 - The PR is closed: a maintainer pointed to issue [#6210](https://github.com/eclipse-edc/Connector/issues/6210). It can't serve as the test, because re-running checks on a closed PR doesn't help.
 - **Check:** sign in at https://accounts.eclipse.org, confirm the ECA is valid and the GitHub user `ma3u` is linked.
-- The first PR of wave 1 then shows whether the check passes.
+- **State, 9 Dec:** `eclipsefdn/eca` fails on
+  [bpn-did-resolution-service#560](https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560) and
+  [tractusx-edc#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198). The commits are correct (author,
+  email and sign-off), but the GitHub user `ma3u` is still linked to an older Eclipse account, not to the one that
+  holds the ECA. A request to the Eclipse help desk to move the link is open.
+- **When the link is moved:** revalidate the ECA check on both PRs, mark #3198 ready for review, then open the rest
+  of wave 1. No further upstream PRs before that.
 
 ## Evidence
 
@@ -125,7 +133,7 @@ Notes:
 | # | Piece for route B | Upstream target | Source in our forks | Type | State |
 |---|---|---|---|---|---|
 | 23 | The Tractus-X profile: `profile.env`, the CEL policy set (28 left operands), the partner seed | upstream Tractus-X: tractusx-edc, or a repository of its own | [tractusx-profile/](tractusx-profile/) | proposal in the step 1 issue | runs in this stack |
-| 24 | The token interceptor works for any profile name, so the profile no longer has to be named `2025-1` | tractusx-edc | ma3u/tractusx-edc `edc-1.0` | PR | in progress |
+| 24 | The token interceptor tells DSP 0.8 by the message, not by `/2025-1` in the URL, so any profile name works | tractusx-edc | ma3u/tractusx-edc `edc-1.0` (`63d0b64a`), on upstream `main` as `fix/token-interceptor-profile-name` | PR [#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198), draft | unit tests pass; ECA blocked; end-to-end run after SIMPL |
 | 25 | An image with the remaining Tractus-X extensions, built from the upstream BOM | tractusx-edc | to build | PR after 23 | - |
 | 26 | `/v5/celexpressions/test` accepts any right operand, not only a string ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)) | upstream Eclipse EDC: Connector | - | PR, the maintainers welcome one | to decide |
 
