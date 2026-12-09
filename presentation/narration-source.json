@@ -602,7 +602,7 @@
      "frag": 1
     },
     {
-     "text": "Wave two is the EDC 1.0 migration itself: an issue in tractusx-edc first, then eight pull requests from our fork. That is the one I need your decision on.",
+     "text": "Wave two is the EDC 1.0 migration itself, with two routes: the Tractus-X profile on the upstream image, which the EDC team confirmed, or eight pull requests from our fork. That is the one I need your decision on.",
      "frag": 2
     },
     {

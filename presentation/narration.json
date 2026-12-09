@@ -816,35 +816,35 @@
   {
    "id": "tx-waves",
    "audio": "audio/tx-waves.mp3",
-   "duration": 42.353,
-   "spoken": "17e11257fcd105bb",
+   "duration": 44.489,
+   "spoken": "cd24c14f47d982a5",
    "cues": [
     {
      "start": 0.0,
-     "end": 6.118,
+     "end": 6.757,
      "text": "We would like to contribute in small pull requests, one topic each, in four waves."
     },
     {
-     "start": 6.118,
-     "end": 14.93,
+     "start": 6.757,
+     "end": 15.186,
      "text": "Wave one works on today's releases: BDRS, the TestLab cases, three hub fixes and the hub's end-to-end test.",
      "frag": 1
     },
     {
-     "start": 14.93,
-     "end": 29.408,
-     "text": "Wave two is the EDC 1.0 migration itself: an issue in tractusx-edc first, then eight pull requests from our fork. That is the one I need your decision on.",
+     "start": 15.186,
+     "end": 32.519,
+     "text": "Wave two is the EDC 1.0 migration itself, with two routes: the Tractus-X profile on the upstream image, which the EDC team confirmed, or eight pull requests from our fork. That is the one I need your decision on.",
      "frag": 2
     },
     {
-     "start": 29.408,
-     "end": 37.941,
+     "start": 32.519,
+     "end": 38.939,
      "text": "Wave three: the SDK, TestLab and the hub on a Management API v4 dialect.",
      "frag": 3
     },
     {
-     "start": 37.941,
-     "end": 42.353,
+     "start": 38.939,
+     "end": 44.489,
      "text": "And wave four, to agree on: the Bruno collections, and the stack with its CI.",
      "frag": 4
     }

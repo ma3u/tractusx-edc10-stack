@@ -2372,7 +2372,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
 
         <!-- Tractus-X EDC on 1.0: contribution waves -->
         <section data-id-slide="tx-waves">
-          <p class="eyebrow">HOW WE WOULD LIKE TO CONTRIBUTE</p>
+          <p class="eyebrow">HOW WE WOULD LIKE TO CONTRIBUTE · STATUS 9 DECEMBER 2026</p>
           <h2 class="h2">Small PRs, one topic each, in four waves</h2>
           <div class="timeline" style="grid-template-columns: repeat(4, 1fr)">
             <div class="tl fragment" style="--c: var(--ok)">
@@ -2384,8 +2384,8 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             <div class="tl fragment" style="--c: var(--accent)">
               <div class="d">WAVE 2 · AFTER YOUR YES</div>
               <h3>The EDC 1.0 migration</h3>
-              An issue in tractusx-edc first, then eight PRs from our fork. Each one builds and tests on its own.
-              <div class="gate">44 commits<br />runtime, SPI, policy,<br />DCP, EDR, schema, TCKs</div>
+              An issue in tractusx-edc first, with two routes: the Tractus-X profile on the upstream image, confirmed by the EDC team, or eight PRs from our fork.
+              <div class="gate">profile: gate 11/11<br />fork: 44 commits</div>
             </div>
             <div class="tl fragment" style="--c: var(--amber)">
               <div class="d">WAVE 3 · AFTER WAVE 2</div>
@@ -2402,11 +2402,17 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/CONTRIBUTION-PLAN.md" target="_blank" rel="noopener">The contribution plan</a>
             ·
             <a href="https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560" target="_blank" rel="noopener">bpn-did-resolution-service#560</a>
+            ·
+            <a href="https://github.com/eclipse-edc/Connector/discussions/6341" target="_blank" rel="noopener">Connector discussion #6341</a>
+            ·
+            <a href="https://github.com/eclipse-cfm/platform-images/issues/26" target="_blank" rel="noopener">platform-images#26</a>,
+            <a href="https://github.com/eclipse-cfm/platform-images/issues/27" target="_blank" rel="noopener">#27</a>
           </p>
           <aside class="notes">
             [1:30] No mega PR. Wave 1 can be reviewed today, because it works on the current releases.
-            Wave 2 is the one I need your decision on: is a PR series from the fork welcome, and who
-            owns 1.0 in tractusx-edc? Waves 3 and 4 follow from that.
+            Wave 2 is the one I need your decision on: the profile on the upstream image, which the EDC team
+            confirmed on 9 December, or a PR series from the fork? And who owns 1.0 in tractusx-edc? Waves 3
+            and 4 follow from that.
           </aside>
         </section>
 

@@ -1,9 +1,17 @@
 # Contribution plan: EDC 1.0 and Industry Core tests
 
-Status 4 Dec 2026. The work sits in public forks and repos of `ma3u`. One PR is open in upstream Tractus-X:
-[bpn-did-resolution-service#560](https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560) (item 2).
-Nothing else has been proposed yet. This page says what goes where, in which order, and what to agree with the
-maintainers first.
+Status 9 Dec 2026. The work sits in public forks and repos of `ma3u`. Upstream so far:
+
+- One PR is open in upstream Tractus-X:
+  [bpn-did-resolution-service#560](https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560) (item 2).
+- The EDC team answered our question on a Tractus-X profile in
+  [Connector discussion #6341](https://github.com/eclipse-edc/Connector/discussions/6341) on 9 Dec: it is the intended
+  shape for EDC 1.0. That opens a second route for wave 2, see [Two routes](#two-routes).
+- Two issues on the upstream image, opened 9 Dec:
+  [eclipse-cfm/platform-images#26](https://github.com/eclipse-cfm/platform-images/issues/26) (health check) and
+  [#27](https://github.com/eclipse-cfm/platform-images/issues/27) (DSP settings for the virtual control plane).
+
+This page says what goes where, in which order, and what to agree with the maintainers first.
 
 ## Terms
 
@@ -72,11 +80,11 @@ Notes:
 
 - **State of upstream Tractus-X EDC:** `eclipse-tractusx/tractusx-edc` main is on Eclipse EDC 0.18.2. Issue [#2933](https://github.com/eclipse-tractusx/tractusx-edc/issues/2933), the 0.18.2 integration, was closed on 1 Dec. No issue for EDC 1.0 exists yet.
 - **Related:** issue [#2839](https://github.com/eclipse-tractusx/tractusx-edc/issues/2839), "Adapt test cases to use management api v4" (open, assigned).
-- **Step 1:** open an issue or discussion in upstream Tractus-X EDC, "Migration to Eclipse EDC 1.0", that offers our fork as a reference.
+- **Step 1:** open an issue or discussion in upstream Tractus-X EDC, "Migration to Eclipse EDC 1.0", that offers both routes below, with our fork and the profile as references.
   - The fork is [ma3u/tractusx-edc `edc-1.0`](https://github.com/ma3u/tractusx-edc/tree/edc-1.0): 44 commits, 280 files, +7182 / −3061.
   - It has passed all the suites above.
   - Ask for the target release, the owner, and whether a PR series is welcome.
-- **Step 2:** if yes, a series in this order. It follows the port branches, and each PR builds and tests on its own.
+- **Step 2, route A:** if the maintainers choose the port, a series in this order. It follows the port branches, and each PR builds and tests on its own.
 
 | # | PR | Main commits |
 |---|---|---|
@@ -98,6 +106,35 @@ Notes:
   have no base left. Our fork uses siglet for the tokens and a small proxy that sets `Edc-Bpn`. A Tractus-X data plane
   on DPS is a maintainer decision of its own (options A, B and C in
   [ANALYSIS.md](https://github.com/ma3u/tractusx-edc/blob/edc-1.0/docs/edc-1.0-migration/ANALYSIS.md)).
+
+### Two routes
+
+- **Route A, port Tractus-X EDC to 1.0:** the PR series 9–16 above. Tractus-X EDC stays a distribution.
+- **Route B, the Tractus-X profile on the upstream image:** no distribution. Confirmed by the EDC team on 9 Dec
+  ([#6341](https://github.com/eclipse-edc/Connector/discussions/6341)).
+  - Dataspace settings are configuration: profile, vocabulary, trusted issuer, DCP scopes, cached JSON-LD contexts.
+  - Policies are CEL expressions. Upstream adds a loader from configuration
+    ([#6345](https://github.com/eclipse-edc/Connector/issues/6345)); partners and partner groups stay a seed per participant.
+  - What stays code (presentation cache, connector discovery, DID self-registration) goes into our own image built
+    from the upstream BOM, which CFM can still deploy. Nothing like it is planned upstream.
+  - In this stack: participant `plain` on `eclipse-cfm/platform-images/controlplane`, 45 / 45 policy cases, gate 11 / 11.
+    Source: [tractusx-profile/](tractusx-profile/README.md).
+- Route B makes most of PRs 11 and 12 profile data instead of code. Which route, and which repository carries the
+  profile, is the maintainers' decision.
+
+| # | Piece for route B | Upstream target | Source in our forks | Type | State |
+|---|---|---|---|---|---|
+| 23 | The Tractus-X profile: `profile.env`, the CEL policy set (28 left operands), the partner seed | upstream Tractus-X: tractusx-edc, or a repository of its own | [tractusx-profile/](tractusx-profile/) | proposal in the step 1 issue | runs in this stack |
+| 24 | The token interceptor works for any profile name, so the profile no longer has to be named `2025-1` | tractusx-edc | ma3u/tractusx-edc `edc-1.0` | PR | in progress |
+| 25 | An image with the remaining Tractus-X extensions, built from the upstream BOM | tractusx-edc | to build | PR after 23 | - |
+| 26 | `/v5/celexpressions/test` accepts any right operand, not only a string ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)) | upstream Eclipse EDC: Connector | - | PR, the maintainers welcome one | to decide |
+
+Follow-ups in the profile once upstream lands its part:
+
+- Drop the list-or-string handling in the CEL expressions after [#6347](https://github.com/eclipse-edc/Connector/issues/6347).
+- Load the CEL expressions from configuration after [#6345](https://github.com/eclipse-edc/Connector/issues/6345).
+- Rename the profile after item 24; remove the probably redundant `edc.iam.trustedissuer.cx.id`; move from
+  `web.http.protocol.virtual` to `edc.dsp.callback.virtual`. Each needs a test run of the gate.
 
 ## Wave 3: depends on wave 2
 
