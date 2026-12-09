@@ -47,36 +47,36 @@
   {
    "id": "upstream",
    "audio": "audio/upstream.mp3",
-   "duration": 42.353,
-   "spoken": "1cbab6e0da2794de",
+   "duration": 47.276,
+   "spoken": "dedd0a536ed64d98",
    "cues": [
     {
      "start": 0.0,
-     "end": 7.512,
+     "end": 7.14,
      "text": "First, where upstream stands. 1.0 is a release candidate, and it is a different product."
     },
     {
-     "start": 7.512,
-     "end": 17.763,
-     "text": "Release candidate 8 came out on 19 November. There is no final date yet, and 0.18 gets a backport only now and then.",
+     "start": 7.14,
+     "end": 18.53,
+     "text": "Release candidate 9 came out on 3 December. There is no final date yet, and 0.18 gets a backport only now and then.",
      "frag": 1
     },
     {
-     "start": 17.763,
-     "end": 27.562,
+     "start": 18.53,
+     "end": 28.189,
      "text": "The shape changed: one control plane now hosts many participant contexts, and EDC publishes Maven artifacts, not images.",
      "frag": 2
     },
     {
-     "start": 27.562,
-     "end": 33.889,
+     "start": 28.189,
+     "end": 34.981,
      "text": "EDC no longer ships a data plane. It talks Data Plane Signaling to one: siglet, or your own.",
      "frag": 3
     },
     {
-     "start": 33.889,
-     "end": 42.353,
-     "text": "And every protocol has its TCK. Our control plane passes all 65 tests of the DSP TCK.",
+     "start": 34.981,
+     "end": 47.276,
+     "text": "And every protocol has its TCK. Our control plane passes all 65 tests of the DSP TCK and all 11 of the signaling TCK.",
      "frag": 4
     }
    ]
@@ -360,35 +360,35 @@
   {
    "id": "tx-port",
    "audio": "audio/tx-port.mp3",
-   "duration": 47.88,
-   "spoken": "f61095eb1ab703a2",
+   "duration": 48.437,
+   "spoken": "836691f627d77717",
    "cues": [
     {
      "start": 0.0,
-     "end": 16.045,
-     "text": "So we ported Tractus-X EDC to 1.0. A fork with 44 commits, and on one laptop: connectors for Bob, Alice and Charlie, IdentityHub, BDRS, a twin registry and the Industry Core Hub."
+     "end": 17.879,
+     "text": "So we ported Tractus-X EDC to 1.0. A fork with 45 commits, and on one laptop: connectors for Bob, Alice and Charlie, IdentityHub, BDRS, a twin registry and the Industry Core Hub."
     },
     {
-     "start": 16.045,
-     "end": 24.172,
+     "start": 17.879,
+     "end": 25.925,
      "text": "The runtime is the classic single participant one, so the Management API stays on v4 with an API key.",
      "frag": 1
     },
     {
-     "start": 24.172,
-     "end": 31.266,
+     "start": 25.925,
+     "end": 32.612,
      "text": "Identity: Catena-X scopes mapped to DCP scopes, with VCDM 2 credentials.",
      "frag": 2
     },
     {
-     "start": 31.266,
-     "end": 38.511,
+     "start": 32.612,
+     "end": 40.438,
      "text": "Policy: cx-policy compiled against 1.0, and a right operand can be a list of BPNs.",
      "frag": 3
     },
     {
-     "start": 38.511,
-     "end": 47.88,
+     "start": 40.438,
+     "end": 48.437,
      "text": "And the data plane: siglet checks the tokens, and a small proxy stands in for the Tractus-X data plane.",
      "frag": 4
     }
@@ -397,55 +397,67 @@
   {
    "id": "tx-results",
    "audio": "audio/tx-results.mp3",
-   "duration": 41.703,
-   "spoken": "920896e8f0042f3e",
+   "duration": 61.022,
+   "spoken": "65157d0741f2aacc",
    "cues": [
     {
      "start": 0.0,
-     "end": 3.158,
+     "end": 3.123,
      "text": "Then the gate, from empty volumes."
     },
     {
-     "start": 3.158,
-     "end": 5.631,
+     "start": 3.123,
+     "end": 5.642,
      "text": "The data exchange: 18 of 18.",
      "frag": 1
     },
     {
-     "start": 5.631,
-     "end": 16.44,
+     "start": 5.642,
+     "end": 16.509,
      "text": "TestLab: the Tractus-X EDC end-to-end TCK, the connector smoke test and the CX-0126 part type suite, all green.",
      "frag": 2
     },
     {
-     "start": 16.44,
-     "end": 19.632,
+     "start": 16.509,
+     "end": 19.737,
      "text": "The Industry Core Hub journey: 10 of 10 checks.",
      "frag": 3
     },
     {
-     "start": 19.632,
-     "end": 25.054,
-     "text": "The DCP TCK for IdentityHub and IssuerService.",
+     "start": 19.737,
+     "end": 28.328,
+     "text": "Our control plane passes the Dataspace Protocol TCK, 65 of 65, and the signaling TCK.",
      "frag": 4
     },
     {
-     "start": 25.054,
-     "end": 31.045,
-     "text": "In Bruno, the Industry Core suite: 148 requests, 330 tests.",
+     "start": 28.328,
+     "end": 32.612,
+     "text": "The DCP TCK for IdentityHub and IssuerService.",
      "frag": 5
     },
     {
-     "start": 31.045,
-     "end": 35.004,
-     "text": "Data exchange and onboarding: 121 tests more.",
+     "start": 32.612,
+     "end": 37.071,
+     "text": "In Bruno, the Industry Core suite: 148 requests, 330 tests.",
      "frag": 6
     },
     {
-     "start": 35.004,
-     "end": 41.703,
-     "text": "And the same suites run in GitHub Actions on every push: 512 passed, none failed.",
+     "start": 37.071,
+     "end": 40.739,
+     "text": "Data exchange and onboarding: 121 tests more.",
      "frag": 7
+    },
+    {
+     "start": 40.739,
+     "end": 53.963,
+     "text": "And plain, the upstream image with the Tractus-X profile: 45 of 45 policy cases and 11 of 11 in its gate, while every other suite ran beside it.",
+     "frag": 8
+    },
+    {
+     "start": 53.963,
+     "end": 61.022,
+     "text": "And the same suites run in GitHub Actions on every push: 512 passed, none failed.",
+     "frag": 9
     }
    ]
   },
@@ -523,47 +535,47 @@
   {
    "id": "tx-ci",
    "audio": "audio/tx-ci.mp3",
-   "duration": 49.691,
-   "spoken": "c40cb5200cb77c91",
+   "duration": 52.013,
+   "spoken": "90c0990cea36b60b",
    "cues": [
     {
      "start": 0.0,
-     "end": 5.991,
+     "end": 6.049,
      "text": "What runs on my laptop also runs in GitHub Actions, on every push."
     },
     {
-     "start": 5.991,
-     "end": 14.315,
+     "start": 6.049,
+     "end": 14.663,
      "text": "The workflow builds the Tractus-X EDC fork, BDRS and IdentityHub from their public branches.",
      "frag": 1
     },
     {
-     "start": 14.315,
-     "end": 21.421,
+     "start": 14.663,
+     "end": 21.757,
      "text": "It starts the stack from empty volumes, onboards the three participants and issues their credentials.",
      "frag": 2
     },
     {
-     "start": 21.421,
-     "end": 28.677,
+     "start": 21.757,
+     "end": 30.163,
      "text": "Then it runs every suite: the data exchange, TestLab, the hub journey, and the three Bruno collections.",
      "frag": 3
     },
     {
-     "start": 28.677,
-     "end": 34.354,
+     "start": 30.163,
+     "end": 35.051,
      "text": "The Summary page shows one table, and the logs keep their colours.",
      "frag": 4
     },
     {
-     "start": 34.354,
-     "end": 43.979,
+     "start": 35.051,
+     "end": 46.255,
      "text": "A second job runs the workshop's Hello World test: green, then red on purpose, because a test that has never failed has proven nothing.",
      "frag": 5
     },
     {
-     "start": 43.979,
-     "end": 49.691,
+     "start": 46.255,
+     "end": 52.013,
      "text": "Run 10, today: 512 passed, none failed, in 11 minutes.",
      "frag": 6
     }
@@ -705,6 +717,91 @@
    ]
   },
   {
+   "id": "tx-profile",
+   "audio": "audio/tx-profile.mp3",
+   "duration": 62.322,
+   "spoken": "406998b4ffee1a50",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 9.799,
+     "text": "Then the EDC core team told us: no downstream distribution, just upstream images and a profile, a set of configuration."
+    },
+    {
+     "start": 9.799,
+     "end": 20.898,
+     "text": "So we tried it the same day: a fourth participant, plain, runs the upstream control plane image, without one Tractus-X EDC module."
+    },
+    {
+     "start": 20.898,
+     "end": 27.202,
+     "text": "The image comes with PostgreSQL through its own migration image, a vault and a siglet.",
+     "frag": 1
+    },
+    {
+     "start": 27.202,
+     "end": 39.439,
+     "text": "The Tractus-X profile is one env file: the DSP profile with the Catena-X vocabulary, the trusted issuer, the DCP scopes and the cached contexts.",
+     "frag": 2
+    },
+    {
+     "start": 39.439,
+     "end": 51.594,
+     "text": "The policies are the other half: the 28 Catena-X left operands as CEL expressions, seeded through Management API v5, because upstream has no loader for them.",
+     "frag": 3
+    },
+    {
+     "start": 51.594,
+     "end": 62.322,
+     "text": "Result: 45 of 45 policy cases, and the gate 11 of 11, with plain as provider and as consumer of our Tractus-X connectors.",
+     "frag": 4
+    }
+   ]
+  },
+  {
+   "id": "tx-profile-interop",
+   "audio": "audio/tx-profile-interop.mp3",
+   "duration": 41.378,
+   "spoken": "5d1415c1bfc89d95",
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 2.821,
+     "text": "What did the profile have to carry?"
+    },
+    {
+     "start": 2.821,
+     "end": 13.27,
+     "text": "Tractus-X EDC strips the Bearer prefix unless the URL contains 2025-1, so the profile must be named 2025-1.",
+     "frag": 1
+    },
+    {
+     "start": 13.27,
+     "end": 23.36,
+     "text": "The Tractus-X auth context, the IdentityHub scope alias and the BPN from the BpnCredential: all three are in the profile today.",
+     "frag": 2
+    },
+    {
+     "start": 23.36,
+     "end": 28.979,
+     "text": "Two questions go upstream: POLICY scopes on the provider's messages,",
+     "frag": 3
+    },
+    {
+     "start": 28.979,
+     "end": 35.306,
+     "text": "and whether CEL expressions and partners can be seeded from configuration.",
+     "frag": 4
+    },
+    {
+     "start": 35.306,
+     "end": 41.378,
+     "text": "Token-checked data access, the TCKs, migration and Helm values are the next phase.",
+     "frag": 5
+    }
+   ]
+  },
+  {
    "id": "tx-waves",
    "audio": "audio/tx-waves.mp3",
    "duration": 42.353,
@@ -775,43 +872,49 @@
   {
    "id": "tx-asks",
    "audio": "audio/tx-asks.mp3",
-   "duration": 39.056,
-   "spoken": "c3a8fcd6c91cff5a",
+   "duration": 48.019,
+   "spoken": "0278242d730f251a",
    "cues": [
     {
      "start": 0.0,
-     "end": 2.972,
-     "text": "So, five questions for the maintainers."
+     "end": 2.438,
+     "text": "So, six questions for the maintainers."
     },
     {
-     "start": 2.972,
-     "end": 17.02,
+     "start": 2.438,
+     "end": 16.219,
      "text": "Who owns EDC 1.0 in tractusx-edc? Lars, Mathias and Andrii carry it on GitHub today. Is there a plan, and is a pull request series from our fork welcome?",
      "frag": 1
     },
     {
-     "start": 17.02,
-     "end": 23.707,
+     "start": 16.219,
+     "end": 23.244,
      "text": "Who reviews tractusx-edc, the SDK and TestLab, and the Industry Core tests?",
      "frag": 2
     },
     {
-     "start": 23.707,
-     "end": 27.434,
+     "start": 23.244,
+     "end": 27.203,
      "text": "Where should the Bruno collections live, and in which format?",
      "frag": 3
     },
     {
-     "start": 27.434,
-     "end": 33.645,
+     "start": 27.203,
+     "end": 33.936,
      "text": "What should the SDK dialect for Management API v4 be called?",
      "frag": 4
     },
     {
-     "start": 33.645,
-     "end": 39.056,
+     "start": 33.936,
+     "end": 39.3,
      "text": "And is an EDC 1.0 profile wanted in the starter kit?",
      "frag": 5
+    },
+    {
+     "start": 39.3,
+     "end": 48.019,
+     "text": "And the Tractus-X profile: does it replace Tractus-X EDC on 1.0, and which repository carries it?",
+     "frag": 6
     }
    ]
   },

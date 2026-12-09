@@ -11,7 +11,7 @@ endpoint, which returns the audio and the start time of every character. Writes:
     presentation/narration.json     cue times, captions and build steps, for the deck's player
 
 A slide whose spoken text, model and voice settings did not change keeps its audio. The key comes from
-ELEVENLABS_API_KEY in the environment and is never printed. The voice is the account voice named "voice_name" in
+ELEVENLABS_API_KEY in the environment, else from ~/projects/tractus-x/.env, and is never printed. The voice is the account voice named "voice_name" in
 the source file, or NARRATION_VOICE_ID.
 
     python3 tools/narrate-deck.py                  # every slide not already spoken
@@ -26,8 +26,13 @@ OUT_JSON = DECK / "narration.json"
 FORMAT = "mp3_44100_128"
 
 key = os.environ.get("ELEVENLABS_API_KEY")
+ENV_FILE = pathlib.Path.home() / "projects/tractus-x/.env"  # local, outside the repository
+if not key and ENV_FILE.exists():
+    for line in ENV_FILE.read_text().splitlines():
+        if line.startswith("ELEVENLABS_API_KEY="):
+            key = line.split("=", 1)[1].strip().strip("\"'")
 if not key:
-    sys.exit("no ELEVENLABS_API_KEY in the environment")
+    sys.exit(f"no ELEVENLABS_API_KEY in the environment or in {ENV_FILE}")
 HEADERS = {"xi-api-key": key, "Content-Type": "application/json"}
 
 src = json.loads(SOURCE.read_text())
