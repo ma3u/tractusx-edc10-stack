@@ -424,6 +424,16 @@ Interop, Tractus-X EDC 1.0 with a plain connector:
 On the image itself: `/api/check/health` answers 404 with PostgreSQL (readiness works), and the CEL test endpoint
 takes right operands as strings only.
 
+The EDC team's answer, 9 December 2026 ([Connector discussion #6341](https://github.com/eclipse-edc/Connector/discussions/6341)): this is the intended shape of a
+profile. A loader for CEL expressions from configuration is coming
+([#6345](https://github.com/eclipse-edc/Connector/issues/6345)); partners and partner groups stay a seed per
+participant. POLICY scopes apply only to catalog, contract and transfer requests by design, so DEFAULT scopes, the
+same in every participant, are the right fix ([docs PR](https://github.com/eclipse-edc/eclipse-edc.github.io/pull/280)).
+The `2025-1` name is a workaround to fix in Tractus-X EDC. What stays code (presentation cache, DID/BPN discovery)
+needs a Tractus-X image built from the BOM, which CFM can still deploy. The right operand of the set operators will
+always be a list ([#6347](https://github.com/eclipse-edc/Connector/issues/6347)), and the CEL test endpoint's
+schema is a bug ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)).
+
 Not done:
 
 - token-checked data access for plain;

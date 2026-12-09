@@ -719,41 +719,47 @@
   {
    "id": "tx-profile",
    "audio": "audio/tx-profile.mp3",
-   "duration": 62.322,
-   "spoken": "406998b4ffee1a50",
+   "duration": 70.636,
+   "spoken": "507f5e73130e9b2f",
    "cues": [
     {
      "start": 0.0,
-     "end": 9.799,
+     "end": 9.451,
      "text": "Then the EDC core team told us: no downstream distribution, just upstream images and a profile, a set of configuration."
     },
     {
-     "start": 9.799,
-     "end": 20.898,
+     "start": 9.451,
+     "end": 19.517,
      "text": "So we tried it the same day: a fourth participant, plain, runs the upstream control plane image, without one Tractus-X EDC module."
     },
     {
-     "start": 20.898,
-     "end": 27.202,
+     "start": 19.517,
+     "end": 26.111,
      "text": "The image comes with PostgreSQL through its own migration image, a vault and a siglet.",
      "frag": 1
     },
     {
-     "start": 27.202,
-     "end": 39.439,
+     "start": 26.111,
+     "end": 38.116,
      "text": "The Tractus-X profile is one env file: the DSP profile with the Catena-X vocabulary, the trusted issuer, the DCP scopes and the cached contexts.",
      "frag": 2
     },
     {
-     "start": 39.439,
-     "end": 51.594,
-     "text": "The policies are the other half: the 28 Catena-X left operands as CEL expressions, seeded through Management API v5, because upstream has no loader for them.",
+     "start": 38.116,
+     "end": 51.178,
+     "text": "The policies are the other half: the 28 Catena-X left operands as CEL expressions, seeded through Management API v5 for now. Upstream is adding a loader for them.",
      "frag": 3
     },
     {
-     "start": 51.594,
-     "end": 62.322,
+     "start": 51.178,
+     "end": 62.626,
      "text": "Result: 45 of 45 policy cases, and the gate 11 of 11, with plain as provider and as consumer of our Tractus-X connectors.",
+     "frag": 4
+    },
+    {
+     "start": 62.626,
+     "end": 70.636,
+     "text": "On 9 December the EDC team confirmed it: this is exactly the profile they had in mind for 1.0.",
      "frag": 4
     }
    ]
@@ -761,43 +767,49 @@
   {
    "id": "tx-profile-interop",
    "audio": "audio/tx-profile-interop.mp3",
-   "duration": 41.378,
-   "spoken": "5d1415c1bfc89d95",
+   "duration": 68.36,
+   "spoken": "74f9160e2dacf742",
    "cues": [
     {
      "start": 0.0,
-     "end": 2.821,
-     "text": "What did the profile have to carry?"
+     "end": 4.586,
+     "text": "What did the profile have to carry, and what did upstream answer?"
     },
     {
-     "start": 2.821,
-     "end": 13.27,
-     "text": "Tractus-X EDC strips the Bearer prefix unless the URL contains 2025-1, so the profile must be named 2025-1.",
+     "start": 4.586,
+     "end": 20.19,
+     "text": "Tractus-X EDC strips the Bearer prefix unless the URL contains 2025-1, so the profile must be named 2025-1. The EDC team agrees: fix that in Tractus-X, not in the profile.",
      "frag": 1
     },
     {
-     "start": 13.27,
-     "end": 23.36,
+     "start": 20.19,
+     "end": 30.673,
      "text": "The Tractus-X auth context, the IdentityHub scope alias and the BPN from the BpnCredential: all three are in the profile today.",
      "frag": 2
     },
     {
-     "start": 23.36,
-     "end": 28.979,
-     "text": "Two questions go upstream: POLICY scopes on the provider's messages,",
+     "start": 30.673,
+     "end": 43.503,
+     "text": "POLICY scopes only apply to the catalog, contract and transfer requests, by design. So DEFAULT scopes are right, and every participant needs the same ones.",
      "frag": 3
     },
     {
-     "start": 28.979,
-     "end": 35.306,
-     "text": "and whether CEL expressions and partners can be seeded from configuration.",
+     "start": 43.503,
+     "end": 53.301,
+     "text": "A loader for CEL expressions is coming, and list operands will always be lists. Partners stay a seed per participant.",
      "frag": 4
     },
     {
-     "start": 35.306,
-     "end": 41.378,
-     "text": "Token-checked data access, the TCKs, migration and Helm values are the next phase.",
+     "start": 53.301,
+     "end": 62.334,
+     "text": "What stays code, the presentation cache and the discovery, goes into our own image from the BOM, which CFM can still deploy.",
      "frag": 5
+    },
+    {
+     "start": 62.334,
+     "end": 68.36,
+     "text": "Token-checked data access, the TCKs, migration and Helm values are the next phase.",
+     "frag": 6
     }
    ]
   },
@@ -872,48 +884,48 @@
   {
    "id": "tx-asks",
    "audio": "audio/tx-asks.mp3",
-   "duration": 48.019,
-   "spoken": "0278242d730f251a",
+   "duration": 53.082,
+   "spoken": "e639e1df62895da0",
    "cues": [
     {
      "start": 0.0,
-     "end": 2.438,
+     "end": 3.03,
      "text": "So, six questions for the maintainers."
     },
     {
-     "start": 2.438,
-     "end": 16.219,
+     "start": 3.03,
+     "end": 16.567,
      "text": "Who owns EDC 1.0 in tractusx-edc? Lars, Mathias and Andrii carry it on GitHub today. Is there a plan, and is a pull request series from our fork welcome?",
      "frag": 1
     },
     {
-     "start": 16.219,
-     "end": 23.244,
+     "start": 16.567,
+     "end": 22.919,
      "text": "Who reviews tractusx-edc, the SDK and TestLab, and the Industry Core tests?",
      "frag": 2
     },
     {
-     "start": 23.244,
-     "end": 27.203,
+     "start": 22.919,
+     "end": 26.657,
      "text": "Where should the Bruno collections live, and in which format?",
      "frag": 3
     },
     {
-     "start": 27.203,
-     "end": 33.936,
+     "start": 26.657,
+     "end": 33.054,
      "text": "What should the SDK dialect for Management API v4 be called?",
      "frag": 4
     },
     {
-     "start": 33.936,
-     "end": 39.3,
+     "start": 33.054,
+     "end": 37.931,
      "text": "And is an EDC 1.0 profile wanted in the starter kit?",
      "frag": 5
     },
     {
-     "start": 39.3,
-     "end": 48.019,
-     "text": "And the Tractus-X profile: does it replace Tractus-X EDC on 1.0, and which repository carries it?",
+     "start": 37.931,
+     "end": 53.082,
+     "text": "And the Tractus-X profile: the EDC team confirmed its shape. Does it replace Tractus-X EDC on 1.0, which repository carries it, and who builds the image for what stays code?",
      "frag": 6
     }
    ]

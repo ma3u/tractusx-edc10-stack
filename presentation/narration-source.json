@@ -546,11 +546,15 @@
      "frag": 2
     },
     {
-     "text": "The policies are the other half: the 28 Catena-X left operands as CEL expressions, seeded through Management API v5, because upstream has no loader for them.",
+     "text": "The policies are the other half: the 28 Catena-X left operands as CEL expressions, seeded through Management API v5 for now. Upstream is adding a loader for them.",
      "frag": 3
     },
     {
      "text": "Result: 45 of 45 policy cases, and the gate 11 of 11, with plain as provider and as consumer of our Tractus-X connectors.",
+     "frag": 4
+    },
+    {
+     "text": "On 9 December the EDC team confirmed it: this is exactly the profile they had in mind for 1.0.",
      "frag": 4
     }
    ]
@@ -559,10 +563,10 @@
    "id": "tx-profile-interop",
    "cues": [
     {
-     "text": "What did the profile have to carry?"
+     "text": "What did the profile have to carry, and what did upstream answer?"
     },
     {
-     "text": "Tractus-X EDC strips the Bearer prefix unless the URL contains 2025-1, so the profile must be named 2025-1.",
+     "text": "Tractus-X EDC strips the Bearer prefix unless the URL contains 2025-1, so the profile must be named 2025-1. The EDC team agrees: fix that in Tractus-X, not in the profile.",
      "frag": 1
     },
     {
@@ -570,16 +574,20 @@
      "frag": 2
     },
     {
-     "text": "Two questions go upstream: POLICY scopes on the provider's messages,",
+     "text": "POLICY scopes only apply to the catalog, contract and transfer requests, by design. So DEFAULT scopes are right, and every participant needs the same ones.",
      "frag": 3
     },
     {
-     "text": "and whether CEL expressions and partners can be seeded from configuration.",
+     "text": "A loader for CEL expressions is coming, and list operands will always be lists. Partners stay a seed per participant.",
      "frag": 4
     },
     {
-     "text": "Token-checked data access, the TCKs, migration and Helm values are the next phase.",
+     "text": "What stays code, the presentation cache and the discovery, goes into our own image from the BOM, which CFM can still deploy.",
      "frag": 5
+    },
+    {
+     "text": "Token-checked data access, the TCKs, migration and Helm values are the next phase.",
+     "frag": 6
     }
    ]
   },
@@ -654,7 +662,7 @@
      "frag": 5
     },
     {
-     "text": "And the Tractus-X profile: does it replace Tractus-X EDC on 1.0, and which repository carries it?",
+     "text": "And the Tractus-X profile: the EDC team confirmed its shape. Does it replace Tractus-X EDC on 1.0, which repository carries it, and who builds the image for what stays code?",
      "frag": 6
     }
    ]
