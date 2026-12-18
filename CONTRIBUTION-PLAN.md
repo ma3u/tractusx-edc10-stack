@@ -1,11 +1,15 @@
 # Contribution plan: EDC 1.0 and Industry Core tests
 
-Status 9 Dec 2026. The work sits in public forks and repos of `ma3u`. Upstream so far:
+Status 18 Dec 2026. The work sits in public forks and repos of `ma3u`. From now on it goes upstream as a
+**Sopra Steria contribution** under Apache 2.0, see [Sopra Steria as the contributor](#sopra-steria-as-the-contributor).
+Upstream so far:
 
-- Two PRs are open in upstream Tractus-X, both blocked by the ECA check (see [the ECA](#prerequisite-the-eca)):
-  - [bpn-did-resolution-service#560](https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560) (item 2);
-  - [tractusx-edc#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198) (item 24), a draft until the
-    check passes.
+- [bpn-did-resolution-service#560](https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560) (item 2)
+  is open; `eclipsefdn/eca` fails because the commits carry the private address. The branch is re-authored locally
+  with the Sopra Steria address and headers, not pushed yet.
+- [tractusx-edc#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198) (item 24) was closed by Lars on
+  18 Dec: [#3210](https://github.com/eclipse-tractusx/tractusx-edc/pull/3210) makes it obsolete, and he prefers to
+  drop DSP 0.8 altogether ([#2840](https://github.com/eclipse-tractusx/tractusx-edc/issues/2840)).
 - The EDC team answered our question on a Tractus-X profile in
   [Connector discussion #6341](https://github.com/eclipse-edc/Connector/discussions/6341) on 9 Dec: it is the intended
   shape for EDC 1.0. That opens a second route for wave 2, see [Two routes](#two-routes).
@@ -31,20 +35,46 @@ This page says what goes where, in which order, and what to agree with the maint
 - **Small PRs, one topic each.** No single "EDC 1.0" mega PR.
 - **Issue or discussion before code** where the maintainers have to decide something: a migration, a new API dialect, a new place for collections.
 - **Independent pieces go first.** Whatever works on today's releases can be reviewed now. Whatever needs EDC 1.0 waits for the migration decision.
-- **Every commit is signed off** (`git commit -s`). The author is `ma3u` and the email is the one on the Eclipse account. The `eclipsefdn/eca` check must be green.
+- **Every commit is signed off** (`git commit -s`) by `Matthias Buchhorn-Roth <matthias.buchhorn@soprasteria.com>`,
+  the address that holds the ECA. The `eclipsefdn/eca` check must be green.
+- **Every touched file names Sopra Steria** in its license header (below).
 
-## Prerequisite: the ECA
+## Sopra Steria as the contributor
 
-- The last PR to upstream Eclipse EDC, [eclipse-edc/Connector#6211](https://github.com/eclipse-edc/Connector/pull/6211), had `eclipsefdn/eca` failing. That was before the account email change.
-- The PR is closed: a maintainer pointed to issue [#6210](https://github.com/eclipse-edc/Connector/issues/6210). It can't serve as the test, because re-running checks on a closed PR doesn't help.
-- **Check:** sign in at https://accounts.eclipse.org, confirm the ECA is valid and the GitHub user `ma3u` is linked.
-- **State, 9 Dec:** `eclipsefdn/eca` fails on
-  [bpn-did-resolution-service#560](https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560) and
-  [tractusx-edc#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198). The commits are correct (author,
-  email and sign-off), but the GitHub user `ma3u` is still linked to an older Eclipse account, not to the one that
-  holds the ECA. A request to the Eclipse help desk to move the link is open.
-- **When the link is moved:** revalidate the ECA check on both PRs, mark #3198 ready for review, then open the rest
-  of wave 1. No further upstream PRs before that.
+The work relates to professional work on data spaces, so the IP belongs to Sopra Steria (Lars Geyer-Blaumeiser's mail
+of 7 Dec, Sopra Steria Open Source Policy sections 4.2 and 4.4). Agreed with the Group OSPO (meeting and mail of
+15 Dec, Sébastien Dinot):
+
+- **Contributor and licence:** Sopra Steria contributes to Eclipse under Apache 2.0. The decision lies with the German
+  legal entity: Sopra Steria Germany, through the CTO Germany (Ganen Sethupathy).
+- **Address:** commits, sign-off and the ECA use `matthias.buchhorn@soprasteria.com`, not the private address. The
+  Eclipse Foundation signs one ECA per person, tied to the professional address.
+- **Headers:** the copyright holder is Sopra Steria, the author may be named. In Tractus-X syntax
+  (`Copyright (c) <year> <legal entity>`):
+  - a changed upstream file gets one more line: `Copyright (c) 2026 Sopra Steria SE - https://www.soprasteria.de/`;
+  - a new file gets that line next to `Contributors to the Eclipse Foundation`, plus
+    `Author: Matthias Buchhorn-Roth <matthias.buchhorn@soprasteria.com>`.
+  - [tools/sopra-steria-header.py](tools/sopra-steria-header.py) does both, idempotently, and runs as the exec step of
+    `git rebase <base> -x ...` over a branch.
+- **OSPO paperwork:** one contribution request form per open source project, asked as a recurring contribution (the
+  beneficiary, the project and the context stay the same). If the Eclipse Foundation asks for a company CLA, it goes
+  to the agency manager with the Group OSPO in copy.
+- **No warranty:** it is a free contribution. Sopra Steria gives no guarantees; review and maintenance lie with the
+  open source community under the projects' governance.
+- **Cooperation:** Sopra Steria is interested in working with the community in funded projects, e.g. IPCEI-AI and
+  Dataspace Hub Germany.
+
+State, 18 Dec:
+
+| Step | State |
+|---|---|
+| Wave 1 branches re-authored and headers added (items 1–5, see [contrib/](contrib/README.md)) | done locally; old heads kept as `refs/backup/web-de/<branch>`; not pushed |
+| `matthias.buchhorn@soprasteria.com` on the Eclipse account, ECA valid, GitHub `ma3u` linked; the address verified on GitHub | open (Matthias) |
+| Contribution request forms (OSPO) and approval by Sopra Steria Germany | open (Matthias, Ganen) |
+| Push the rewritten branches, revalidate `eclipsefdn/eca` on #560 | after the two steps above |
+| Wave 2: move the fork to the final EDC 1.0 release, then contribute | from the release (expected around Christmas) |
+
+No further upstream PRs before the approval and a green ECA check.
 
 ## Evidence
 
@@ -85,6 +115,22 @@ Notes:
 - **Items 6–8:** search for duplicates first. Each issue needs the exact versions (IdentityHub and IssuerService 1.0.0-RC8; BDRS from the 0.7.0 line with the VCDM 2.0 fix), steps to reproduce from the Bruno requests, the expected and the actual result.
 
 ## Wave 2: the EDC 1.0 migration (agree first, then a PR series)
+
+**Timing:** the fork moves to the final Eclipse EDC 1.0 release first (expected around Christmas 2026), then the
+series below is offered. Nothing from the release candidates goes upstream.
+
+**The maintainers' roadmap** (Lars Geyer-Blaumeiser, EDC workshop at the Community Days and mail of 7 Dec), and where
+our work fits:
+
+| # | Maintainers' step | Our pieces |
+|---|---|---|
+| 1 | Update to upstream 1.0.0 without loss of functionality: (a) backport the data plane and reimplement it on the DPS API; (b) Management API v3 backport or straight to v4/v5; (c) drop DSP 0.8 ([#2840](https://github.com/eclipse-tractusx/tractusx-edc/issues/2840)); (d) check the extensions against upstream changes | (d): PRs 9–16 of route A. (b): our fork and the SDK dialect target v4 (items 17, 18). (c): we follow #2840 and drop the DSP 0.8 backport from PR 10. (a): not covered, see below. |
+| 2 | Adopt upstream mechanisms: downstream functionality as CEL snippets; upstream features such as the BPNL from the stored credentials | Route B: the profile and its CEL policy set (item 23), 45 / 45 policy cases |
+| 3 | Decide the runtime strategy: the upstream single runtime, or an own runtime with the features the X-initiatives need (e.g. connector discovery) | Route A (own distribution) and route B (profile on the upstream image) are the two options, with evidence for both |
+| 4 | Design a data plane without the gateway/proxy ("secret door"); the upstream siglet approach will most likely not fit IT infrastructures with standard IP policies | Not solved by us. Our fork uses siglet and a small proxy only to keep the stack testable. We offer the test suites and our findings for the design; the design itself is the maintainers' lead. |
+
+Lars is clear that there is no Catena-X relevant solution without the data plane. So the series is offered as
+groundwork for steps 1(d), 2 and 3, not as a finished migration.
 
 - **State of upstream Tractus-X EDC:** `eclipse-tractusx/tractusx-edc` main is on Eclipse EDC 0.18.2. Issue [#2933](https://github.com/eclipse-tractusx/tractusx-edc/issues/2933), the 0.18.2 integration, was closed on 1 Dec. No issue for EDC 1.0 exists yet.
 - **Related:** issue [#2839](https://github.com/eclipse-tractusx/tractusx-edc/issues/2839), "Adapt test cases to use management api v4" (open, assigned).
@@ -133,7 +179,7 @@ Notes:
 | # | Piece for route B | Upstream target | Source in our forks | Type | State |
 |---|---|---|---|---|---|
 | 23 | The Tractus-X profile: `profile.env`, the CEL policy set (28 left operands), the partner seed | upstream Tractus-X: tractusx-edc, or a repository of its own | [tractusx-profile/](tractusx-profile/) | proposal in the step 1 issue | runs in this stack |
-| 24 | The token interceptor tells DSP 0.8 by the message, not by `/2025-1` in the URL, so any profile name works | tractusx-edc | ma3u/tractusx-edc `edc-1.0` (`63d0b64a`), on upstream `main` as `fix/token-interceptor-profile-name` | PR [#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198), draft | unit tests pass; ECA blocked; end-to-end run after SIMPL |
+| 24 | The token interceptor tells DSP 0.8 by the message, not by `/2025-1` in the URL, so any profile name works | tractusx-edc | ma3u/tractusx-edc `edc-1.0` (`63d0b64a`), on upstream `main` as `fix/token-interceptor-profile-name` | PR [#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198), closed | superseded by [#3210](https://github.com/eclipse-tractusx/tractusx-edc/pull/3210) and the DSP 0.8 removal ([#2840](https://github.com/eclipse-tractusx/tractusx-edc/issues/2840)); keep only in the fork |
 | 25 | An image with the remaining Tractus-X extensions, built from the upstream BOM | tractusx-edc | to build | PR after 23 | - |
 | 26 | `/v5/celexpressions/test` accepts any right operand, not only a string ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)) | upstream Eclipse EDC: Connector | - | PR, the maintainers welcome one | to decide |
 
