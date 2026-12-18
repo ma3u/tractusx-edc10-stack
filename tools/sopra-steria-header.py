@@ -10,7 +10,7 @@ Without files it takes the files the HEAD commit adds or changes. It is idempote
       Copyright (c) 2026 Sopra Steria SE - https://www.soprasteria.de/
 - A file that is new against <base> gets the Sopra Steria line before "Contributors to the Eclipse Foundation" and,
   after the copyright lines, the author:
-      Author: Matthias Buchhorn-Roth <matthias.buchhorn@soprasteria.com>
+      Author: Matthias Buchhorn-Roth <matthias.buchhorn@sopra.com>
   A new file that copied a proprietary "All rights reserved" header gets the Apache-2.0 text instead.
 - Files without a license header (requirements.txt, generated bundles) are left alone.
 """
@@ -18,7 +18,7 @@ import argparse, pathlib, re, subprocess, sys
 
 YEAR = "2026"
 HOLDER = f"Copyright (c) {YEAR} Sopra Steria SE - https://www.soprasteria.de/"
-AUTHOR = "Author: Matthias Buchhorn-Roth <matthias.buchhorn@soprasteria.com>"
+AUTHOR = "Author: Matthias Buchhorn-Roth <matthias.buchhorn@sopra.com>"
 COPYRIGHT = re.compile(r"^(?P<prefix>\s*(?:#+|\*|//)?\s*)Copyright \(c\)")
 PROPRIETARY = [
     "This program and the accompanying materials are proprietary.",

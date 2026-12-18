@@ -6,7 +6,7 @@ Upstream so far:
 
 - [bpn-did-resolution-service#560](https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560) (item 2)
   is open; `eclipsefdn/eca` fails because the commits carry the private address. The branch is re-authored locally
-  with the Sopra Steria address and headers, not pushed yet.
+  with the Sopra Steria address and headers; the ECA on that address is signed (18 Dec).
 - [tractusx-edc#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198) (item 24) was closed by Lars on
   18 Dec: [#3210](https://github.com/eclipse-tractusx/tractusx-edc/pull/3210) makes it obsolete, and he prefers to
   drop DSP 0.8 altogether ([#2840](https://github.com/eclipse-tractusx/tractusx-edc/issues/2840)).
@@ -35,7 +35,7 @@ This page says what goes where, in which order, and what to agree with the maint
 - **Small PRs, one topic each.** No single "EDC 1.0" mega PR.
 - **Issue or discussion before code** where the maintainers have to decide something: a migration, a new API dialect, a new place for collections.
 - **Independent pieces go first.** Whatever works on today's releases can be reviewed now. Whatever needs EDC 1.0 waits for the migration decision.
-- **Every commit is signed off** (`git commit -s`) by `Matthias Buchhorn-Roth <matthias.buchhorn@soprasteria.com>`,
+- **Every commit is signed off** (`git commit -s`) by `Matthias Buchhorn-Roth <matthias.buchhorn@sopra.com>`,
   the address that holds the ECA. The `eclipsefdn/eca` check must be green.
 - **Every touched file names Sopra Steria** in its license header (below).
 
@@ -47,13 +47,13 @@ of 7 Dec, Sopra Steria Open Source Policy sections 4.2 and 4.4). Agreed with the
 
 - **Contributor and licence:** Sopra Steria contributes to Eclipse under Apache 2.0. The decision lies with the German
   legal entity: Sopra Steria Germany, through the CTO Germany (Ganen Sethupathy).
-- **Address:** commits, sign-off and the ECA use `matthias.buchhorn@soprasteria.com`, not the private address. The
-  Eclipse Foundation signs one ECA per person, tied to the professional address.
+- **Address:** commits, sign-off and the ECA use the professional address `matthias.buchhorn@sopra.com`, not the
+  private address. The Eclipse Foundation signs one ECA per person, tied to the professional address.
 - **Headers:** the copyright holder is Sopra Steria, the author may be named. In Tractus-X syntax
   (`Copyright (c) <year> <legal entity>`):
   - a changed upstream file gets one more line: `Copyright (c) 2026 Sopra Steria SE - https://www.soprasteria.de/`;
   - a new file gets that line next to `Contributors to the Eclipse Foundation`, plus
-    `Author: Matthias Buchhorn-Roth <matthias.buchhorn@soprasteria.com>`.
+    `Author: Matthias Buchhorn-Roth <matthias.buchhorn@sopra.com>`.
   - [tools/sopra-steria-header.py](tools/sopra-steria-header.py) does both, idempotently, and runs as the exec step of
     `git rebase <base> -x ...` over a branch.
 - **OSPO paperwork:** one contribution request form per open source project, asked as a recurring contribution (the
@@ -69,12 +69,13 @@ State, 18 Dec:
 | Step | State |
 |---|---|
 | Wave 1 branches re-authored and headers added (items 1–5, see [contrib/](contrib/README.md)) | done locally; old heads kept as `refs/backup/web-de/<branch>`; not pushed |
-| `matthias.buchhorn@soprasteria.com` on the Eclipse account, ECA valid, GitHub `ma3u` linked; the address verified on GitHub | open (Matthias) |
-| Contribution request forms (OSPO) and approval by Sopra Steria Germany | open (Matthias, Ganen) |
-| Push the rewritten branches, revalidate `eclipsefdn/eca` on #560 | after the two steps above |
+| `matthias.buchhorn@sopra.com` on the Eclipse account, ECA valid, GitHub `ma3u` linked; the address verified on GitHub | done 18 Dec (ECA 3.1 valid until 18 Dec 2029) |
+| Approval by Sopra Steria Germany | given 18 Dec by Ganen Sethupathy (CTO Germany) |
+| Contribution request forms (OSPO) | open (Matthias) |
+| Push the rewritten branches, revalidate `eclipsefdn/eca` on #560 | next |
 | Wave 2: move the fork to the final EDC 1.0 release, then contribute | from the release (expected around Christmas) |
 
-No further upstream PRs before the approval and a green ECA check.
+No further upstream PRs before a green ECA check on #560.
 
 ## Evidence
 

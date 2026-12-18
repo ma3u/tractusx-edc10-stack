@@ -4,11 +4,11 @@ Drafts for the first upstream contributions from [CONTRIBUTION-PLAN.md](../CONTR
 from the current upstream `main` and signed off. Nothing new is opened upstream yet.
 
 **18 Dec, Sopra Steria contribution:** all five branches are rewritten locally as
-`Matthias Buchhorn-Roth <matthias.buchhorn@soprasteria.com>` (author, committer, sign-off) with the Sopra Steria
+`Matthias Buchhorn-Roth <matthias.buchhorn@sopra.com>` (author, committer, sign-off) with the Sopra Steria
 copyright in the headers ([tools/sopra-steria-header.py](../tools/sopra-steria-header.py)). The three new TestLab cases
 now carry the Apache-2.0 header TestLab requires instead of the "all rights reserved" text copied from upstream, and the
-`.tck` package is recompiled. The fork still has the old commits; they are pushed only after the OSPO approval and a
-valid ECA on the Sopra Steria address (see [Sopra Steria as the contributor](../CONTRIBUTION-PLAN.md#sopra-steria-as-the-contributor)).
+`.tck` package is recompiled. The fork still has the old commits. The ECA on the Sopra Steria address is signed and
+Sopra Steria Germany approved the contribution (18 Dec) (see [Sopra Steria as the contributor](../CONTRIBUTION-PLAN.md#sopra-steria-as-the-contributor)).
 The rewritten heads are local branches `sopra-steria/<branch>` in `repos/<repo>`; to publish one:
 `git push --force-with-lease ma3u sopra-steria/<branch>:<branch>` (for #560 this updates the open PR).
 Note for the TestLab PR: upstream's `index.yaml` and `validate_dtr_filterability.yaml` in this folder still say
