@@ -55,6 +55,8 @@ services:
       - |
         vault secrets enable transit 2>/dev/null || true
         vault write -f transit/keys/signing-siglet type=ed25519
+        # account key of Azurite for the Azure data planes: the published development key of devstoreaccount1
+        vault kv put secret/devstoreaccount1-key1 content='Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=='
     depends_on:
       vault:
         condition: service_healthy
@@ -375,6 +377,44 @@ services:
     image: tx-edc10/echo:43
     environment:
       HTTP_PORT: "8080"
+
+  # Azure Storage emulator for the Azure data planes (Blob API; ADLS Gen2 endpoints are reached through the Blob API)
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:3.35.0
+    profiles: ["connectors"]
+    restart: unless-stopped
+    command: ["azurite-blob", "--blobHost", "0.0.0.0", "--skipApiVersionCheck", "--loose"]
+    ports:
+      - "127.0.0.1:10000:10000"
+
+  # Azure Storage data planes (runtimes/azure-dataplane): Data Plane Signaling on the Eclipse Dataplane Core SDK
+  azure-dataplane-provider: &azure-dataplane
+    <<: *java
+    profiles: ["connectors"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx384m"
+    command: ["java", "-Dedc.fs.config=/config/azure-dataplane.properties", "-jar", "/jars/azure-dataplane.jar"]
+    volumes:
+      - ./runtimes/azure-dataplane/build/libs/azure-dataplane.jar:/jars/azure-dataplane.jar:ro
+      - ./config/azure-dataplane-provider.properties:/config/azure-dataplane.properties:ro
+    ports:
+      - "127.0.0.1:19184:8084" # dataset API
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/api/check/health || exit 1"]
+      interval: 5s
+      retries: 40
+    depends_on:
+      azurite:
+        condition: service_started
+      vault-init:
+        condition: service_completed_successfully
+
+  azure-dataplane-consumer:
+    <<: *azure-dataplane
+    volumes:
+      - ./runtimes/azure-dataplane/build/libs/azure-dataplane.jar:/jars/azure-dataplane.jar:ro
+      - ./config/azure-dataplane-consumer.properties:/config/azure-dataplane.properties:ro
+    ports: []
 
   provider: &connector
     <<: *java

@@ -212,6 +212,12 @@ register_dataplane() { # ctx
     \"dataplaneId\":\"tx-pusher-$ctx\",\"endpoint\":\"http://tx-data-proxy:8080/signaling/$ctx\",
     \"profiles\":[\"HttpData-PUSH\"]}" -H 'x-api-key: password' >/dev/null
   ok "$ctx: tx-data-proxy registered as push data plane"
+  # Azure Blob Storage and ADLS Gen2 (runtimes/azure-dataplane, Azurite as the storage account)
+  call PUT "$(mgmt "$ctx")/v4/dataplanes" "{
+    \"@context\":[\"https://w3id.org/edc/connector/management/v2\"],
+    \"dataplaneId\":\"azure-dataplane-$ctx\",\"endpoint\":\"http://azure-dataplane-$ctx:8083/api/signaling/v1/dataflows\",
+    \"profiles\":[\"AzureStorage-PUSH\",\"AzureStorage-PULL\",\"AzureDataLake-PUSH\",\"AzureDataLake-PULL\"]}" -H 'x-api-key: password' >/dev/null
+  ok "$ctx: azure-dataplane-$ctx registered as Azure Storage data plane"
 }
 
 up() {
@@ -230,9 +236,9 @@ up() {
   for ctx in $PARTICIPANTS; do register_bpn "$ctx"; done
   log "connectors"
   for ctx in $PARTICIPANTS; do write_connector_config "$ctx"; done
-  $DC --profile connectors up -d $PARTICIPANTS >/dev/null
+  $DC --profile connectors up -d $PARTICIPANTS azurite azure-dataplane-provider azure-dataplane-consumer >/dev/null
   # shellcheck disable=SC2086
-  wait_healthy $PARTICIPANTS
+  wait_healthy $PARTICIPANTS azure-dataplane-provider azure-dataplane-consumer
   for ctx in $PARTICIPANTS; do register_dataplane "$ctx"; done
   log "ready"
   echo "  provider management  http://localhost:19181/management  (x-api-key: password)"

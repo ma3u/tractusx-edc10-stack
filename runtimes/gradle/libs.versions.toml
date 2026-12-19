@@ -2,6 +2,14 @@
 edc = "1.0.0"
 shadow = "9.6.1"
 bouncyCastle = "1.87"
+dataplane-sdk = "1.4.0"
+azure-storage-blob = "12.37.3"
+azure-storage-datalake = "12.30.3"
+azure-identity = "1.19.1"
+azure-http-jdk = "1.4.0"
+testcontainers = "2.0.5"
+junit = "5.13.4"
+assertj = "3.27.6"
 
 [libraries]
 edc-bom-identityhub = { module = "org.eclipse.edc:identityhub-bom", version.ref = "edc" }
@@ -9,6 +17,7 @@ edc-bom-identityhub-sql = { module = "org.eclipse.edc:identityhub-feature-sql-bo
 edc-bom-issuerservice = { module = "org.eclipse.edc:issuerservice-bom", version.ref = "edc" }
 edc-bom-issuerservice-sql = { module = "org.eclipse.edc:issuerservice-feature-sql-bom", version.ref = "edc" }
 edc-vault-hashicorp = { module = "org.eclipse.edc:vault-hashicorp", version.ref = "edc" }
+edc-configuration-filesystem = { module = "org.eclipse.edc:configuration-filesystem", version.ref = "edc" }
 edc-monitor-console = { module = "org.eclipse.edc:console-monitor", version.ref = "edc" }
 bouncyCastle-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncyCastle" }
 
@@ -21,6 +30,23 @@ edc-ih-holder-request-spi = { module = "org.eclipse.edc:holder-credential-reques
 edc-issuance-spi = { module = "org.eclipse.edc:issuerservice-issuance-spi", version.ref = "edc" }
 edc-issuerservice-core = { module = "org.eclipse.edc:issuerservice-core", version.ref = "edc" }
 edc-control-plane-lib = { module = "org.eclipse.edc:control-plane-lib", version.ref = "edc" }
+
+edc-boot = { module = "org.eclipse.edc:boot", version.ref = "edc" }
+edc-runtime-core = { module = "org.eclipse.edc:runtime-core", version.ref = "edc" }
+edc-http = { module = "org.eclipse.edc:http", version.ref = "edc" }
+edc-api-observability = { module = "org.eclipse.edc:api-observability", version.ref = "edc" }
+edc-participantcontext-core = { module = "org.eclipse.edc:participant-context-core", version.ref = "edc" }
+edc-participantcontext-config-core = { module = "org.eclipse.edc:participant-context-config-core", version.ref = "edc" }
+dataplane-sdk-core = { module = "org.eclipse.dataplane-core:dataplane-sdk-core", version.ref = "dataplane-sdk" }
+dataplane-sdk-jakarta = { module = "org.eclipse.dataplane-core:dataplane-sdk-jakarta-ee", version.ref = "dataplane-sdk" }
+azure-storage-blob = { module = "com.azure:azure-storage-blob", version.ref = "azure-storage-blob" }
+azure-storage-datalake = { module = "com.azure:azure-storage-file-datalake", version.ref = "azure-storage-datalake" }
+azure-identity = { module = "com.azure:azure-identity", version.ref = "azure-identity" }
+azure-http-jdk = { module = "com.azure:azure-core-http-jdk-httpclient", version.ref = "azure-http-jdk" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher", version = "1.13.4" }
+assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+testcontainers-junit = { module = "org.testcontainers:testcontainers-junit-jupiter", version.ref = "testcontainers" }
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }

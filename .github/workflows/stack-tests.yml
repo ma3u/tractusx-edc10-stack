@@ -106,6 +106,9 @@ jobs:
           ./stack.sh up
       - name: Data exchange (e2e.sh)
         run: ./e2e.sh 2>&1 | tee "$GITHUB_WORKSPACE/ci-out/e2e.txt"
+      - name: Azure Storage and ADLS Gen2 data plane (azure-e2e.sh)
+        if: ${{ !cancelled() && steps.up.outcome == 'success' }}
+        run: ./azure-e2e.sh 2>&1 | tee "$GITHUB_WORKSPACE/ci-out/azure-e2e.txt"
       - name: TestLab, Tractus-X EDC E2E TCK (tck.sh)
         if: ${{ !cancelled() && steps.up.outcome == 'success' }}
         run: ./tck.sh 2>&1 | tee "$GITHUB_WORKSPACE/ci-out/tck.txt"

@@ -10,6 +10,8 @@ collections, security): [docs/industry-core-on-edc10.md](docs/industry-core-on-e
 Ask the local ICHub from Claude Code through its MCP add-on: [docs/ichub-mcp-claude-code.md](docs/ichub-mcp-claude-code.md).
 The Community Days E2E exercise (*One green check for every product*) on this stack, and the CI that runs it all:
 [docs/e2e-exercise-and-ci.md](docs/e2e-exercise-and-ci.md).
+Azure Blob Storage and ADLS Gen2 as a Data Plane Signaling data plane on EDC 1.0 (Azurite locally):
+[docs/azure-dataplane-on-edc10.md](docs/azure-dataplane-on-edc10.md).
 Team 07's exercise (the Industry Core Hub E2E test) on EDC 1.0, every step with screenshots and live links:
 [docs/team-07-industry-core-hub-on-edc10.md](docs/team-07-industry-core-hub-on-edc10.md).
 The talk for the Tractus-X Community Days, *EDC 0.x to 1.0: what changes, and what to plan for*, with narration (key N)
@@ -20,6 +22,7 @@ and captions (key C): [ma3u.github.io/tractusx-edc10-stack](https://ma3u.github.
 cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runtime-memory.jar jars/
 ./stack.sh up      # infrastructure, onboarding, connectors (about 1 minute)
 ./e2e.sh           # offer -> catalog -> negotiation -> transfer -> EDR -> data -> refusals -> POST /v4/edrs (18 checks)
+./azure-e2e.sh     # Azure Storage / ADLS Gen2 push and pull between the connectors, Azurite as account (24 checks)
 ./tck.sh           # the 4 Tractus-X EDC E2E TCK tests via TestLab (SDK dialect "neptune", Management API v4)
 ./smoke.sh         # TestLab's connector-dtr-smoke suite: connector, DTR, Industry Core journey (17 tests)
 ./cx0126.sh        # seeds part types and instances (industry-core/seed_part_type.py), runs the CX-0126 Part Type TCK
@@ -53,6 +56,8 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 | provider-gw | `images/gateway` (nginx) | the provider connector under one hostname (`/management`, `/api/v1/dsp`), as ICHub expects |
 | plain (profile `plain`) | upstream `ghcr.io/eclipse-edc/controlplane:1.0.0` (release image of eclipse-edc/Connector) + [tractusx-profile/](tractusx-profile/) | fourth participant (BPNL000000000004) without Tractus-X EDC code: Tractus-X profile as configuration, CEL policy set seeded through Management API v5 (OAuth2, `./plain.sh token`) on `localhost:49181/api/mgmt`, DSP on `49182` |
 | plain-migrations, plain-db, plain-jwks, siglet-plain | upstream `controlplane-migrations:1.0.0` (Flyway); `postgres` (database `plain`); `images/python`; siglet | schema of plain, its local OAuth2 issuer (JWKS) for Management API v5, its data plane |
+| azure-dataplane-provider, azure-dataplane-consumer | `runtimes/azure-dataplane` (EDC 1.0 boot runtime + Eclipse Dataplane Core SDK 1.4.0 + Azure Storage SDK) | Data Plane Signaling data planes for `AzureStorage-PUSH/-PULL` and `AzureDataLake-PUSH/-PULL`: copy blobs, hand out SAS tokens; the provider's datasets on `localhost:19184/admin/datasets` (`x-api-key: password`) |
+| azurite | `mcr.microsoft.com/azure-storage/azurite:3.35.0` | Azure Blob Storage emulator, the storage account of both sides (`localhost:10000`, account `devstoreaccount1`) |
 | postgres, vault | `images/postgres` (`postgres:17.12-alpine`, upgraded, without `gosu`), `images/vault` (`hashicorp/vault:2.2`, upgraded) | IdentityHub/IssuerService stores and attestation table; transit key of siglet |
 
 ## Repositories
@@ -79,7 +84,7 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
 4. **Credential requests:** the IdentityHub sends a DCP credential request, and the IssuerService delivers VCDM 2.0 JOSE credentials.
 5. **BDRS:** registers the BPN → DID entries.
 6. **Connector config:** writes `config/<participant>.properties` with the STS client secret and the trusted issuer, then starts both connectors.
-7. **Data planes:** registers each siglet with its control plane (`PUT /v4/dataplanes`).
+7. **Data planes:** registers each siglet, `tx-data-proxy` and the Azure data plane with its control plane (`PUT /v4/dataplanes`).
 
 ## Findings on EDC 1.0 (status of this stack)
 
@@ -98,7 +103,8 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
   configured (`edc.issuer.dcp.profile`) the definitions need none.
 - **HashiCorp vault:** an extension behind the feature flag `edc.feature.vault=hashicorp`.
 - **Data planes:** the connector ships no data plane framework any more (`data-plane-*` ends at 0.18.2); data planes
-  are separate Data Plane Signaling services, built with the Eclipse Dataplane Core SDKs (siglet: Rust SDK).
+  are separate Data Plane Signaling services, built with the Eclipse Dataplane Core SDKs (siglet: Rust SDK; the Azure
+  data plane: Java SDK). See [docs/azure-dataplane-on-edc10.md](docs/azure-dataplane-on-edc10.md).
 
 **Earlier (RC8/RC9):**
 
