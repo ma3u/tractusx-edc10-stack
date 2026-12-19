@@ -29,7 +29,7 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
                    # and industry-core/: cx0126-partner (TC-17 as Charlie), cx0126-planned (BOM as planned),
                    # cx0127-built (serialized parts, CX-0127)
 ./dcp-tck.sh       # DCP TCK 1.3.0 credential service and issuer suites against IdentityHub and IssuerService (95 tests)
-./dps-tck.sh       # Data Plane Signaling TCK 1.3.4 against siglet and tx-data-proxy (25 passed, 14 known siglet failures)
+./dps-tck.sh       # Data Plane Signaling TCK 1.3.4 against siglet and tx-data-proxy (33 passed, 7 known siglet failures)
 ./security-scan.sh # trivy over every image and jar of the stack (see SECURITY.md)
 ./ichub.sh up      # Industry Core Hub on the stack: backend (localhost:19800/docs) and frontend (localhost:19300)
 ./ichub-journey.sh # ICHub journey on EDC 1.0: share a part type, then discover and read it as a partner (10 checks)

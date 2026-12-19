@@ -27,7 +27,7 @@
 #   TARGETS="tx-data-proxy" ./dps-tck.sh
 #   KEEP=1 ./dps-tck.sh              leave the throwaway containers up
 #
-# Some siglet 0.1.7 cases fail for reasons outside this stack; they are listed in known() below with the reason and
+# Some siglet 0.1.8 cases fail for reasons outside this stack; they are listed in known() below with the reason and
 # reported as KNOWN. Logs: logs/dps-tck-<timestamp>/.
 # Exit code: 0 when every case passed or failed as KNOWN, 1 when any other case failed, 2 when a run never finished.
 set -euo pipefail
@@ -40,16 +40,16 @@ LOG_DIR="$(pwd)/logs/dps-tck-$(date +%Y%m%d-%H%M%S)"
 read -r -a TARGETS <<<"${TARGETS:-siglet-provider siglet-consumer siglet-http tx-data-proxy}"
 D=(docker --context orbstack)
 
-# siglet 0.1.7 (also on main, 2026-12-07): cleanup_tokens ignores TokenNotFound from revoke_token, then calls
-# token_store.remove_token, which fails with "Token not found" too: suspend or terminate of a flow without a token
-# (a consumer flow after prepare, a terminate after suspend) answers 500.
-SIGLET_TOKEN_BUG="siglet 0.1.7: suspend/terminate of a flow without a token answers 500 (cleanup_tokens)"
+# siglet 0.1.8 fixed the 0.1.7 token cleanup bug (suspend/terminate of a flow without a token answered 500).
+# DPS TCK 1.3.4 added DP_C_HTTP_PULL:02-02 (reject an http-pull address with a refreshToken but no expiresIn): siglet
+# answers the TCK's prepare of that case with 500 "SDK error" before the address is checked.
+SIGLET_HTTP_PREPARE="siglet 0.1.8: prepare of DP_C_HTTP_PULL:02-02 answers 500 (SDK error)"
 # The TCK cannot make a data plane go asynchronous or finish a pull by itself: it names sentinel agreements ("async",
 # "complete") that a data plane under test has to honour through a test hook. siglet has none.
 NO_HOOK="needs the TCK's sentinel hook (async or complete), which siglet does not have"
 known() { # the reason a case is known to fail, or nothing
   case "$1" in
-    DP_P_PULL:02-02|DP_C_PULL:01-02|DP_C_PULL:02-01|DP_C_PULL:02-02) echo "$SIGLET_TOKEN_BUG" ;;
+    DP_C_HTTP_PULL:02-02) echo "$SIGLET_HTTP_PREPARE" ;;
     DP_P_PULL:04-01|DP_C_PULL:04-01|DP_C_PULL:03-01) echo "$NO_HOOK" ;;
   esac
 }

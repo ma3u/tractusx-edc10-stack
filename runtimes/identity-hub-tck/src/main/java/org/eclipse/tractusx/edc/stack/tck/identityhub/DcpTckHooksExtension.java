@@ -111,7 +111,7 @@ public class DcpTckHooksExtension implements ServiceExtension {
                         .did(holderDid)
                         .active(true)
                         .provisionStsAccount(true)
-                        .serviceEndpoint(new Service(participantContextId + "-cs", "CredentialService", credentialServiceUrl))
+                        .serviceEndpoint(new Service(holderDid + "#" + participantContextId + "-cs", "CredentialService", credentialServiceUrl))
                         .key(KeyDescriptor.Builder.newInstance()
                                 .keyId(holderDid + "#key1")
                                 .privateKeyAlias(participantContextId + "-privatekey-alias")
