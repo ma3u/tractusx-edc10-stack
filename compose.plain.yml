@@ -5,10 +5,10 @@
 #   ./plain.sh test    policy unit tests and the gate against the Tractus-X consumer and partner
 #   ./plain.sh down
 #
-# Images are pinned to the build of 2026-12-07 (EDC 1.0.0-SNAPSHOT); migrations and runtime come from the same build.
+# Upstream release images of EDC 1.0.0 (eclipse-edc/Connector); migrations and runtime come from the same release.
 x-plain-images:
-  runtime: &runtime-image ${PLAIN_IMAGE:-ghcr.io/eclipse-cfm/platform-images/controlplane@sha256:9d4a89ed4aa441399445610358f0e5ff285e38fa402f549828ff13a4302ff630}
-  migrations: &migrations-image ${PLAIN_MIGRATIONS_IMAGE:-ghcr.io/eclipse-cfm/platform-images/controlplane-migrations@sha256:997e317c5e151e73981c0fea70a95a3de21df9898398b849dee8cfbe9e70eb45}
+  runtime: &runtime-image ${PLAIN_IMAGE:-ghcr.io/eclipse-edc/controlplane:1.0.0}
+  migrations: &migrations-image ${PLAIN_MIGRATIONS_IMAGE:-ghcr.io/eclipse-edc/controlplane-migrations:1.0.0}
 
 services:
   # database and user of plain in the stack's PostgreSQL (idempotent)
@@ -51,7 +51,7 @@ services:
       - ./.secrets/plain-jwks:/srv:ro
 
   siglet-plain:
-    image: tx-edc10/siglet:0.1.7
+    image: tx-edc10/siglet:0.1.8
     profiles: ["plain"]
     restart: unless-stopped
     environment:

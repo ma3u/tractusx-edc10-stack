@@ -33,7 +33,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-DPS_TCK_VERSION="${DPS_TCK_VERSION:-1.3.3}"
+DPS_TCK_VERSION="${DPS_TCK_VERSION:-1.3.4}"
 IMAGE="eclipsedataspacetck/dps-tck-runtime:$DPS_TCK_VERSION"
 NETWORK=tractus-x-edc-1-0_default
 LOG_DIR="$(pwd)/logs/dps-tck-$(date +%Y%m%d-%H%M%S)"
@@ -124,7 +124,7 @@ start_siglet() { # a siglet like the stack's provider siglet, with the HTTP pull
     -e SIGLET__VAULT__URL=http://vault:8200 -e SIGLET__VAULT__TOKEN=root -e SIGLET__VAULT__USE_HTTP_RESOLUTION=true \
     -e SIGLET__TOKEN__ISSUER=dps-tck-siglet -e SIGLET__TOKEN__REFRESH_ENDPOINT=http://dps-tck-siglet:8082/token \
     -e SIGLET__SIGNALING_AUTH__MODE=disabled -e SIGLET__TOKEN_API_AUTH__MODE=disabled \
-    -e SIGLET__MANAGEMENT_API_AUTH__MODE=disabled tx-edc10/siglet:0.1.7 >/dev/null
+    -e SIGLET__MANAGEMENT_API_AUTH__MODE=disabled tx-edc10/siglet:0.1.8 >/dev/null
   sleep 3
 }
 

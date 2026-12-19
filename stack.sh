@@ -26,7 +26,7 @@ DC="docker --context orbstack compose"
 SU='c3VwZXItdXNlcg==.c3VwZXItc2VjcmV0LWtleQo='   # base64(super-user).secret, local only
 IH=http://localhost:17081/api/identity
 ISSUER_ID_API=http://localhost:10015/api/identity
-ISSUER_ADMIN=http://localhost:10013/api/admin
+ISSUER_ADMIN=http://localhost:${ISSUER_ADMIN_PORT:-10013}/api/admin
 BDRS_MGMT=http://localhost:18581/api/management
 ISSUER_CTX=issuer
 ISSUER_DID='did:web:issuerservice%3A10016:issuer'
@@ -82,8 +82,9 @@ onboard_participant() { # ctx -> writes the STS client secret to .secrets/<ctx>
   local ctx=$1 d resp
   d=$(did "$ctx")
   local eps body
-  eps='[{"id":"credential-service","type":"CredentialService","serviceEndpoint":"http://identityhub:7082/api/credentials/v1/participants/'"$ctx"'"},'
-  eps+='{"id":"dsp","type":"DataService","serviceEndpoint":"http://'"$ctx"':8082/api/v1/dsp"}]'
+  # IdentityHub 1.0: service endpoint ids are URIs (DID URL with a fragment)
+  eps='[{"id":"'"$d"'#credential-service","type":"CredentialService","serviceEndpoint":"http://identityhub:7082/api/credentials/v1/participants/'"$ctx"'"},'
+  eps+='{"id":"'"$d"'#dsp","type":"DataService","serviceEndpoint":"http://'"$ctx"':8082/api/v1/dsp"}]'
   body=$(manifest "$ctx" "$d" "$eps")
   resp=$(call POST "$IH/v1/participants" "$body" -H "x-api-key: $SU")
   mkdir -p .secrets && chmod 700 .secrets
@@ -95,14 +96,14 @@ onboard_participant() { # ctx -> writes the STS client secret to .secrets/<ctx>
 
 onboard_issuer() {
   local eps body
-  eps='[{"id":"issuer-service","type":"IssuerService","serviceEndpoint":"http://issuerservice:10012/api/issuance/v1/participants/'"$ISSUER_CTX"'"}]'
+  eps='[{"id":"'"$ISSUER_DID"'#issuer-service","type":"IssuerService","serviceEndpoint":"http://issuerservice:10012/api/issuance/v1/participants/'"$ISSUER_CTX"'"}]'
   body=$(manifest "$ISSUER_CTX" "$ISSUER_DID" "$eps")
   call POST "$ISSUER_ID_API/v1/participants" "$body" -H "x-api-key: $SU" >/dev/null
   # the IssuerService publishes the issuer's DID itself (it has no DID management API)
   ok "issuer: participant context, DID $ISSUER_DID published"
 
   call POST "$ISSUER_ADMIN/v1/participants/$ISSUER_CTX/attestations" \
-    '{"id":"cx-attestation","attestationType":"database","configuration":{"dataSourceName":"customattestations","tableName":"custom_attestation_claims"}}' \
+    '{"id":"cx-attestation","attestationType":"database","configuration":{"dataSourceName":"customattestations","tableName":"custom_attestation_claims","columns":["holder_id","holder_identifier","member_of","bpn","group_name","use_case","contract_template","contract_version"]}}' \
     -H "x-api-key: $SU" >/dev/null
   ok "issuer: database attestation over custom_attestation_claims"
 

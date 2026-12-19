@@ -58,7 +58,8 @@ public class SuperUserSeedExtension implements ServiceExtension {
                 .active(true)
                 .scopes(ADMIN_SCOPES)
                 .key(KeyDescriptor.Builder.newInstance()
-                        .keyId(SUPER_USER + "-key")
+                        // IdentityHub 1.0: the key id is a DID URL of the participant DID with a fragment
+                        .keyId("did:web:" + SUPER_USER + "#" + SUPER_USER + "-key")
                         .privateKeyAlias(SUPER_USER + "-alias")
                         .keyGeneratorParams(Map.of("algorithm", "EdDSA", "curve", "Ed25519"))
                         .build())

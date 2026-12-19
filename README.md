@@ -2,7 +2,7 @@
 
 [![EDC 1.0 stack tests](https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/stack-tests.yml/badge.svg)](https://github.com/ma3u/tractusx-edc10-stack/actions/workflows/stack-tests.yml)
 
-Two Tractus-X EDC control planes ported to Eclipse EDC **1.0.0-RC9** (fork `ma3u/tractusx-edc`, branch `edc-1.0`)
+Two Tractus-X EDC control planes ported to Eclipse EDC **1.0.0** (fork `ma3u/tractusx-edc`, branch `edc-1.0.0`)
 exchanging data over DSP 2025-1 with DCP, next to the 0.12.3 umbrella on OrbStack. Local test credentials only.
 
 The Industry Core on this stack (onboarding and ICHub data exchange as sequence diagrams, TCK and regression results, Bruno
@@ -25,8 +25,8 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 ./cx0126.sh        # seeds part types and instances (industry-core/seed_part_type.py), runs the CX-0126 Part Type TCK
                    # and industry-core/: cx0126-partner (TC-17 as Charlie), cx0126-planned (BOM as planned),
                    # cx0127-built (serialized parts, CX-0127)
-./dcp-tck.sh       # DCP TCK 1.2.2 credential service and issuer suites against IdentityHub and IssuerService (95 tests)
-./dps-tck.sh       # Data Plane Signaling TCK 1.3.3 against siglet and tx-data-proxy (25 passed, 14 known siglet failures)
+./dcp-tck.sh       # DCP TCK 1.3.0 credential service and issuer suites against IdentityHub and IssuerService (95 tests)
+./dps-tck.sh       # Data Plane Signaling TCK 1.3.4 against siglet and tx-data-proxy (25 passed, 14 known siglet failures)
 ./security-scan.sh # trivy over every image and jar of the stack (see SECURITY.md)
 ./ichub.sh up      # Industry Core Hub on the stack: backend (localhost:19800/docs) and frontend (localhost:19300)
 ./ichub-journey.sh # ICHub journey on EDC 1.0: share a part type, then discover and read it as a partner (10 checks)
@@ -39,9 +39,9 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 | Component | Image / build | Role |
 |---|---|---|
 | provider, consumer, partner | `edc-runtime-memory.jar` of the `edc-1.0` branch | Tractus-X control planes of Bob, Alice and Charlie, single participant runtime, Management API v4 (`x-api-key: password`) on `localhost:19181` / `29181` / `39181` |
-| identityhub | `runtimes/identity-hub` (upstream `identityhub-bom` 1.0.0-RC9 + SQL) | wallets, DIDs (`did:web:identityhub%3A7083:<participant>`) and STS of Bob, Alice and Charlie; on `localhost:17081` (Identity API), `17082` (credentials API, DCP), `17083` (DIDs), `17084` (STS) |
-| issuerservice | `runtimes/issuerservice` (upstream `issuerservice-bom` 1.0.0-RC9 + SQL) | issues MembershipCredential, BpnCredential and DataExchangeGovernanceCredential over DCP issuance (database attestation); on `localhost:10013` (admin), `10012` (DCP issuance), `10016` (its DID) |
-| siglet-provider, siglet-consumer, siglet-partner | `images/siglet`: siglet 0.1.7 on distroless with the fixed libssl3 | data planes over Data Plane Signaling: issue (provider) and cache (consumer, partner) the access tokens of pull transfers |
+| identityhub | `runtimes/identity-hub` (upstream `identityhub-bom` 1.0.0 + SQL, schema from `identityhub-migrations:1.0.0`) | wallets, DIDs (`did:web:identityhub%3A7083:<participant>`) and STS of Bob, Alice and Charlie; on `localhost:17081` (Identity API), `17082` (credentials API, DCP), `17083` (DIDs), `17084` (STS) |
+| issuerservice | `runtimes/issuerservice` (upstream `issuerservice-bom` 1.0.0 + SQL, schema from `issuerservice-migrations:1.0.0`) | issues MembershipCredential, BpnCredential and DataExchangeGovernanceCredential over DCP issuance (database attestation); on `localhost:10013` (admin; `ISSUER_ADMIN_PORT` when 10013 is taken), `10012` (DCP issuance), `10016` (its DID) |
+| siglet-provider, siglet-consumer, siglet-partner | `images/siglet`: siglet 0.1.8 on distroless with the fixed libssl3 | data planes over Data Plane Signaling: issue (provider) and cache (consumer, partner) the access tokens of pull transfers |
 | tx-data-proxy | `tx-data-proxy/proxy.py` on `images/python` | the data endpoint behind siglet: verifies the token with siglet, forwards to the asset's `baseUrl` |
 | bdrs | `bdrs-server-memory.jar` of `repos/bpn-did-resolution-service`, branch `feat/vcdm2-presentations` | BPN to DID directory; accepts VCDM 2.0 presentations and status lists; on `localhost:18581` (management), `18582` (directory) |
 | backend | `images/echo`: `mendhak/http-https-echo:43`, upgraded | provider backend, echoes every request |
@@ -51,8 +51,8 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 | ichub-backend, ichub-frontend | backend built from `repos/industry-core-hub` (branch `feat/edc-1.0-local-stack`) with the SDK branch `feat/edc-1.0-neptune-0.8.x`; frontend built by `ichub.sh` from the same checkout (its committed state, the fork's Dockerfile) | Industry Core Hub as Bob: shares part types through the provider connector and registry, discovers and reads partners' twins through the consumer connector (profile `ichub`) |
 | discovery-mock | `industry-core/discovery-mock/discovery_mock.py` (stdlib) | the central IdP, Discovery Finder and EDC Discovery ICHub's consumer side calls |
 | provider-gw | `images/gateway` (nginx) | the provider connector under one hostname (`/management`, `/api/v1/dsp`), as ICHub expects |
-| plain (profile `plain`) | upstream `ghcr.io/eclipse-cfm/platform-images/controlplane` (EDC 1.0.0-SNAPSHOT, pinned by digest) + [tractusx-profile/](tractusx-profile/) | fourth participant (BPNL000000000004) without Tractus-X EDC code: Tractus-X profile as configuration, CEL policy set seeded through Management API v5 (OAuth2, `./plain.sh token`) on `localhost:49181/api/mgmt`, DSP on `49182` |
-| plain-migrations, plain-db, plain-jwks, siglet-plain | upstream `controlplane-migrations` (Flyway); `postgres` (database `plain`); `images/python`; siglet | schema of plain, its local OAuth2 issuer (JWKS) for Management API v5, its data plane |
+| plain (profile `plain`) | upstream `ghcr.io/eclipse-edc/controlplane:1.0.0` (release image of eclipse-edc/Connector) + [tractusx-profile/](tractusx-profile/) | fourth participant (BPNL000000000004) without Tractus-X EDC code: Tractus-X profile as configuration, CEL policy set seeded through Management API v5 (OAuth2, `./plain.sh token`) on `localhost:49181/api/mgmt`, DSP on `49182` |
+| plain-migrations, plain-db, plain-jwks, siglet-plain | upstream `controlplane-migrations:1.0.0` (Flyway); `postgres` (database `plain`); `images/python`; siglet | schema of plain, its local OAuth2 issuer (JWKS) for Management API v5, its data plane |
 | postgres, vault | `images/postgres` (`postgres:17.12-alpine`, upgraded, without `gosu`), `images/vault` (`hashicorp/vault:2.2`, upgraded) | IdentityHub/IssuerService stores and attestation table; transit key of siglet |
 
 ## Repositories
@@ -62,7 +62,7 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
 | Repository | Branch | What |
 |---|---|---|
 | [ma3u/tractusx-edc10-stack](https://github.com/ma3u/tractusx-edc10-stack) | `main` | this stack |
-| [ma3u/tractusx-edc](https://github.com/ma3u/tractusx-edc/tree/edc-1.0) | `edc-1.0` | Tractus-X EDC on Eclipse EDC 1.0.0-RC9 |
+| [ma3u/tractusx-edc](https://github.com/ma3u/tractusx-edc/tree/edc-1.0) | `edc-1.0` (RC9), `edc-1.0.0` | Tractus-X EDC on Eclipse EDC 1.0.0-RC9, and on the final 1.0.0 |
 | [ma3u/bpn-did-resolution-service](https://github.com/ma3u/bpn-did-resolution-service/tree/feat/vcdm2-presentations) | `feat/vcdm2-presentations` | BDRS with VCDM 2.0 presentations and status lists |
 | [ma3u/tractusx-sdk](https://github.com/ma3u/tractusx-sdk/tree/feat/edc-1.0-management-api-v4) | `feat/edc-1.0-management-api-v4`, `feat/edc-1.0-neptune-0.8.x` | SDK dialect `neptune` (Management API v4), on `main` and on ICHub's 0.8 line |
 | [ma3u/tractusx-testlab](https://github.com/ma3u/tractusx-testlab/tree/feat/edc-1.0-management-api-v4) | `feat/edc-1.0-management-api-v4` | TestLab on Management API v4, CX-0126 cases |
@@ -82,6 +82,26 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
 7. **Data planes:** registers each siglet with its control plane (`PUT /v4/dataplanes`).
 
 ## Findings on EDC 1.0 (status of this stack)
+
+**From 1.0.0-RC9 to the final 1.0.0** ([issue #2](https://github.com/ma3u/tractusx-edc10-stack/issues/2)):
+
+- **Database schema:** `edc.sql.schema.autocreate` is gone. Each component has a Flyway image
+  (`identityhub-migrations`, `issuerservice-migrations`, `controlplane-migrations`); the runtimes wait for it
+  (`service_completed_successfully`). The IssuerService database already holds the attestation table before the first
+  migration, so Flyway baselines at version 0 (`FLYWAY_BASELINE_ON_MIGRATE`).
+- **Key and service ids:** IdentityHub 1.0.0 wants key ids and DID service endpoint ids as DID URLs
+  (`did:web:…#key-1`, `did:web:…#dsp`); the super-user seed and `stack.sh` use them now.
+- **Database attestations:** the operator allows tables (`edc.issuer.attestations.database.<alias>.datasource/.table`),
+  rows belong to a participant context (column `participant_context_id`), and an attestation lists the `columns` that
+  become claims.
+- **DCP profiles:** a credential definition names one DCP profile (`vc20-bssl/jwt`); with exactly one profile
+  configured (`edc.issuer.dcp.profile`) the definitions need none.
+- **HashiCorp vault:** an extension behind the feature flag `edc.feature.vault=hashicorp`.
+- **Data planes:** the connector ships no data plane framework any more (`data-plane-*` ends at 0.18.2); data planes
+  are separate Data Plane Signaling services, built with the Eclipse Dataplane Core SDKs (siglet: Rust SDK).
+
+**Earlier (RC8/RC9):**
+
 
 - **Management API v3 → v4:** a Tractus-X connector runs as an EDC 1.0 single participant runtime with Management API v4 and API key auth. v5 needs OAuth2 principals.
 - **IdentityHub/IssuerService launchers:**

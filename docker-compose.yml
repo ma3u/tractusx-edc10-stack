@@ -1,4 +1,4 @@
-# Local Tractus-X EDC 1.0 stack: the Tractus-X EDC control plane ported to upstream Eclipse EDC 1.0.0-RC9
+# Local Tractus-X EDC 1.0 stack: the Tractus-X EDC control plane ported to upstream Eclipse EDC 1.0.0
 # (fork ma3u/tractusx-edc, branch edc-1.0), next to the 0.12.3 umbrella on OrbStack Kubernetes.
 #
 #   ./stack.sh up        infrastructure, onboarding, then the two connectors
@@ -59,6 +59,37 @@ services:
       vault:
         condition: service_healthy
 
+  # versioned SQL migrations (Flyway) of IdentityHub and IssuerService, run before the runtimes start (EDC 1.0)
+  identityhub-migrations:
+    image: ghcr.io/eclipse-edc/identityhub-migrations:1.0.0
+    restart: "no"
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/identityhub
+      FLYWAY_USER: ih
+      FLYWAY_PASSWORD: ih
+      # the database is not empty before the first migration (init.sql: custom_attestation_claims of the issuer):
+      # baseline at version 0, so that V1 still runs
+      FLYWAY_BASELINE_ON_MIGRATE: "true"
+      FLYWAY_BASELINE_VERSION: "0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  issuerservice-migrations:
+    image: ghcr.io/eclipse-edc/issuerservice-migrations:1.0.0
+    restart: "no"
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/issuer
+      FLYWAY_USER: issuer
+      FLYWAY_PASSWORD: issuer
+      # the database is not empty before the first migration (init.sql: custom_attestation_claims of the issuer):
+      # baseline at version 0, so that V1 still runs
+      FLYWAY_BASELINE_ON_MIGRATE: "true"
+      FLYWAY_BASELINE_VERSION: "0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   identityhub:
     <<: *java
     command: ["java", "-Dedc.fs.config=/config/identityhub.properties", "-jar", "/jars/identity-hub.jar", "--log-level=DEBUG"]
@@ -75,8 +106,8 @@ services:
       interval: 5s
       retries: 40
     depends_on:
-      postgres:
-        condition: service_healthy
+      identityhub-migrations:
+        condition: service_completed_successfully
       vault:
         condition: service_healthy
 
@@ -87,7 +118,7 @@ services:
       - ./runtimes/issuerservice/build/libs/issuerservice.jar:/jars/issuerservice.jar:ro
       - ./config/issuerservice.properties:/config/issuerservice.properties:ro
     ports:
-      - "127.0.0.1:10013:10013" # issuer admin API
+      - "127.0.0.1:${ISSUER_ADMIN_PORT:-10013}:10013" # issuer admin API (ISSUER_ADMIN_PORT when 10013 is taken, e.g. by MVHD)
       - "127.0.0.1:10015:10015" # identity API (participant contexts)
       - "127.0.0.1:10012:10012" # issuance API (DCP: credential requests, metadata)
       - "127.0.0.1:10016:10016" # the issuer's DID
@@ -96,8 +127,8 @@ services:
       interval: 5s
       retries: 40
     depends_on:
-      postgres:
-        condition: service_healthy
+      issuerservice-migrations:
+        condition: service_completed_successfully
       vault:
         condition: service_healthy
 
@@ -134,7 +165,7 @@ services:
 
   siglet-provider: &siglet
     build: images/siglet
-    image: tx-edc10/siglet:0.1.7
+    image: tx-edc10/siglet:0.1.8
     restart: unless-stopped
     environment:
       SIGLET_CONFIG_FILE: /config/siglet.toml

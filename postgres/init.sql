@@ -17,6 +17,8 @@ CREATE TABLE custom_attestation_claims (
     group_name         VARCHAR NOT NULL,
     use_case           VARCHAR NOT NULL,
     contract_template  VARCHAR NOT NULL,
-    contract_version   VARCHAR NOT NULL
+    contract_version   VARCHAR NOT NULL,
+    -- IssuerService 1.0: a database attestation reads only the rows of its own participant context
+    participant_context_id VARCHAR NOT NULL DEFAULT 'issuer'
 );
 ALTER TABLE custom_attestation_claims OWNER TO issuer;

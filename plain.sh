@@ -27,7 +27,7 @@ cd "$(dirname "$0")"
 DC="docker --context orbstack compose -f docker-compose.yml -f compose.plain.yml --profile plain"
 SU='c3VwZXItdXNlcg==.c3VwZXItc2VjcmV0LWtleQo='   # base64(super-user).secret, local only
 IH=http://localhost:17081/api/identity
-ISSUER_ADMIN=http://localhost:10013/api/admin
+ISSUER_ADMIN=http://localhost:${ISSUER_ADMIN_PORT:-10013}/api/admin
 BDRS_MGMT=http://localhost:18581/api/management
 ISSUER_DID='did:web:issuerservice%3A10016:issuer'
 CTX=plain
@@ -74,8 +74,8 @@ onboard() {
   resp=$(curl -sf -X POST "$IH/v1/participants" -H "x-api-key: $SU" -H 'content-type: application/json' -d '{
    "participantContextId":"'$CTX'","did":"'$DID'","active":true,"provisionStsAccount":true,
    "keys":[{"keyId":"'$DID'#key-1","privateKeyAlias":"'$CTX'-private-key","keyGeneratorParams":{"algorithm":"EC","curve":"secp256r1"},"active":true}],
-   "serviceEndpoints":[{"id":"credential-service","type":"CredentialService","serviceEndpoint":"http://identityhub:7082/api/credentials/v1/participants/'$CTX'"},
-                       {"id":"dsp","type":"DataService","serviceEndpoint":"'$DSP'"}]}') || fail "IdentityHub participant"
+   "serviceEndpoints":[{"id":"'$DID'#credential-service","type":"CredentialService","serviceEndpoint":"http://identityhub:7082/api/credentials/v1/participants/'$CTX'"},
+                       {"id":"'$DID'#dsp","type":"DataService","serviceEndpoint":"'$DSP'"}]}') || fail "IdentityHub participant"
   mkdir -p .secrets && chmod 700 .secrets
   printf '%s' "$resp" | python3 -c 'import json,sys; print(json.load(sys.stdin)["clientSecret"], end="")' > ".secrets/$CTX"
   chmod 600 ".secrets/$CTX"
