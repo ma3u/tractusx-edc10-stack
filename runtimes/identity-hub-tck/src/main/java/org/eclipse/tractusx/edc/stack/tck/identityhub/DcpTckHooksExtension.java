@@ -134,8 +134,12 @@ public class DcpTckHooksExtension implements ServiceExtension {
                 .participantContextId(participantContextId)
                 .requestId(correlationId)
                 .state(HolderRequestState.REQUESTED.code())
+                // IdentityHub only stores a credential whose type and format were requested. DCP TCK 1.2.2 delivers
+                // VC 1.1 JWT, 1.3.0 VC 2.0 JOSE by default (dataspacetck.credential.profile): request both formats
                 .requestedCredential("membershipCredential-id", "MembershipCredential", "VC1_0_JWT")
                 .requestedCredential("sensitiveDataCredential-id", "SensitiveDataCredential", "VC1_0_JWT")
+                .requestedCredential("membershipCredential-vc20-id", "MembershipCredential", "VC2_0_JOSE")
+                .requestedCredential("sensitiveDataCredential-vc20-id", "SensitiveDataCredential", "VC2_0_JOSE")
                 .build());
     }
 

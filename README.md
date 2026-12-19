@@ -102,6 +102,12 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
 - **DCP profiles:** a credential definition names one DCP profile (`vc20-bssl/jwt`); with exactly one profile
   configured (`edc.issuer.dcp.profile`) the definitions need none.
 - **HashiCorp vault:** an extension behind the feature flag `edc.feature.vault=hashicorp`.
+- **VC 2.0 presentations:** IdentityHub 1.0.0 wraps the VP JWT of VC 2.0 credentials once more in an
+  `EnvelopedVerifiablePresentation` JWT, unless `edc.iam.presentation.vcdm20.plain.enabled=true`. The stack keeps the
+  default, which its connectors accept (`e2e.sh`); DCP TCK 1.3.0 reads only the plain VP JWT, so the TCK runtime sets
+  the flag. TCK 1.3.0 also delivers
+  VC 2.0 JOSE credentials by default (1.2.2: VC 1.1 JWT), and IdentityHub stores a credential only in a format that
+  was requested: the TCK hooks request both. DCP TCK 1.3.0 and 1.2.2: 95/95.
 - **Data planes:** the connector ships no data plane framework any more (`data-plane-*` ends at 0.18.2); data planes
   are separate Data Plane Signaling services, built with the Eclipse Dataplane Core SDKs (siglet: Rust SDK; the Azure
   data plane: Java SDK). See [docs/azure-dataplane-on-edc10.md](docs/azure-dataplane-on-edc10.md).

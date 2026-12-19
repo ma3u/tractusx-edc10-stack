@@ -10,7 +10,7 @@
 #  SPDX-License-Identifier: Apache-2.0
 #
 # The official Eclipse DCP TCK (https://github.com/eclipse-dataspacetck/dcp-tck) against this stack's IdentityHub
-# (Credential Service) and IssuerService, both EDC 1.0.0-RC9 built from the same upstream BOMs as runtimes/identity-hub
+# (Credential Service) and IssuerService, both EDC 1.0.0 built from the same upstream BOMs as runtimes/identity-hub
 # and runtimes/issuerservice.
 #
 #   ./dcp-tck.sh            build the two jars, run, report, clean up
@@ -59,6 +59,9 @@ services:
       edc.encryption.strict: "false"
       edc.iam.credential.revocation.mimetype: "*/*"
       edc.did.resolver.cache.expiry: "0"
+      # VC 2.0 presentations as a plain VP JWT (claims = presentation), as DCP TCK 1.3.0 reads them; by default
+      # IdentityHub 1.0.0 wraps the VP JWT once more in an EnvelopedVerifiablePresentation JWT
+      edc.iam.presentation.vcdm20.plain.enabled: "true"
       # what the TCK hooks save before the TCK sends its test credentials
       tck.holder.participant: "holder"
       tck.holder.did: "did:web:identityhub-tck%3A7083:holder"
