@@ -1,6 +1,6 @@
 # The Industry Core on Tractus-X EDC 1.0
 
-This document describes how the Industry Core runs on a local Tractus-X EDC 1.0 stack (EDC 1.0.0-RC9, Management API
+This document describes how the Industry Core runs on a local Tractus-X EDC 1.0 stack (EDC 1.0.0, Management API
 v4), how participants are onboarded, which calls the Industry Core Hub makes, and how the stack was tested: the
 Dataspace Protocol, DCP and Data Plane Signaling TCKs, the Tractus-X TCKs, the Bruno collections and a vulnerability
 scan.
@@ -14,14 +14,14 @@ It complements:
 
 | Component | Version / branch | Role |
 |---|---|---|
-| Tractus-X EDC | fork `ma3u/tractusx-edc`, branch `edc-1.0` (EDC 1.0.0-RC9) | provider and consumer connectors, classic single participant runtimes, Management API v4 |
-| IdentityHub, IssuerService | EDC 1.0.0-RC9 (`runtimes/`) | wallets, DIDs, STS; issues Membership, BPN and DataExchangeGovernance credentials (VCDM 2.0 JOSE) |
+| Tractus-X EDC | fork `ma3u/tractusx-edc`, branch `edc-1.0.0` (EDC 1.0.0; `edc-1.0`: RC9) | provider and consumer connectors, classic single participant runtimes, Management API v4 |
+| IdentityHub, IssuerService | EDC 1.0.0 (`runtimes/`) | wallets, DIDs, STS; issues Membership, BPN and DataExchangeGovernance credentials (VCDM 2.0 JOSE) |
 | BDRS | `feat/vcdm2-presentations` (EDC 0.18.2) | BPN to DID directory; verifies VCDM 2.0 presentations |
-| siglet, tx-data-proxy | siglet 0.1.7, stack's `tx-data-proxy` | data plane: siglet issues and checks EDR tokens, the proxy forwards PULL requests and pushes PUSH transfers |
+| siglet, tx-data-proxy | siglet 0.1.8, stack's `tx-data-proxy` | data plane: siglet issues and checks EDR tokens, the proxy forwards PULL requests and pushes PUSH transfers |
 | Digital Twin Registry | 0.12.0 | Bob's registry, behind his connector |
 | Industry Core Hub | backend `feat/edc-1.0-local-stack`, frontend `main` | Bob's provider UI/API and Alice's consumer side |
 | Tractus-X SDK | `feat/edc-1.0-neptune-0.8.x` (ICHub), `feat/edc-1.0-management-api-v4` (TestLab) | Management API v4 client ("neptune") |
-| plain | upstream `controlplane` image (EDC 1.0.0-SNAPSHOT) + `tractusx-profile/` | a Catena-X participant without Tractus-X EDC code, Management API v5; see [Tractus-X profile on the upstream EDC image](#tractus-x-profile-on-the-upstream-edc-image-7-december-2026) |
+| plain | upstream release image `ghcr.io/eclipse-edc/controlplane:1.0.0` + `tractusx-profile/` | a Catena-X participant without Tractus-X EDC code, Management API v5; see [Tractus-X profile on the upstream EDC image](#tractus-x-profile-on-the-upstream-edc-image-7-december-2026) |
 
 ## Onboarding of the participants
 
@@ -178,7 +178,8 @@ Configuration that the exchange needs on EDC 1.0 (all in `industry-core/ichub/ma
 ## Test results
 
 All runs after a full reset (`./stack.sh down && ./stack.sh up && ./ichub.sh up`), 2 Dec 2026. The run on EDC 1.0.0-RC9 of
-7 December 2026 is below, under [EDC 1.0.0-RC9, 7 December 2026](#edc-100-rc9-7-december-2026).
+7 December 2026 is below, under [EDC 1.0.0-RC9, 7 December 2026](#edc-100-rc9-7-december-2026), and what has run on the
+final release so far under [EDC 1.0.0, 20 December 2026](#edc-100-20-december-2026).
 
 ### Dataspace Protocol and DCP TCKs
 
@@ -204,7 +205,7 @@ the stack's containers. The DCP run covers the verifier suite, that is the conne
 
 The DCP TCK's credential service and issuer suites run against the stack's IdentityHub and IssuerService with
 `./dcp-tck.sh` (a compose project of its own, `docker-compose.dcp-tck.yml`). The two runtimes are in-memory variants
-of `runtimes/identity-hub` and `runtimes/issuerservice` (same upstream BOMs, EDC 1.0.0-RC9) with the hooks
+of `runtimes/identity-hub` and `runtimes/issuerservice` (same upstream BOMs as the stack) with the hooks
 IdentityHub's own TCK tests install: `runtimes/identity-hub-tck` creates the holder and accepts the TCK's scope format,
 `runtimes/issuerservice-tck` creates the issuer, the TCK's holder, an attestation and the two credential definitions
 the TCK asks for.
@@ -272,6 +273,38 @@ add-on: workflow
 The rows from `./e2e.sh` to `./dcp-tck.sh` ran once more after a full reset with the cx-policy fix (fork `46d988a5`)
 and the third participant, all green. The two Bruno rows with the partner, BOM, serialized part and identity folders
 ran after `./stack.sh down && ./stack.sh up` with the identity ports published (below), each twice in a row.
+
+### EDC 1.0.0, 20 December 2026
+
+Eclipse EDC 1.0.0 was released on 18 Dec. The stack's branch `edc-1.0.0` runs the connectors (fork branch `edc-1.0.0`),
+IdentityHub and IssuerService on 1.0.0, with the upstream Flyway migration images, and plain on the upstream release
+image `ghcr.io/eclipse-edc/controlplane:1.0.0`. Changes and their state:
+[issue #2](https://github.com/ma3u/tractusx-edc10-stack/issues/2).
+
+| Suite | Command | Result |
+|---|---|---|
+| Data exchange, EDR, push, refusals | `./e2e.sh` | 18/18 (also with `edc.iam.presentation.vcdm20.plain.enabled=true` in IdentityHub, and with plain running) |
+| DCP TCK 1.3.0, credential service and issuer suites | `./dcp-tck.sh` | 19/19, 35/35, 41/41 |
+| DCP TCK 1.2.2, same suites | `DCP_TCK_VERSION=1.2.2 ./dcp-tck.sh` | 19/19, 35/35, 41/41 |
+| DPS TCK 1.3.4: siglet provider, siglet consumer, siglet HTTP profile, tx-data-proxy | `./dps-tck.sh` | 33 passed, 0 failed, 7 known (8 + 3, 8 + 3, 5 + 1, 12/12) |
+| Catena-X policy set on the upstream image | `./plain.sh test`, step 1 | 45/45 |
+| Gate: plain against the Tractus-X connectors, both directions, restart | `./plain.sh test` | 11/11 |
+
+Two findings on the way:
+
+- **Set operators bind the right operand as a list** ([Connector #6355](https://github.com/eclipse-edc/Connector/pull/6355)).
+  A comma separated string, the form Tractus-X policies use, arrives as a list of one string. Three policy cases
+  failed (a BPN list, two regions, two usage restrictions) until the CEL expressions split every element of the list;
+  see [tractusx-profile/](../tractusx-profile/README.md#the-policy-set). The test endpoint takes lists now
+  ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)), so `seed.py test` sends them as lists; the 45 cases
+  also pass with every list sent as one comma separated string.
+- **DCP TCK 1.3.0** delivers VC 2.0 JOSE credentials and reads only the plain VP JWT; see the README. Upstream:
+  [IdentityHub #1389](https://github.com/eclipse-edc/IdentityHub/pull/1389) and
+  [dcp-tck #257](https://github.com/eclipse-dataspacetck/dcp-tck/issues/257).
+
+Not run again on 1.0.0 yet: the fork's DSP and DCP verifier harnesses, TestLab (`tck.sh`, `smoke.sh`, `cx0126.sh`),
+the Bruno collections, the Industry Core Hub journey and its MCP add-on. Their last results are the RC9 run below.
+The connectors still run with in-memory stores.
 
 ### EDC 1.0.0-RC9, 7 December 2026
 
@@ -384,7 +417,8 @@ Not run again on RC9: the ICHub backend unit tests; their last results are in th
 The EDC core team's direction: no downstream distribution, but upstream images and a *profile*, a set of configuration
 loaded into the runtime ([#1](https://github.com/ma3u/tractusx-edc10-stack/issues/1)). The Tractus-X profile carries
 what Tractus-X EDC added for Catena-X. The stack runs it as a fourth participant, `plain` (BPNL000000000004): the upstream control plane image
-`ghcr.io/eclipse-cfm/platform-images/controlplane` (EDC 1.0.0-SNAPSHOT, pinned by digest) with PostgreSQL and its
+`ghcr.io/eclipse-cfm/platform-images/controlplane` (EDC 1.0.0-SNAPSHOT, pinned by digest; since 1.0.0 the release
+image `ghcr.io/eclipse-edc/controlplane:1.0.0`, see [EDC 1.0.0](#edc-100-20-december-2026)) with PostgreSQL and its
 Flyway migration image, HashiCorp Vault and a siglet, and not one Tractus-X EDC module.
 
 The profile, [tractusx-profile/](../tractusx-profile/README.md), has two halves:
@@ -520,7 +554,7 @@ the [demo runbook](../DEMO-RUNBOOK.md#bruno-click-path) uses it in the demo.
 | Step | Click | What you see |
 |---|---|---|
 | 1 | Sidebar: **Tractus-X EDC 1.0 Industry Core** | the collection's *Overview*: 148 requests, the documentation with roles, journey and what is tested |
-| 2 | Top right: the environment selector → **edc10-local** | the local stack: Bob, Alice and Charlie on EDC 1.0.0-RC9 |
+| 2 | Top right: the environment selector → **edc10-local** | the local stack: Bob, Alice and Charlie on EDC 1.0.0 (recorded on RC8) |
 | 3 | Sidebar: **00-Preflight → 02-All three connectors have a pull data plane**, then **Send** | `200 OK`: the data planes of the provider |
 | 4 | Response tab **Tests** | "Tests (4), Passed: 4, Failed: 0" |
 | 5 | Tab **Runner** → **Run 148 Requests** | the requests run in order, each with its status and checks |

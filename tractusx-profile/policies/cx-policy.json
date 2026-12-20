@@ -23,7 +23,7 @@
         "IS_ANY_OF",
         "IS_NONE_OF"
       ],
-      "expression": "cel.bind(v, (type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim())), v.all(b, b.matches('^BPNL[0-9A-Z]{12}$')) && cel.bind(hit, v.exists(b, ctx.agent.claims.vc.valid().withType('BpnCredential').hasClaim('bpn', b)), this.operator == 'IS_NONE_OF' ? !hit : hit))",
+      "expression": "cel.bind(v, ((type(this.rightOperand) == list ? this.rightOperand.map(x, string(x)) : [string(this.rightOperand)]).join(',').split(',').map(x, x.trim())), v.all(b, b.matches('^BPNL[0-9A-Z]{12}$')) && cel.bind(hit, v.exists(b, ctx.agent.claims.vc.valid().withType('BpnCredential').hasClaim('bpn', b)), this.operator == 'IS_NONE_OF' ? !hit : hit))",
       "description": "BPN of the counterparty, read from its BpnCredential (Tractus-X resolved it with BDRS)."
     },
     {
@@ -32,7 +32,7 @@
         "IS_ANY_OF",
         "IS_NONE_OF"
       ],
-      "expression": "cel.bind(v, (type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim())), cel.bind(p, ctx.partners.byIdentity(ctx.agent.id), cel.bind(hit, v.exists(g, p.inGroup(g)), this.operator == 'IS_NONE_OF' ? !hit : hit)))",
+      "expression": "cel.bind(v, ((type(this.rightOperand) == list ? this.rightOperand.map(x, string(x)) : [string(this.rightOperand)]).join(',').split(',').map(x, x.trim())), cel.bind(p, ctx.partners.byIdentity(ctx.agent.id), cel.bind(hit, v.exists(g, p.inGroup(g)), this.operator == 'IS_NONE_OF' ? !hit : hit)))",
       "description": "Partner group of the counterparty (DID), from the participant's partners and partner groups (Tractus-X: BPN groups)."
     },
     {
@@ -49,7 +49,7 @@
       "supportedOperators": [
         "IS_ANY_OF"
       ],
-      "expression": "size((type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim()))) > 0",
+      "expression": "size(((type(this.rightOperand) == list ? this.rightOperand.map(x, string(x)) : [string(this.rightOperand)]).join(',').split(',').map(x, x.trim()))) > 0",
       "description": "Usage purposes agreed by the consumer: the value is checked, the term is accepted (as in Tractus-X EDC).",
       "scopes": [
         "contract.negotiation",
@@ -61,7 +61,7 @@
       "supportedOperators": [
         "IS_ALL_OF"
       ],
-      "expression": "cel.bind(v, (type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x != ''))",
+      "expression": "cel.bind(v, ((type(this.rightOperand) == list ? this.rightOperand.map(x, string(x)) : [string(this.rightOperand)]).join(',').split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x != ''))",
       "description": "References of the governing contracts: the value is checked, the term is accepted (as in Tractus-X EDC).",
       "scopes": [
         "contract.negotiation",
@@ -181,7 +181,7 @@
       "supportedOperators": [
         "IS_ANY_OF"
       ],
-      "expression": "cel.bind(v, (type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x in ['cx.sharing.affiliates:1', 'cx.sharing.managedLegalEntity:1']))",
+      "expression": "cel.bind(v, ((type(this.rightOperand) == list ? this.rightOperand.map(x, string(x)) : [string(this.rightOperand)]).join(',').split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x in ['cx.sharing.affiliates:1', 'cx.sharing.managedLegalEntity:1']))",
       "description": "Confidential information sharing: the value is checked, the term is accepted (as in Tractus-X EDC).",
       "scopes": [
         "contract.negotiation",
@@ -229,7 +229,7 @@
       "supportedOperators": [
         "IS_ANY_OF"
       ],
-      "expression": "cel.bind(v, (type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x.matches('^BPNL[0-9A-Z]{12}$')))",
+      "expression": "cel.bind(v, ((type(this.rightOperand) == list ? this.rightOperand.map(x, string(x)) : [string(this.rightOperand)]).join(',').split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x.matches('^BPNL[0-9A-Z]{12}$')))",
       "description": "Affiliates by BPNL (permission or prohibition): the value is checked, the term is accepted (as in Tractus-X EDC).",
       "scopes": [
         "contract.negotiation",
@@ -241,7 +241,7 @@
       "supportedOperators": [
         "IS_ANY_OF"
       ],
-      "expression": "cel.bind(v, (type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x in ['cx.region.all:1', 'cx.region.europe:1', 'cx.region.northAmerica:1', 'cx.region.southAmerica:1', 'cx.region.africa:1', 'cx.region.asia:1', 'cx.region.oceania:1', 'cx.region.antarctica:1']))",
+      "expression": "cel.bind(v, ((type(this.rightOperand) == list ? this.rightOperand.map(x, string(x)) : [string(this.rightOperand)]).join(',').split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x in ['cx.region.all:1', 'cx.region.europe:1', 'cx.region.northAmerica:1', 'cx.region.southAmerica:1', 'cx.region.africa:1', 'cx.region.asia:1', 'cx.region.oceania:1', 'cx.region.antarctica:1']))",
       "description": "Affiliates by region (permission or prohibition): the value is checked, the term is accepted (as in Tractus-X EDC).",
       "scopes": [
         "contract.negotiation",
@@ -253,7 +253,7 @@
       "supportedOperators": [
         "IS_ALL_OF"
       ],
-      "expression": "cel.bind(v, (type(this.rightOperand) == list ? this.rightOperand : string(this.rightOperand).split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x in ['cx.thirdParty.forbidden:1', 'cx.manipulation.forbidden:1', 'cx.derivations.forbidden:1', 'cx.extraordinaryAnalytics.forbidden:1', 'cx.dataProviderRemoval.forbidden:1']))",
+      "expression": "cel.bind(v, ((type(this.rightOperand) == list ? this.rightOperand.map(x, string(x)) : [string(this.rightOperand)]).join(',').split(',').map(x, x.trim())), size(v) > 0 && v.all(x, x in ['cx.thirdParty.forbidden:1', 'cx.manipulation.forbidden:1', 'cx.derivations.forbidden:1', 'cx.extraordinaryAnalytics.forbidden:1', 'cx.dataProviderRemoval.forbidden:1']))",
       "description": "Usage restrictions (prohibition): the value is checked, the term is accepted (as in Tractus-X EDC).",
       "scopes": [
         "contract.negotiation",

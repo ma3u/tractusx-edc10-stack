@@ -114,7 +114,8 @@ services:
       timeout: 3s
       retries: 60
 
-  # Started by dcp-tck.sh with `run`, once per test package. IdentityHub's own TCK tests pin 1.2.2 at v1.0.0-RC9.
+  # Started by dcp-tck.sh with `run`, once per test package. IdentityHub's own TCK tests pin 1.2.2 at v1.0.0
+  # (1.3.0: eclipse-edc/IdentityHub#1389).
   dcp-tck:
     image: eclipsedataspacetck/dcp-tck-runtime:${DCP_TCK_VERSION:-1.3.0}
     # published for linux/amd64 only; an arm64 Mac runs it emulated

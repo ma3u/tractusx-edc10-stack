@@ -25,6 +25,9 @@ It mirrors what Tractus-X EDC's `cx-policy` evaluates: the same left operands (n
 | `DataUsageEndDate`, `DataProvisioningEndDate`, `DataUsageEndDurationDays`, `DataProvisioningEndDurationDays` | `now` against the date, or against the agreement's signing day plus N days | transfer, policy monitor |
 
 A right operand list is accepted as a list, as a comma separated string, or (one element, compacted by JSON-LD) as a single string.
+Since EDC 1.0.0 the set operators (`isAnyOf`, `isAllOf`, `isNoneOf`, `isPartOf`) always bind the right operand as a list
+([#6355](https://github.com/eclipse-edc/Connector/pull/6355)), and a comma separated string arrives as a list of one
+string. So the expressions split every element of the list.
 
 Not covered: `Dismantler.activityType` and `Dismantler.allowedBrands`, the pre-2025 (`cx-policy-legacy`) vocabulary.
 
@@ -85,11 +88,11 @@ From the EDC team in [Connector discussion #6341]({D}):
 | Question | Answer | What it means here |
 |---|---|---|
 | Shape of a profile | Yes: dataspace settings as configuration, policies as CEL expressions. Dataspace profiles and DCP scopes can also be managed through Management API v5. | Keep the shape. `edc.iam.trustedissuer.cx.id` is probably redundant next to the profile's trusted issuer: to be removed after a test run. |
-| Seeding | A loader for CEL expressions from configuration is coming ([#6345](https://github.com/eclipse-edc/Connector/issues/6345)). Partners and partner groups stay a seed per participant. | Move `cx-policy.json` to configuration once #6345 lands; `seed.py` keeps partners and partner groups. |
+| Seeding | A loader for CEL expressions from configuration is coming ([#6345](https://github.com/eclipse-edc/Connector/issues/6345)). Partners and partner groups stay a seed per participant. | The loader is in 1.0.0 ([#6348](https://github.com/eclipse-edc/Connector/pull/6348)); moving `cx-policy.json` to configuration is not tried yet. `seed.py` keeps partners and partner groups. |
 | POLICY scopes on provider messages | By design. POLICY scopes are used for catalog, contract and transfer requests only; DEFAULT scopes must be the same in every participant. Docs: [eclipse-edc.github.io#280](https://github.com/eclipse-edc/eclipse-edc.github.io/pull/280). | All scopes stay DEFAULT. |
 | Extensions | Build your own image from the BOM; CFM can deploy it. No presentation cache or custom DID lookup is planned upstream. | The presentation cache and DID/BPN discovery need a Tractus-X image built from the BOM. |
-| Policy modelling | Right as modelled. The right operand of `isAnyOf`, `isAllOf`, `isNoneOf` and `isPartOf` will always be a list ([#6347](https://github.com/eclipse-edc/Connector/issues/6347)). | Drop the `type(this.rightOperand) == list ? … : …` part from the expressions after #6347. |
-| `/v5/celexpressions/test` | A bug in the request schema ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)); a PR is welcome. | Open for a contribution. |
+| Policy modelling | Right as modelled. The right operand of `isAnyOf`, `isAllOf`, `isNoneOf` and `isPartOf` will always be a list ([#6347](https://github.com/eclipse-edc/Connector/issues/6347)). In 1.0.0 ([#6355](https://github.com/eclipse-edc/Connector/pull/6355)). A comma separated string stays one element, so the expressions keep the split (Tractus-X policies use that form) and apply it to every element. Without that, 3 of the 45 cases failed on 1.0.0. |
+| `/v5/celexpressions/test` | A bug in the request schema ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)); a PR is welcome. | Fixed in 1.0.0: the endpoint takes a list. `seed.py test` sends lists as lists. |
 | Health 404, `web.http.protocol.virtual` | From the image build and configuration. | To report in eclipse-cfm/platform-images. |
 
 ## Not done
@@ -111,7 +114,7 @@ From the EDC team in [Connector discussion #6341]({D}):
   3. Trusted issuer: steps 2, 3 and 5 pass without `edc.iam.trustedissuer.cx.id`. If credentials are refused (untrusted issuer), put the line back and record that it is not redundant.
 
   Then: update the interop table above, and the comments in `profile.env`.
-- **After upstream's answers:** drop the list-or-string handling after #6347; load the CEL expressions from configuration after #6345; report the health 404 and the deprecated setting in eclipse-cfm/platform-images.
+- **After upstream's answers:** load the CEL expressions from configuration (#6345, in 1.0.0); report the health 404 and the deprecated setting in eclipse-cfm/platform-images.
 
 - **Token-checked data access:** `siglet-plain` points straight at the echo backend, because `tx-data-proxy` checks tokens for the Tractus-X provider only.
 - **TCKs:** the DSP, DCP and DPS TCKs against the image.

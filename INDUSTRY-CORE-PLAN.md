@@ -1,6 +1,6 @@
 # Plan: the Industry Core on Tractus-X EDC 1.0
 
-Goal: run the Industry Core tests against two Tractus-X EDC control planes on Eclipse EDC 1.0.0-RC9 (this stack),
+Goal: run the Industry Core tests against two Tractus-X EDC control planes on Eclipse EDC 1.0.0 (this stack; RC9 until 18 Dec),
 and run the same tests against the 0.12.3 umbrella. A test that passes on 0.12.3 and fails on 1.0 is then a migration
 finding, not a test or setup problem.
 
@@ -112,17 +112,17 @@ All rows were run again on the hardened stack after a full reset.
 
 | Component | In the stack | Notes |
 |---|---|---|
-| Tractus-X EDC control plane on EDC 1.0.0-RC9 | ✅ provider and consumer | Fork `ma3u/tractusx-edc`, branch `edc-1.0`; single participant runtime, Management API v4 |
-| IdentityHub 1.0.0-RC9 | ✅ | `runtimes/identity-hub` (upstream BOM + SQL + super-user seed); wallets, DIDs, STS |
-| IssuerService 1.0.0-RC9 | ✅ | `runtimes/issuerservice`; DCP issuance with database attestation, VCDM 2.0 |
-| Data plane | ✅ siglet 0.1.7 + `tx-data-proxy` | siglet issues tokens over Data Plane Signaling; the proxy serves pull data and moves push data. The Tractus-X data plane on the dataplane SDK (M4d) is not built yet |
+| Tractus-X EDC control plane on EDC 1.0.0 | ✅ provider and consumer | Fork `ma3u/tractusx-edc`, branch `edc-1.0.0` (`edc-1.0`: RC9); single participant runtime, Management API v4 |
+| IdentityHub 1.0.0 | ✅ | `runtimes/identity-hub` (upstream BOM + SQL + super-user seed); wallets, DIDs, STS |
+| IssuerService 1.0.0 | ✅ | `runtimes/issuerservice`; DCP issuance with database attestation, VCDM 2.0 |
+| Data plane | ✅ siglet 0.1.8 + `tx-data-proxy` | siglet issues tokens over Data Plane Signaling; the proxy serves pull data and moves push data. The Tractus-X data plane on the dataplane SDK (M4d) is not built yet |
 | BDRS | ✅ patched (EDC 0.18.2) | Not yet on EDC 1.0 (Phase 4) |
 | Digital Twin Registry, submodel server | ✅ | DTR 0.12.0 hardened; TestLab's submodel server |
 | Industry Core Hub | ✅ | backend on the `neptune` SDK (0.8.x line), released frontend; central discovery services mocked |
 | **Connector Fabric Manager (CFM)** | ❌ not installed | `eclipse-cfm/cfm` (v0.1.0, 24 Nov 2026) provisions *virtual* connectors and their components. This stack runs classic single participant runtimes (decision "target Management API v4"), so CFM is not needed here; it becomes relevant with the virtual connector and Management API v5 |
 | Virtual connector / Management API v5 | ❌ | v5 needs OAuth2 principals; TestLab/SDK target v4 |
 | **Dataspace Protocol TCK** (`eclipse-dataspacetck/dsp-tck`, v1.0.3) | ✅ 65/65 | Run by the fork's harness (`edc-tests/e2e/dsp-tck-tests`) against an embedded runtime of the fork's control plane with PostgreSQL, not against the stack's containers |
-| **Decentralized Claims Protocol TCK** (`eclipse-dataspacetck/dcp-tck`, v1.2.2) | ✅ verifier 22/22, credential service 54/54, issuer 41/41 | The fork's harness runs the verifier suite against the connector; `./dcp-tck.sh` runs the credential service and issuer suites against in-memory variants of the stack's IdentityHub and IssuerService (same BOMs, plus the hooks IdentityHub's own TCK tests install) |
+| **Decentralized Claims Protocol TCK** (`eclipse-dataspacetck/dcp-tck`, v1.3.0 and v1.2.2) | ✅ verifier 22/22 (1.2.2, RC9), credential service 54/54, issuer 41/41 (both versions, 1.0.0) | The fork's harness runs the verifier suite against the connector; `./dcp-tck.sh` runs the credential service and issuer suites against in-memory variants of the stack's IdentityHub and IssuerService (same BOMs, plus the hooks IdentityHub's own TCK tests install) |
 | Tractus-X TCKs via TestLab | ✅ | smoke suite, Tractus-X EDC E2E, CX-0126 |
 
 ## What "the whole Industry Core" means here

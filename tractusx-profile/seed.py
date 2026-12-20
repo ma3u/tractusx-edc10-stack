@@ -84,10 +84,9 @@ def test():
 
     for c in cases["cases"]:
         e = by_term[c["term"]]
-        # the test endpoint's schema takes the right operand as a string only: lists go comma separated (the form
-        # Tractus-X EDC also accepts), numbers as their string. The list form itself is covered by the stack's gate.
+        # lists go as lists (the test endpoint takes them since EDC 1.0.0, Connector #6346), numbers as their string
         ro = c["rightOperand"]
-        ro = ",".join(ro) if isinstance(ro, list) else str(ro)
+        ro = ro if isinstance(ro, list) else str(ro)
         req = {"@context": CTX, "@type": "CelExpressionTestRequest", "leftOperand": ns + c["term"], "expression": e["expression"],
                "operator": c["operator"], "rightOperand": ro, "params": resolve(c.get("ctx", {}))}
         code, res = call("POST", "/v5/celexpressions/test", req)

@@ -24,7 +24,7 @@ The exercise's boxes on this stack:
 | Box of the handout | Exercise (ARENA2036 cloud) | This stack |
 |---|---|---|
 | B · Test Suite IDE | <https://test-suite-txcd.test.tractus-x.com>, the team's account | the TCK files in [`industry-core/`](../industry-core) and TestLab's examples, edited as YAML |
-| C · your connector, wallet, registry | `AI-Test-Dev-2` | Bob: provider connector (EDC 1.0.0-RC8), IdentityHub, DTR |
+| C · your connector, wallet, registry | `AI-Test-Dev-2` | Bob: provider connector (EDC 1.0.0), IdentityHub, DTR |
 | D · partner, the Test Suite engine | `AI-Test-Dev-1` | Alice: consumer connector; TestLab runs in a container on the stack's network |
 | M · your product | a WireMock of the product | the product itself: ICHub backend on `localhost:19800` |
 

@@ -1,12 +1,17 @@
 # Contribution plan: EDC 1.0 and Industry Core tests
 
-Status 18 Dec 2026. The work sits in public forks and repos of `ma3u`. From now on it goes upstream as a
+Status 20 Dec 2026. The work sits in public forks and repos of `ma3u`. From now on it goes upstream as a
 **Sopra Steria contribution** under Apache 2.0, see [Sopra Steria as the contributor](#sopra-steria-as-the-contributor).
 Upstream so far:
 
 - [bpn-did-resolution-service#560](https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560) (item 2)
-  is open; `eclipsefdn/eca` fails because the commits carry the private address. The branch is re-authored locally
-  with the Sopra Steria address and headers; the ECA on that address is signed (18 Dec).
+  is open and waits for review. Since 18 Dec its commits carry the Sopra Steria address and headers, and all checks
+  are green, `eclipsefdn/eca` included.
+- From the move to EDC 1.0.0 (19 Dec): IdentityHub's TCK tests fail with DCP TCK 1.3.0
+  ([IdentityHub#1388](https://github.com/eclipse-edc/IdentityHub/issues/1388), fix in
+  [IdentityHub#1389](https://github.com/eclipse-edc/IdentityHub/pull/1389), open, CI waits for a maintainer), and
+  DCP TCK 1.3.0 declares an unused Titanium JSON-LD 2.0.0 that breaks runtimes embedding the TCK
+  ([dcp-tck#257](https://github.com/eclipse-dataspacetck/dcp-tck/issues/257), open).
 - [tractusx-edc#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198) (item 24) was closed by Lars on
   18 Dec: [#3210](https://github.com/eclipse-tractusx/tractusx-edc/pull/3210) makes it obsolete, and he prefers to
   drop DSP 0.8 altogether ([#2840](https://github.com/eclipse-tractusx/tractusx-edc/issues/2840)).
@@ -64,22 +69,27 @@ of 7 Dec, Sopra Steria Open Source Policy sections 4.2 and 4.4). Agreed with the
 - **Cooperation:** Sopra Steria is interested in working with the community in funded projects, e.g. IPCEI-AI and
   Dataspace Hub Germany.
 
-State, 18 Dec:
+State, 20 Dec:
 
 | Step | State |
 |---|---|
-| Wave 1 branches re-authored and headers added (items 1–5, see [contrib/](contrib/README.md)) | done locally; old heads kept as `refs/backup/web-de/<branch>`; not pushed |
+| Wave 1 branches re-authored and headers added (items 1–5, see [contrib/](contrib/README.md)) | done; pushed to the forks (18 Dec), old heads kept locally as `refs/backup/web-de/<branch>` |
 | `matthias.buchhorn@sopra.com` on the Eclipse account, ECA valid, GitHub `ma3u` linked; the address verified on GitHub | done 18 Dec (ECA 3.1 valid until 18 Dec 2029) |
 | Approval by Sopra Steria Germany | given 18 Dec by Ganen Sethupathy (CTO Germany) |
 | Contribution request forms (OSPO) | open (Matthias) |
-| Push the rewritten branches, revalidate `eclipsefdn/eca` on #560 | next |
-| Wave 2: move the fork to the final EDC 1.0 release, then contribute | from the release (expected around Christmas) |
+| Push the rewritten branches, revalidate `eclipsefdn/eca` on #560 | done 18 Dec: all checks of #560 green |
+| Wave 2: move the fork to the final EDC 1.0 release, then contribute | EDC 1.0.0 released 18 Dec; fork and stack on 1.0.0 (branches `edc-1.0.0`), checks in [issue #2](https://github.com/ma3u/tractusx-edc10-stack/issues/2) |
 
-No further upstream PRs before a green ECA check on #560.
+The ECA check on #560 is green: wave 1 can go on (items 1, 3–8 are not opened yet).
 
 ## Evidence
 
-The full regression on the local stack (`edc-1.0-stack`, EDC 1.0.0-RC8) is green, and the same suites run in CI on every push (run #10 on 4 Dec: 512 passed, 0 failed, 1 skipped):
+**On the final EDC 1.0.0** (20 Dec, branch `edc-1.0.0`): `e2e.sh` 18 / 18; DCP TCK 1.3.0 and 1.2.2 against
+IdentityHub and IssuerService 95 / 95 each; DPS TCK 1.3.4 33 passed, 0 failed, 7 known siglet cases; the Tractus-X
+profile on the upstream image `ghcr.io/eclipse-edc/controlplane:1.0.0` 45 / 45 policy cases and the gate 11 / 11.
+TestLab, the Industry Core Hub and the Bruno collections are not re-run on 1.0.0 yet.
+
+The full regression on the local stack (`edc-1.0-stack`, EDC 1.0.0-RC8, 4 Dec) is green, and the same suites run in CI on every push (run #10 on 4 Dec: 512 passed, 0 failed, 1 skipped):
 
 | Suite | Result |
 |---|---|
@@ -113,12 +123,14 @@ Notes:
 - **Item 1** passes against the 0.12.3 umbrella and against EDC 1.0. It doesn't depend on the SDK work.
 - **Item 2** is backward compatible: the presentation format follows the data model version. Without it, no EDC 1.0 participant can use BDRS. That makes it the first building block of the migration.
 - **Items 3–5** come out of one local commit and are split by topic for review.
-- **Items 6–8:** search for duplicates first. Each issue needs the exact versions (IdentityHub and IssuerService 1.0.0-RC8; BDRS from the 0.7.0 line with the VCDM 2.0 fix), steps to reproduce from the Bruno requests, the expected and the actual result.
+- **Items 6–8:** search for duplicates first. Each issue needs the exact versions (reproduced on IdentityHub and IssuerService 1.0.0-RC8: reproduce again on 1.0.0 before opening; BDRS from the 0.7.0 line with the VCDM 2.0 fix), steps to reproduce from the Bruno requests, the expected and the actual result.
 
 ## Wave 2: the EDC 1.0 migration (agree first, then a PR series)
 
-**Timing:** the fork moves to the final Eclipse EDC 1.0 release first (expected around Christmas 2026), then the
-series below is offered. Nothing from the release candidates goes upstream.
+**Timing:** Eclipse EDC 1.0.0 was released on 18 Dec 2026. The fork moved to it on branch `edc-1.0.0` (two commits on
+top of `edc-1.0`: the version and the DCP TCK 1.3.0), and the series below is offered from that branch. Nothing from
+the release candidates goes upstream. What is verified on 1.0.0 and what is still open:
+[issue #2](https://github.com/ma3u/tractusx-edc10-stack/issues/2).
 
 **The maintainers' roadmap** (Lars Geyer-Blaumeiser, EDC workshop at the Community Days and mail of 7 Dec), and where
 our work fits:
@@ -136,7 +148,7 @@ groundwork for steps 1(d), 2 and 3, not as a finished migration.
 - **State of upstream Tractus-X EDC:** `eclipse-tractusx/tractusx-edc` main is on Eclipse EDC 0.18.2. Issue [#2933](https://github.com/eclipse-tractusx/tractusx-edc/issues/2933), the 0.18.2 integration, was closed on 1 Dec. No issue for EDC 1.0 exists yet.
 - **Related:** issue [#2839](https://github.com/eclipse-tractusx/tractusx-edc/issues/2839), "Adapt test cases to use management api v4" (open, assigned).
 - **Step 1:** open an issue or discussion in upstream Tractus-X EDC, "Migration to Eclipse EDC 1.0", that offers both routes below, with our fork and the profile as references.
-  - The fork is [ma3u/tractusx-edc `edc-1.0`](https://github.com/ma3u/tractusx-edc/tree/edc-1.0): 44 commits, 280 files, +7182 / −3061.
+  - The fork is [ma3u/tractusx-edc `edc-1.0.0`](https://github.com/ma3u/tractusx-edc/tree/edc-1.0.0): 47 commits, 286 files, +7358 / −3170.
   - It has passed all the suites above.
   - Ask for the target release, the owner, and whether a PR series is welcome.
 - **Step 2, route A:** if the maintainers choose the port, a series in this order. It follows the port branches, and each PR builds and tests on its own.
@@ -172,7 +184,8 @@ groundwork for steps 1(d), 2 and 3, not as a finished migration.
     ([#6345](https://github.com/eclipse-edc/Connector/issues/6345)); partners and partner groups stay a seed per participant.
   - What stays code (presentation cache, connector discovery, DID self-registration) goes into our own image built
     from the upstream BOM, which CFM can still deploy. Nothing like it is planned upstream.
-  - In this stack: participant `plain` on `eclipse-cfm/platform-images/controlplane`, 45 / 45 policy cases, gate 11 / 11.
+  - In this stack: participant `plain` on the upstream release image `ghcr.io/eclipse-edc/controlplane:1.0.0`
+    (before 20 Dec: `eclipse-cfm/platform-images/controlplane`), 45 / 45 policy cases, gate 11 / 11.
     Source: [tractusx-profile/](tractusx-profile/README.md).
 - Route B makes most of PRs 11 and 12 profile data instead of code. Which route, and which repository carries the
   profile, is the maintainers' decision.
@@ -182,14 +195,17 @@ groundwork for steps 1(d), 2 and 3, not as a finished migration.
 | 23 | The Tractus-X profile: `profile.env`, the CEL policy set (28 left operands), the partner seed | upstream Tractus-X: tractusx-edc, or a repository of its own | [tractusx-profile/](tractusx-profile/) | proposal in the step 1 issue | runs in this stack |
 | 24 | The token interceptor tells DSP 0.8 by the message, not by `/2025-1` in the URL, so any profile name works | tractusx-edc | ma3u/tractusx-edc `edc-1.0` (`63d0b64a`), on upstream `main` as `fix/token-interceptor-profile-name` | PR [#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198), closed | superseded by [#3210](https://github.com/eclipse-tractusx/tractusx-edc/pull/3210) and the DSP 0.8 removal ([#2840](https://github.com/eclipse-tractusx/tractusx-edc/issues/2840)); keep only in the fork |
 | 25 | An image with the remaining Tractus-X extensions, built from the upstream BOM | tractusx-edc | to build | PR after 23 | - |
-| 26 | `/v5/celexpressions/test` accepts any right operand, not only a string ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)) | upstream Eclipse EDC: Connector | - | PR, the maintainers welcome one | to decide |
+| 26 | `/v5/celexpressions/test` accepts any right operand, not only a string ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)) | upstream Eclipse EDC: Connector | - | - | fixed upstream in 1.0.0; `seed.py test` sends lists as lists |
 
 Follow-ups in the profile once upstream lands its part:
 
-- Drop the list-or-string handling in the CEL expressions after [#6347](https://github.com/eclipse-edc/Connector/issues/6347).
-- Load the CEL expressions from configuration after [#6345](https://github.com/eclipse-edc/Connector/issues/6345).
-- Rename the profile after item 24; remove the probably redundant `edc.iam.trustedissuer.cx.id`; move from
-  `web.http.protocol.virtual` to `edc.dsp.callback.virtual`. Each needs a test run of the gate.
+- [#6347](https://github.com/eclipse-edc/Connector/issues/6347) is in 1.0.0: set operators bind the right operand as a
+  list. A comma separated string stays one element, so the CEL expressions keep the split and apply it to every element
+  (done 20 Dec; 3 of the 45 cases failed before).
+- Load the CEL expressions from configuration: [#6345](https://github.com/eclipse-edc/Connector/issues/6345) is in
+  1.0.0, not tried yet.
+- Rename the profile after item 24; remove the probably redundant `edc.iam.trustedissuer.cx.id`. Each needs a test run
+  of the gate. (`edc.dsp.callback.virtual` replaces `web.http.protocol.virtual`: done.)
 
 ## Wave 3: depends on wave 2
 

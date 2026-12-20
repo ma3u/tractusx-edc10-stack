@@ -10,8 +10,8 @@
 #
 #  SPDX-License-Identifier: Apache-2.0
 #
-# Runs the official Data Plane Signaling TCK (https://github.com/eclipse-dataspacetck/dps-tck, the release EDC
-# 1.0.0-RC9 pins) against this stack's data planes. The TCK plays the control plane: it sends the signaling messages
+# Runs the official Data Plane Signaling TCK (https://github.com/eclipse-dataspacetck/dps-tck, 1.3.4 by
+# default; EDC 1.0.0 pins 1.3.3) against this stack's data planes. The TCK plays the control plane: it sends the signaling messages
 # and takes the data planes' callbacks. Needs the running stack (./stack.sh up): the siglets use its vault.
 #
 #   siglet-provider, siglet-consumer   dataplane.pull, transfer type HttpData-PULL (the stack's siglets as they run)

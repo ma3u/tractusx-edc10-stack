@@ -222,7 +222,7 @@ register_dataplane() { # ctx
 
 up() {
   [ -f runtimes/identity-hub/build/libs/identity-hub.jar ] || (cd runtimes && ./gradlew -q shadowJar)
-  [ -f jars/edc-runtime-memory.jar ] || fail "copy edc-runtime-memory.jar of the edc-1.0 branch to jars/"
+  [ -f jars/edc-runtime-memory.jar ] || fail "copy edc-runtime-memory.jar of the edc-1.0.0 branch to jars/"
   log "infrastructure"
   $DC up -d >/dev/null
   wait_healthy postgres identityhub issuerservice bdrs

@@ -108,6 +108,10 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
   the flag. TCK 1.3.0 also delivers
   VC 2.0 JOSE credentials by default (1.2.2: VC 1.1 JWT), and IdentityHub stores a credential only in a format that
   was requested: the TCK hooks request both. DCP TCK 1.3.0 and 1.2.2: 95/95.
+- **Policies:** set operators (`isAnyOf`, `isAllOf`, `isNoneOf`, `isPartOf`) bind the right operand as a list
+  ([#6355](https://github.com/eclipse-edc/Connector/pull/6355)); a comma separated string, the form Tractus-X policies
+  use, arrives as a list of one string. The CEL expressions of the Tractus-X profile split every element now: plain on
+  the upstream image `ghcr.io/eclipse-edc/controlplane:1.0.0` passes the 45 policy cases and the gate (11/11).
 - **Data planes:** the connector ships no data plane framework any more (`data-plane-*` ends at 0.18.2); data planes
   are separate Data Plane Signaling services, built with the Eclipse Dataplane Core SDKs (siglet: Rust SDK; the Azure
   data plane: Java SDK). See [docs/azure-dataplane-on-edc10.md](docs/azure-dataplane-on-edc10.md).
