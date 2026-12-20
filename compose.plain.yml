@@ -84,10 +84,9 @@ services:
       - "127.0.0.1:49180:8080" # health
       - "127.0.0.1:49181:8081" # Management API v5
       - "127.0.0.1:49182:8082" # DSP
-    # the image's own HEALTHCHECK calls /api/check/health, which answers 404 with edc.feature.persistence=postgres
-    # (image of 2026-12-07); readiness, liveness and startup answer
+    # The image's own HEALTHCHECK uses wget (the image has no curl) on port 8181 by default; this runtime listens on 8080.
     healthcheck:
-      test: ["CMD-SHELL", "curl --fail -s -o /dev/null http://localhost:8080/api/check/readiness"]
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/api/check/health || exit 1"]
       interval: 5s
       retries: 40
     depends_on:

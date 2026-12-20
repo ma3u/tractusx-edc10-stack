@@ -1,6 +1,6 @@
 # Tractus-X profile for the upstream EDC 1.0 control plane
 
-What Tractus-X EDC added for Catena-X, as configuration and a policy seed. With it, a Catena-X connector needs no Tractus-X EDC code: the upstream image `ghcr.io/eclipse-cfm/platform-images/controlplane` (EDC 1.0, one image for all deployments, features selected by configuration) plus this profile. Plan and background: ma3u/tractusx-edc10-stack#1. The EDC team confirmed on 9 December 2026 that this is the intended shape of a profile ([Connector discussion #6341](https://github.com/eclipse-edc/Connector/discussions/6341); see "Upstream's answers" below).
+What Tractus-X EDC added for Catena-X, as configuration and a policy seed. With it, a Catena-X connector needs no Tractus-X EDC code: the upstream release image `ghcr.io/eclipse-edc/controlplane:1.0.0` (EDC 1.0.0, one image for all deployments, features selected by configuration) plus this profile. Plan and background: ma3u/tractusx-edc10-stack#1. The EDC team confirmed on 9 December 2026 that this is the intended shape of a profile ([Connector discussion #6341](https://github.com/eclipse-edc/Connector/discussions/6341); see "Upstream's answers" below).
 
 The profile has two halves, because upstream loads only one of them from configuration:
 
@@ -40,7 +40,7 @@ Not covered: `Dismantler.activityType` and `Dismantler.allowedBrands`, the pre-2
 - siglet as data plane;
 - a local OAuth2 issuer for Management API v5 (`tools/mgmt-token.py`, JWKS served by `plain-jwks`).
 
-Images are pinned by digest (build of 2026-12-07, EDC `1.0.0-SNAPSHOT`).
+Images: `ghcr.io/eclipse-edc/controlplane:1.0.0` and `controlplane-migrations:1.0.0`, the EDC 1.0.0 release of 18 December 2026 (until 20 December the `eclipse-cfm/platform-images` build of EDC `1.0.0-SNAPSHOT`). `PLAIN_IMAGE` and `PLAIN_MIGRATIONS_IMAGE` override them.
 
 ```bash
 ./stack.sh up        # the Tractus-X EDC 1.0 stack
@@ -75,7 +75,7 @@ The stack's own `e2e.sh` stays at 18 of 18 with plain running.
 
 ## Upstream observations (image of 2026-12-07)
 
-- With `edc.feature.persistence=postgres`, `/api/check/health` answers 404, so the image's own HEALTHCHECK reports unhealthy. Readiness, liveness and startup answer 200. Compose checks readiness instead.
+- On the image build of 7 December, `/api/check/health` answered 404 with `edc.feature.persistence=postgres`. The EDC 1.0.0 release image answers 200. Its own HEALTHCHECK uses `wget` on port 8181 by default; Compose checks port 8080.
 - `web.http.protocol.virtual` is deprecated in favour of `edc.dsp.callback.virtual`; the setting still works.
 - The image starts an OpenTelemetry agent; `OTEL_*_EXPORTER=none` without a collector.
 - `POST /v5/celexpressions/test` takes the right operand as a string only.
@@ -93,7 +93,7 @@ From the EDC team in [Connector discussion #6341]({D}):
 | Extensions | Build your own image from the BOM; CFM can deploy it. No presentation cache or custom DID lookup is planned upstream. | The presentation cache and DID/BPN discovery need a Tractus-X image built from the BOM. |
 | Policy modelling | Right as modelled. The right operand of `isAnyOf`, `isAllOf`, `isNoneOf` and `isPartOf` will always be a list ([#6347](https://github.com/eclipse-edc/Connector/issues/6347)). In 1.0.0 ([#6355](https://github.com/eclipse-edc/Connector/pull/6355)). A comma separated string stays one element, so the expressions keep the split (Tractus-X policies use that form) and apply it to every element. Without that, 3 of the 45 cases failed on 1.0.0. |
 | `/v5/celexpressions/test` | A bug in the request schema ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)); a PR is welcome. | Fixed in 1.0.0: the endpoint takes a list. `seed.py test` sends lists as lists. |
-| Health 404, `web.http.protocol.virtual` | From the image build and configuration. | To report in eclipse-cfm/platform-images. |
+| Health 404, `web.http.protocol.virtual` | From the image build of 7 December; both gone in the EDC 1.0.0 release image. | Nothing to report. The image has no `curl`, so the stack checks health with `wget`. |
 
 ## Not done
 
@@ -114,7 +114,7 @@ From the EDC team in [Connector discussion #6341]({D}):
   3. Trusted issuer: steps 2, 3 and 5 pass without `edc.iam.trustedissuer.cx.id`. If credentials are refused (untrusted issuer), put the line back and record that it is not redundant.
 
   Then: update the interop table above, and the comments in `profile.env`.
-- **After upstream's answers:** load the CEL expressions from configuration (#6345, in 1.0.0); report the health 404 and the deprecated setting in eclipse-cfm/platform-images.
+- **After upstream's answers:** load the CEL expressions from configuration (#6345, in 1.0.0); the health 404 and the deprecated setting are gone in the EDC 1.0.0 release image.
 
 - **Token-checked data access:** `siglet-plain` points straight at the echo backend, because `tx-data-proxy` checks tokens for the Tractus-X provider only.
 - **TCKs:** the DSP, DCP and DPS TCKs against the image.

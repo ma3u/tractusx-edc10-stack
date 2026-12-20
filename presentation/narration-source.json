@@ -424,7 +424,7 @@
      "frag": 2
     },
     {
-     "text": "Then it runs every suite: the data exchange, TestLab, the hub journey, and the three Bruno collections.",
+     "text": "Then it runs every suite: the data exchange, TestLab, the signaling TCK, the hub journey, and the three Bruno collections.",
      "frag": 3
     },
     {
@@ -436,7 +436,7 @@
      "frag": 5
     },
     {
-     "text": "Run 10, today: 512 passed, none failed, in 11 minutes.",
+     "text": "Run 37, on EDC 1.0.0: 544 passed, in 14 minutes. The one red test is the connector negotiating with itself, item 27 of my plan.",
      "frag": 6
     }
    ]

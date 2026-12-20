@@ -2076,25 +2076,25 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
 
         <!-- Tractus-X EDC on 1.0: every suite in GitHub Actions -->
         <section data-id-slide="tx-ci">
-          <p class="eyebrow">GITHUB ACTIONS · MA3U/TRACTUSX-EDC10-STACK · ON EVERY PUSH</p>
+          <p class="eyebrow">GITHUB ACTIONS · MA3U/TRACTUSX-EDC10-STACK · RUN #37, 20 DECEMBER 2026 · EDC 1.0.0</p>
           <h2 class="h2">Every push builds the stack and runs every suite</h2>
           <div class="row body" style="gap: 44px; margin-top: 34px; align-items: flex-start">
             <ol style="flex: 0.9; font-size: 25px; line-height: 1.35; margin: 0; padding-left: 1.2em">
               <li class="fragment"><b>Build</b> the Tractus-X EDC 1.0 fork, BDRS and IdentityHub from their public branches, on the runner.</li>
               <li class="fragment"><b>Start from empty volumes:</b> onboard Bob, Alice and Charlie, issue their credentials, register their BPNs.</li>
-              <li class="fragment"><b>Run every suite:</b> the data exchange, TestLab (E2E TCK, smoke, CX-0126), the ICHub journey and its MCP add-on, the three Bruno collections.</li>
+              <li class="fragment"><b>Run every suite:</b> the data exchange, TestLab (E2E TCK, smoke, CX-0126), the Data Plane Signaling TCK, the ICHub journey and its MCP add-on, the three Bruno collections.</li>
               <li class="fragment"><b>One table on the Summary page,</b> every test listed below it; the logs keep their colours, as on the CLI.</li>
               <li class="fragment"><b>The workshop's Hello World TCK</b> in a second job: green, then red on purpose.</li>
             </ol>
             <div style="flex: 1.1" class="fragment">
-              <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47776955144" target="_blank" rel="noopener"><img src="img/ci-summary.jpg" alt="The Summary page of run 13: nine suites, all green. Data exchange 18, TestLab E2E TCK 4, connector-dtr-smoke 17 and 1 skipped, CX-0126 11, ICHub journey 10, ICHub MCP 1, Bruno data exchange 41, Industry Core 330, onboarding 80" style="width: 100%; border-radius: 14px; border: 1px solid var(--rule); display: block" /></a>
+              <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/50606101762" target="_blank" rel="noopener"><img src="img/ci-summary.jpg" alt="The Summary page of run 37 on EDC 1.0.0: data exchange 18, TestLab E2E TCK 4, connector-dtr-smoke 16 passed, 1 failed and 1 skipped, CX-0126 11, Data Plane Signaling TCK 33 and 7 known, ICHub journey 10, ICHub MCP 1, Bruno data exchange 41, Industry Core 330, onboarding 80" style="width: 100%; border-radius: 14px; border: 1px solid var(--rule); display: block" /></a>
               <p style="font-size: 23px; color: var(--body); margin-top: 16px">
-                <b style="color: var(--ok)">512 passed, 0 failed, 1 skipped</b> · 14 min 36 s · run #13, 7 December
+                <b style="color: var(--ok)">544 passed</b>, <b style="color: var(--amber)">1 failed</b> (the connector negotiating with itself), 8 skipped · 14 min 10 s
               </p>
             </div>
           </div>
           <p class="foot">
-            <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47776955144" target="_blank" rel="noopener">run #13</a>
+            <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/50606101762" target="_blank" rel="noopener">run #37</a>
             ·
             <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/.github/workflows/stack-tests.yml" target="_blank" rel="noopener">stack-tests.yml</a>
             ·
@@ -2106,7 +2106,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           <aside class="notes">
             [1:00] What runs on my laptop runs in GitHub Actions on every push: the whole stack is built
             from the public branches, started from empty volumes, and every suite runs against it.
-            Fifteen minutes, 512 tests, one table on the Summary page. The second job is the workshop's
+            Fourteen minutes, 545 tests, one table on the Summary page; the one red test is the reflexive negotiation, item 27 of my plan. The second job is the workshop's
             Hello World: green, and then red on purpose, because a test that never failed proves nothing.
           </aside>
         </section>
