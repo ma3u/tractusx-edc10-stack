@@ -196,6 +196,15 @@
       table.cmp td.new {
         width: 31%;
       }
+      table.cmp.gate td.new {
+        width: 22%;
+      }
+      table.cmp.gate {
+        border-spacing: 0 5px;
+      }
+      table.cmp.gate td {
+        padding: 8px 14px;
+      }
       table.cmp td.todo {
         color: var(--ink);
         background: var(--card-2);
@@ -903,13 +912,13 @@
 
         <!-- 2 · where upstream stands -->
         <section data-id-slide="upstream">
-          <p class="eyebrow">WHERE UPSTREAM STANDS · 7 DECEMBER 2026</p>
-          <h2 class="h2">1.0 is a release candidate, and it is a different product</h2>
+          <p class="eyebrow">WHERE UPSTREAM STANDS · 20 DECEMBER 2026</p>
+          <h2 class="h2">1.0 is released, and it is a different product</h2>
           <div class="row body">
             <div class="card fragment" style="--c: var(--accent)">
               <span class="tag">RELEASE</span>
               <p>
-                <b>v1.0.0-RC9</b>, 2026-12-03. No final date. RC6 to RC8 came within ten days, RC9 two weeks later.
+                <b>v1.0.0</b>, 2026-12-18, after nine release candidates. RC6 to RC8 came within ten days, RC9 on 3 December.
               </p>
               <p>0.18 gets backports only now and then (v0.18.2: one fix). 1.0 is not an LTS release.</p>
             </div>
@@ -931,14 +940,14 @@
             </div>
             <div class="card fragment" style="--c: var(--ok)">
               <span class="tag">TCKs</span>
-              <p>dsp-tck 1.0.3, dcp-tck 1.2.2, dps-tck 1.3.3 (pinned by RC9).</p>
-              <p>Our RC9 control plane: <b>dsp-tck 65, dcp-tck 22, dps-tck 11 passed, 0 failed</b>. siglet 0.1.7: 8 of 22 pull cases, 4 failures a siglet bug.</p>
+              <p>dsp-tck 1.0.3, dcp-tck 1.2.2, dps-tck 1.3.3 (pinned by 1.0.0, as by RC9).</p>
+              <p>On 1.0.0: IdentityHub and IssuerService <b>dcp-tck 95 of 95</b>; our data planes dps-tck 1.3.4, 33 passed, 0 failed, 7 known siglet cases. Our control plane on RC9: dsp-tck 65 of 65.</p>
             </div>
           </div>
           <p class="foot">
             Sources:
-            <a href="https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0-RC9" target="_blank" rel="noopener"
-              >Connector v1.0.0-RC9</a
+            <a href="https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0" target="_blank" rel="noopener"
+              >Connector v1.0.0</a
             >
             ·
             <a href="https://eclipse-edc.github.io/blog/2026/03/06/the-path-to-version-1-for-the-eclipse-dataspace-components/" target="_blank" rel="noopener"
@@ -1675,21 +1684,22 @@
 
         <!-- what this means for Tractus-X EDC -->
         <section data-id-slide="tractus-x">
-          <p class="eyebrow">WHAT THIS MEANS FOR TRACTUS-X EDC · 7 DECEMBER 2026</p>
-          <h2 class="h2">Main is on 0.18.2. 1.0 is the next step, and it runs.</h2>
+          <p class="eyebrow">WHAT THIS MEANS FOR TRACTUS-X EDC · 20 DECEMBER 2026</p>
+          <h2 class="h2">On EDC 1.0, Tractus-X EDC becomes a profile</h2>
           <p class="stand">
-            Tractus-X EDC <b>0.12.3</b> (2026-11-13) builds on EDC <b>0.17.0</b>. Main moved to EDC
-            <b>0.18.2</b> on 1 December (#2933, closed); there is no 1.0 issue yet. We ported a fork to
-            <b>1.0.0-RC8</b> to find out what it takes, and moved it to <b>RC9</b> on 7 December.
+            Tractus-X EDC <b>0.13.0</b> builds on EDC <b>0.17.0</b>, the 0.12 line (0.12.4, 18 December) on EDC
+            <b>0.15.1</b>. Tractus-X EDC main moved to EDC <b>0.18.2</b> on 1 December; there is no EDC 1.0 issue
+            yet. We ported a Tractus-X EDC fork to EDC 1.0 to find out what breaks: RC8, RC9, and <b>EDC 1.0.0</b>
+            on 19 December.
           </p>
           <div class="row body">
+            <div class="card fragment" style="--c: var(--accent)">
+              <span class="tag">THE PROFILE</span>
+              <p><b>The biggest change.</b> No Tractus-X EDC release on EDC 1.0: the upstream EDC image, plus the Tractus-X profile as configuration, CEL policies and a partner seed.</p>
+            </div>
             <div class="card fragment" style="--c: var(--ok)">
               <span class="tag">SKIP AHEAD</span>
-              <p>0.18.2 is the bridge, and it gets a fix now and then. 1.0 is a different product: start the port now, on the RC.</p>
-            </div>
-            <div class="card fragment" style="--c: var(--accent)">
-              <span class="tag">EXTENSIONS</span>
-              <p>Catena-X scopes mapped to DCP scopes, BPN lists as right operands, the EDR read from your own data plane. Done on the fork: next slides.</p>
+              <p>EDC 0.18.2 is the bridge, and it gets a fix now and then. EDC 1.0.0 is out: start now, with the profile.</p>
             </div>
             <div class="card fragment" style="--c: var(--amber)">
               <span class="tag">YOUR APPS</span>
@@ -1701,9 +1711,13 @@
             </div>
           </div>
           <p class="foot">
-            <a href="https://github.com/eclipse-tractusx/tractusx-edc/releases/tag/0.12.3" target="_blank" rel="noopener">tractusx-edc 0.12.3</a>
+            <a href="https://github.com/eclipse-tractusx/tractusx-edc/releases/tag/0.13.0" target="_blank" rel="noopener">tractusx-edc 0.13.0</a>
             ·
-            <a href="https://github.com/eclipse-tractusx/tractusx-edc/issues/2933" target="_blank" rel="noopener">tractusx-edc#2933 (closed 1 Dec)</a>
+            <a href="https://github.com/eclipse-tractusx/tractusx-edc/releases/tag/0.12.4" target="_blank" rel="noopener">0.12.4</a>
+            ·
+            <a href="https://github.com/eclipse-tractusx/tractusx-edc/issues/2933" target="_blank" rel="noopener">tractusx-edc#2933 (main on EDC 0.18.2)</a>
+            ·
+            <a href="https://github.com/eclipse-edc/Connector/discussions/6341" target="_blank" rel="noopener">Connector discussion #6341</a>
             ·
             <a href="https://eclipse-edc.github.io/blog/2026/03/06/the-path-to-version-1-for-the-eclipse-dataspace-components/" target="_blank" rel="noopener">The path to version 1</a>
           </p>
@@ -1719,17 +1733,17 @@
 
         <!-- Tractus-X EDC on 1.0: the port -->
         <section id="tractus-x-edc10" data-id-slide="tx-port">
-          <p class="eyebrow">TRACTUS-X EDC ON 1.0.0-RC9 · A FORK, NOT A RELEASE</p>
+          <p class="eyebrow">TRACTUS-X EDC ON EDC 1.0.0 · A FORK TO TEST AGAINST, NOT A RELEASE</p>
           <h2 class="h2">We ported Tractus-X EDC to 1.0 and ran the Industry Core on it</h2>
           <p class="stand">
-            <code>ma3u/tractusx-edc</code>, branch <code>edc-1.0</code>: <b>45 commits, 284 files</b>,
-            +7,216 / −3,066. Three connectors for Bob, Alice and Charlie, IdentityHub and IssuerService
-            1.0.0-RC9, BDRS, a Digital Twin Registry and the Industry Core Hub, on one laptop.
+            <code>ma3u/tractusx-edc</code>, branch <code>edc-1.0.0</code>: <b>50 commits, 292 files</b>,
+            +7,727 / −3,170. Three connectors for Bob, Alice and Charlie, IdentityHub and IssuerService
+            1.0.0, BDRS, a Digital Twin Registry and the Industry Core Hub, on one laptop.
           </p>
           <div class="row body">
             <div class="card fragment" style="--c: var(--accent)">
               <span class="tag">RUNTIME</span>
-              <p>Single participant runtime on the 1.0 base. Management API v4 with an API key.</p>
+              <p>Single participant runtime on the 1.0 base, on PostgreSQL and HashiCorp Vault. Management API v4 with an API key.</p>
               <p>DSP 2025-1, and DSP 0.8 backported onto the 1.0 dsp-lib. Jackson 3.</p>
             </div>
             <div class="card fragment" style="--c: var(--l2)">
@@ -1749,7 +1763,7 @@
             </div>
           </div>
           <p class="foot">
-            <a href="https://github.com/ma3u/tractusx-edc/tree/edc-1.0" target="_blank" rel="noopener">ma3u/tractusx-edc edc-1.0</a>
+            <a href="https://github.com/ma3u/tractusx-edc/tree/edc-1.0.0" target="_blank" rel="noopener">ma3u/tractusx-edc edc-1.0.0</a>
             ·
             <a href="https://github.com/ma3u/tractusx-edc10-stack" target="_blank" rel="noopener">ma3u/tractusx-edc10-stack</a>
             ·
@@ -1766,13 +1780,14 @@
 
         <!-- Tractus-X EDC on 1.0: the gate -->
         <section data-id-slide="tx-results">
-          <p class="eyebrow">THE GATE · 7 DECEMBER 2026 · FROM EMPTY VOLUMES, ON THE LAPTOP AND IN CI</p>
-          <h2 class="h2">Every suite green on RC9</h2>
-          <table class="cmp body" style="font-size: 21px">
+          <p class="eyebrow">THE GATE · FROM EMPTY VOLUMES · EDC 1.0.0 WITH POSTGRESQL AND VAULT</p>
+          <h2 class="h2">Green on EDC RC9 and EDC 1.0.0, but one test</h2>
+          <table class="cmp body gate" style="font-size: 19px">
             <thead>
               <tr>
                 <th>SUITE</th>
-                <th>RESULT</th>
+                <th>EDC RC9 · 7 DEC</th>
+                <th>EDC 1.0.0 · 20 DEC</th>
                 <th>WHAT IT CHECKS</th>
               </tr>
             </thead>
@@ -1780,49 +1795,56 @@
               <tr class="fragment">
                 <td>E2E</td>
                 <td class="new" style="color: var(--ok)">18 / 18</td>
+                <td class="new" style="color: var(--ok)">18 / 18</td>
                 <td class="todo">Offer, catalog, negotiation, transfer, EDR, data, refusals, <code>POST /v4/edrs</code></td>
               </tr>
               <tr class="fragment">
                 <td>TestLab</td>
                 <td class="new" style="color: var(--ok)">4 / 4 · 17 passed, 1 skipped · CX-0126 11 / 11</td>
-                <td class="todo">Tractus-X EDC E2E TCK; connector-dtr-smoke; part type twin, PartTypeInformation, TC-17, BOM as planned, CX-0127 serialized parts</td>
+                <td class="new" style="color: var(--amber)">4 / 4 · 16 passed, 1 failed, 1 skipped · CX-0126 11 / 11</td>
+                <td class="todo">Tractus-X EDC E2E TCK; connector-dtr-smoke; part type twin, TC-17, BOM as planned, CX-0127</td>
               </tr>
               <tr class="fragment">
                 <td>ICHub</td>
+                <td class="new" style="color: var(--ok)">10 / 10 checks</td>
                 <td class="new" style="color: var(--ok)">10 / 10 checks</td>
                 <td class="todo">Share a part type through ICHub, then discover and read it as a partner, over EDC 1.0</td>
               </tr>
               <tr class="fragment">
                 <td>DSP 1.0.3 · DPS 1.3.3</td>
                 <td class="new" style="color: var(--ok)">65 / 65 · 11 / 11 · 12 / 12</td>
-                <td class="todo">Our control plane on RC9, DSP and signaling; tx-data-proxy (push)</td>
+                <td class="new" style="color: var(--muted)">DSP not yet · DPS 1.3.4: 33 passed, 7 known siglet cases</td>
+                <td class="todo">Our control plane, DSP and signaling; siglet and tx-data-proxy (push)</td>
               </tr>
               <tr class="fragment">
                 <td>DCP TCK 1.2.2</td>
                 <td class="new" style="color: var(--ok)">22 / 22 · 19 / 19 · 35 / 35 · 41 / 41</td>
-                <td class="todo">Our control plane as verifier; IdentityHub and IssuerService 1.0.0-RC9</td>
+                <td class="new" style="color: var(--muted)">not yet · 19 / 19 · 35 / 35 · 41 / 41</td>
+                <td class="todo">Our control plane as verifier; IdentityHub and IssuerService</td>
               </tr>
               <tr class="fragment">
                 <td>Bruno: Industry Core</td>
                 <td class="new" style="color: var(--ok)">148 requests · 330 / 330 tests</td>
-                <td class="todo">Part type twin provided and consumed, 8 refusals, a partner without released ids, BOM as planned (CX-0126), serialized parts and BOM as built (CX-0127), the negotiation step by step, the registry API, Unique ID Push</td>
+                <td class="new" style="color: var(--muted)">not yet</td>
+                <td class="todo">Part type twin, 8 refusals, BOM as planned (CX-0126), serialized parts and BOM as built (CX-0127), registry API, Unique ID Push</td>
               </tr>
               <tr class="fragment">
                 <td>Bruno: exchange, identity</td>
                 <td class="new" style="color: var(--ok)">51 requests · 121 / 121 tests</td>
-                <td class="todo">Catalog, negotiation, EDR, pull and push; IdentityHub, IssuerService and BDRS, onboarding a new participant</td>
+                <td class="new" style="color: var(--muted)">not yet</td>
+                <td class="todo">Catalog, negotiation, EDR, pull and push; onboarding with IdentityHub, IssuerService and BDRS</td>
               </tr>
               <tr class="fragment">
                 <td>Tractus-X profile</td>
+                <td class="new" style="color: var(--ok)">45 / 45 · 11 / 11</td>
                 <td class="new" style="color: var(--ok)">45 / 45 · 11 / 11</td>
                 <td class="todo">Upstream EDC 1.0 image + Tractus-X profile, beside the stack in every suite</td>
               </tr>
             </tbody>
           </table>
           <p class="stand fragment" style="font-size: 24px">
-            The same suites run in GitHub Actions on every push:
-            <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47776955144" target="_blank" rel="noopener">run #13</a>,
-            512 passed, 0 failed. SDK dialect: <code>neptune</code>.
+            The red test: a connector negotiating with itself, one agreement per participant context in SQL. CI on RC9:
+            <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47776955144" target="_blank" rel="noopener">run #13</a>, 512 passed.
           </p>
           <p class="foot">
             Bruno suites:
@@ -2188,9 +2210,9 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
                 <td class="todo">DSP 0.8 backported onto the 1.0 <code>dsp-lib</code></td>
               </tr>
               <tr class="fragment">
-                <td class="new">SQL schema reworked (#6037, #6101, #6104); asset ids per participant context (#6055)</td>
+                <td class="new">SQL schema reworked (#6037, #6101, #6104); asset ids per participant context (#6055); 1.0.0: no schema bootstrapper (#6339), SQL stores and Vault only as selected features</td>
                 <td>Every table; Flyway migrations in <code>connector-migration</code></td>
-                <td class="todo">Schema migration to 1.0, single participant runtime</td>
+                <td class="todo">Schema migration to 1.0 (<code>V1_12_0</code> on 1.0.0), single participant runtime that selects the SQL and Vault features</td>
               </tr>
               <tr class="fragment">
                 <td class="new">Default OAuth STS removed (#6152); stricter VC and VP checks; native agreement retirement (#6068)</td>
@@ -2274,8 +2296,8 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
 
         <!-- Tractus-X profile: upstream image, no distribution -->
         <section data-id-slide="tx-profile">
-          <p class="eyebrow">THE EDC CORE TEAM'S ANSWER · TRIED ON 7 DECEMBER · CONFIRMED ON 9 DECEMBER 2026</p>
-          <h2 class="h2">No distribution: Tractus-X as a profile</h2>
+          <p class="eyebrow">THE BIGGEST CHANGE · CONFIRMED BY THE EDC CORE TEAM ON 9 DECEMBER · ON EDC 1.0.0 SINCE 20 DECEMBER</p>
+          <h2 class="h2">No Tractus-X EDC release: Tractus-X as a profile</h2>
           <p class="stand">
             Upstream ships one control plane image for all deployments, features chosen by configuration. A
             fourth participant, <b>plain</b> (BPNL…004), runs it next to our Tractus-X connectors, with the
@@ -2284,7 +2306,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           <div class="row body">
             <div class="card fragment" style="--c: var(--l2)">
               <span class="tag">IMAGE</span>
-              <p><code>eclipse-cfm/platform-images/controlplane</code>, EDC 1.0.0-SNAPSHOT, pinned by digest. PostgreSQL through its Flyway migration image, HashiCorp Vault, a siglet.</p>
+              <p><code>ghcr.io/eclipse-edc/controlplane:1.0.0</code>, the upstream release image (until 20 December the eclipse-cfm image, EDC 1.0.0-SNAPSHOT). PostgreSQL through its Flyway migration image, HashiCorp Vault, a siglet.</p>
             </div>
             <div class="card fragment" style="--c: var(--accent)">
               <span class="tag">CONFIGURATION</span>
@@ -2372,7 +2394,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
 
         <!-- Tractus-X EDC on 1.0: contribution waves -->
         <section data-id-slide="tx-waves">
-          <p class="eyebrow">HOW WE WOULD LIKE TO CONTRIBUTE · STATUS 9 DECEMBER 2026</p>
+          <p class="eyebrow">HOW WE WOULD LIKE TO CONTRIBUTE · STATUS 20 DECEMBER 2026</p>
           <h2 class="h2">Small PRs, one topic each, in four waves</h2>
           <div class="timeline" style="grid-template-columns: repeat(4, 1fr)">
             <div class="tl fragment" style="--c: var(--ok)">
@@ -2384,8 +2406,8 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             <div class="tl fragment" style="--c: var(--accent)">
               <div class="d">WAVE 2 · AFTER YOUR YES</div>
               <h3>The EDC 1.0 migration</h3>
-              An issue in tractusx-edc first, with two routes: the Tractus-X profile on the upstream image, confirmed by the EDC team, or eight PRs from our fork.
-              <div class="gate">profile: gate 11/11<br />fork: 44 commits</div>
+              An issue in tractusx-edc first: the Tractus-X profile on the upstream EDC image instead of a Tractus-X EDC release, confirmed by the EDC team. Our fork stays the test reference.
+              <div class="gate">profile on EDC 1.0.0:<br />45/45 policies, gate 11/11</div>
             </div>
             <div class="tl fragment" style="--c: var(--amber)">
               <div class="d">WAVE 3 · AFTER WAVE 2</div>
@@ -2440,7 +2462,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
                 <td style="width: 8%">2</td>
                 <td style="width: 27%">Downstream: <a href="https://github.com/eclipse-tractusx/tractusx-edc" target="_blank" rel="noopener">eclipse-tractusx/tractusx-edc</a></td>
                 <td>Tractus-X EDC on EDC 1.0: a PR series of eight</td>
-                <td class="todo" style="width: 34%"><a href="https://github.com/ma3u/tractusx-edc/tree/edc-1.0" target="_blank" rel="noopener">ma3u/tractusx-edc · edc-1.0</a></td>
+                <td class="todo" style="width: 34%"><a href="https://github.com/ma3u/tractusx-edc/tree/edc-1.0.0" target="_blank" rel="noopener">ma3u/tractusx-edc · edc-1.0.0</a></td>
               </tr>
               <tr class="fragment">
                 <td>1 · 3</td>
@@ -2487,20 +2509,20 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           <p class="eyebrow">FOR THE MAINTAINERS</p>
           <h2 class="h2">Six questions</h2>
           <ol class="body" style="font-size: 32px; line-height: 1.5">
-            <li class="fragment"><b>Owners for EDC 1.0 in tractusx-edc:</b> Lars, Mathias, Andrii, the GitHub contributors? Is there a plan, and is a PR series from our fork welcome?</li>
+            <li class="fragment"><b>Owners for EDC 1.0 in Tractus-X:</b> Lars, Mathias, Andrii, the GitHub contributors? Is there a plan, and a date?</li>
             <li class="fragment"><b>Reviewers</b> for tractusx-edc, the SDK and TestLab, and for the Industry Core tests?</li>
             <li class="fragment"><b>The Bruno collections:</b> which repository, and which format?</li>
             <li class="fragment"><b>The SDK dialect</b> for Management API v4: name and version line?</li>
             <li class="fragment"><b>The starter kit:</b> is an EDC 1.0 profile wanted?</li>
-            <li class="fragment"><b>The Tractus-X profile:</b> the EDC team confirmed its shape. Does it replace Tractus-X EDC on 1.0, which repository carries it, and who builds the image for what stays code?</li>
+            <li class="fragment"><b>The Tractus-X profile</b> instead of a Tractus-X EDC release on EDC 1.0: the EDC team confirmed its shape. Which repository carries it, and does what still needs code go upstream?</li>
           </ol>
           <aside class="notes">[open] Ask, then listen. The owners are the people who carry tractusx-edc on GitHub today: Lars Geyer-Blaumeiser (lgblaumeiser), Mathias Moser (matbmoser) and Andrii Yurkevych (AndrYurk). Write the answers into the contribution plan the same day.</aside>
         </section>
 
         <!-- 13 · start now or wait -->
         <section data-id-slide="when" data-visibility="hidden">
-          <p class="eyebrow">START NOW OR WAIT FOR 1.0.0 FINAL?</p>
-          <h2 class="h2">Start now. Go to production on the final release.</h2>
+          <p class="eyebrow">EDC 1.0.0 IS OUT · 18 DECEMBER 2026</p>
+          <h2 class="h2">Start now, on EDC 1.0.0 and the Tractus-X profile</h2>
           <div class="row body">
             <div class="card fragment" style="--c: var(--ok)">
               <span class="tag">EVERY ADOPTER</span>
@@ -2508,11 +2530,11 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             </div>
             <div class="card fragment" style="--c: var(--accent)">
               <span class="tag">DEMO, PILOT, TEST</span>
-              <p>Run the RC with test data and a seed-from-empty path. Re-run the gate on every RC; rebuild databases when the schema moves.</p>
+              <p>Run EDC 1.0.0 with test data and a seed-from-empty path. Re-run the gate on every patch release and every change of the profile.</p>
             </div>
             <div class="card fragment" style="--c: var(--amber)">
               <span class="tag">PRODUCTION</span>
-              <p>Prepare on the RC, cut over on 1.0.0 final, so cutover day is a version bump plus your gate. Keep 0.x databases and keys until the first stop and start passes.</p>
+              <p>Cut over on EDC 1.0.0: the upstream image, your profile, your gate. Keep 0.x databases and keys until the first stop and start passes.</p>
             </div>
             <div class="card fragment" style="--c: var(--l5)">
               <span class="tag">KUBERNETES</span>
@@ -2529,9 +2551,9 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
         <!-- 14 · checklist -->
         <section data-id-slide="checklist">
           <p class="eyebrow">YOUR CHECKLIST · CLICK TO TICK</p>
-          <h2 class="h2">Before you plan the cutover to Tractus-X EDC on 1.0</h2>
+          <h2 class="h2">Before you plan the cutover to EDC 1.0 with the Tractus-X profile</h2>
           <div class="check" id="checklist">
-            <label><input type="checkbox" /><span><b>Extensions</b> compile against the 1.0 SPI: no <code>data-plane-spi</code>, no EDR store, <code>DataAddress</code> moved, Jackson 3</span></label>
+            <label><input type="checkbox" /><span><b>The profile</b> instead of extensions: settings as configuration, policies as CEL, partners as a seed; own code compiles against the 1.0 SPI (no <code>data-plane-spi</code>, no EDR store, Jackson 3)</span></label>
             <label><input type="checkbox" /><span><b>Every API path</b> on Management API <code>v4</code> with an API key, no <code>/v3</code>: apps, the SDK, tests, Bruno</span></label>
             <label><input type="checkbox" /><span><b>Policies</b> pass the 1.0 validation: list right operands, no <code>@id</code>, <code>IS_PART_OF</code> for <code>IN</code></span></label>
             <label><input type="checkbox" /><span><b>A data plane</b> on DPS 1.0, registered with <code>profiles</code>, that sets <code>Edc-Bpn</code> for the registry</span></label>
@@ -2541,7 +2563,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             <label><input type="checkbox" /><span><b>Gate</b> from empty volumes, schema migrated: DSP and DCP TCK, TestLab CX-0126, the Industry Core suite</span></label>
           </div>
           <p class="score" id="check-score" aria-live="polite">0 of 8 ticked</p>
-          <aside class="notes">[1:00] The cutover for a Tractus-X EDC participant, in the order the port met it. Prepare on the RC, cut over on 1.0.0 final, keep the 0.x databases and keys until the first stop and start passes. Leave this up while taking questions.</aside>
+          <aside class="notes">[1:00] The cutover of a Tractus-X participant to EDC 1.0 with the profile, in the order the port met it. Cut over on EDC 1.0.0, keep the 0.x databases and keys until the first stop and start passes. Leave this up while taking questions.</aside>
         </section>
 
         <!-- 15 · questions -->
@@ -2549,12 +2571,12 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           <p class="eyebrow">YOUR TURN</p>
           <p class="big-q">
             What does EDC 1.0 break in your Tractus-X setup that is not on these slides? Who wants to
-            review the PR series?
+            review the Tractus-X profile?
           </p>
           <div class="close">
           <div class="links">
-            <a href="https://github.com/ma3u/tractusx-edc/tree/edc-1.0" target="_blank" rel="noopener"
-              >ma3u/tractusx-edc · edc-1.0<span>Tractus-X EDC on EDC 1.0.0-RC9, with the migration analysis</span></a
+            <a href="https://github.com/ma3u/tractusx-edc/tree/edc-1.0.0" target="_blank" rel="noopener"
+              >ma3u/tractusx-edc · edc-1.0.0<span>Tractus-X EDC on EDC 1.0.0, with the migration analysis</span></a
             >
             <a href="https://github.com/ma3u/tractusx-edc10-stack" target="_blank" rel="noopener"
               >ma3u/tractusx-edc10-stack<span>The stack, its CI, the contribution plan and this deck</span></a

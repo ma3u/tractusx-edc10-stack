@@ -15,6 +15,7 @@
   "0.x": "zero-x",
   "EDC 0.18.2": "E-D-C zero eighteen two",
   "0.18": "zero eighteen",
+  "1.0.0": "one point oh point oh",
   "1.0": "one point oh",
   "Edc-Bpn": "E-D-C B-P-N",
   "tractusx-edc": "Tractus-X E-D-C",
@@ -94,10 +95,10 @@
    "id": "upstream",
    "cues": [
     {
-     "text": "First, where upstream stands. 1.0 is a release candidate, and it is a different product."
+     "text": "First, where upstream stands. 1.0 is released, and it is a different product."
     },
     {
-     "text": "Release candidate 9 came out on 3 December. There is no final date yet, and 0.18 gets a backport only now and then.",
+     "text": "EDC 1.0.0 came out on 18 December, after nine release candidates. 0.18 gets a backport only now and then.",
      "frag": 1
     },
     {
@@ -109,7 +110,7 @@
      "frag": 3
     },
     {
-     "text": "And every protocol has its TCK. Our control plane passes all 65 tests of the DSP TCK and all 11 of the signaling TCK.",
+     "text": "And every protocol has its TCK. On 1.0.0, IdentityHub and IssuerService pass all 95 tests of the DCP TCK; on RC9, our control plane passed all 65 of the DSP TCK.",
      "frag": 4
     }
    ]
@@ -274,14 +275,14 @@
    "id": "tractus-x",
    "cues": [
     {
-     "text": "What does this mean for Tractus-X EDC? Main moved to EDC 0.18.2 on 1 December. That is the bridge. 1.0 is the next step, and it runs."
+     "text": "What does this mean for Tractus-X EDC? On EDC 1.0, Tractus-X EDC becomes a profile."
     },
     {
-     "text": "My advice: don't stay on 0.18 for long. 1.0 is a different product, so start the port now, on the release candidate.",
+     "text": "This is the biggest change. There is no Tractus-X EDC release on EDC 1.0: you run the upstream EDC image, and the Tractus-X profile adds configuration, CEL policies and a partner seed.",
      "frag": 1
     },
     {
-     "text": "The extensions are what we had to change: Catena-X scopes, lists of BPNs, and the EDR read from your own data plane.",
+     "text": "Tractus-X EDC main moved to EDC 0.18.2 on 1 December. That is the bridge. EDC 1.0.0 is out, so start now, with the profile.",
      "frag": 2
     },
     {
@@ -298,10 +299,10 @@
    "id": "tx-port",
    "cues": [
     {
-     "text": "So we ported Tractus-X EDC to 1.0. A fork with 45 commits, and on one laptop: connectors for Bob, Alice and Charlie, IdentityHub, BDRS, a twin registry and the Industry Core Hub."
+     "text": "To find out what breaks, we ported Tractus-X EDC to EDC 1.0. A fork with 50 commits, to test against, not to release. On one laptop: connectors for Bob, Alice and Charlie, IdentityHub, BDRS, a twin registry and the Industry Core Hub."
     },
     {
-     "text": "The runtime is the classic single participant one, so the Management API stays on v4 with an API key.",
+     "text": "The runtime is the classic single participant one, on PostgreSQL and Vault, so the Management API stays on v4 with an API key.",
      "frag": 1
     },
     {
@@ -322,42 +323,42 @@
    "id": "tx-results",
    "cues": [
     {
-     "text": "Then the gate, from empty volumes."
+     "text": "Then the gate, from empty volumes: on EDC release candidate 9, and on EDC 1.0.0 with PostgreSQL."
     },
     {
-     "text": "The data exchange: 18 of 18.",
+     "text": "The data exchange: 18 of 18, on both.",
      "frag": 1
     },
     {
-     "text": "TestLab: the Tractus-X EDC end-to-end TCK, the connector smoke test and the CX-0126 part type suite, all green.",
+     "text": "TestLab: the end-to-end TCK and the CX-0126 suite pass on both. One smoke test fails on 1.0.0.",
      "frag": 2
     },
     {
-     "text": "The Industry Core Hub journey: 10 of 10 checks.",
+     "text": "The Industry Core Hub journey: 10 of 10 checks, on both.",
      "frag": 3
     },
     {
-     "text": "Our control plane passes the Dataspace Protocol TCK, 65 of 65, and the signaling TCK.",
+     "text": "Our control plane passed the Dataspace Protocol TCK on release candidate 9; on 1.0.0 the signaling TCK passes, and the protocol TCK is still to run.",
      "frag": 4
     },
     {
-     "text": "The DCP TCK for IdentityHub and IssuerService.",
+     "text": "The DCP TCK for IdentityHub and IssuerService passes on both.",
      "frag": 5
     },
     {
-     "text": "In Bruno, the Industry Core suite: 148 requests, 330 tests.",
+     "text": "In Bruno, the Industry Core suite: 148 requests, 330 tests on release candidate 9.",
      "frag": 6
     },
     {
-     "text": "Data exchange and onboarding: 121 tests more.",
+     "text": "Data exchange and onboarding: 121 tests more. Both collections still have to run on 1.0.0.",
      "frag": 7
     },
     {
-     "text": "And plain, the upstream image with the Tractus-X profile: 45 of 45 policy cases and 11 of 11 in its gate, while every other suite ran beside it.",
+     "text": "And plain, the upstream image with the Tractus-X profile: 45 of 45 policy cases and 11 of 11 in its gate, on both.",
      "frag": 8
     },
     {
-     "text": "And the same suites run in GitHub Actions on every push: 512 passed, none failed.",
+     "text": "The red test lets one connector negotiate with itself, and EDC 1.0.0 keeps one agreement per participant context in its SQL store.",
      "frag": 9
     }
    ]
@@ -491,7 +492,7 @@
      "frag": 5
     },
     {
-     "text": "The SQL schema needs a migration.",
+     "text": "The SQL schema needs a migration, and on 1.0.0 the runtime creates no tables and loads the SQL stores only when you select them.",
      "frag": 6
     },
     {
@@ -532,10 +533,10 @@
    "id": "tx-profile",
    "cues": [
     {
-     "text": "Then the EDC core team told us: no downstream distribution, just upstream images and a profile, a set of configuration."
+     "text": "And this is the biggest change. The EDC core team told us: no downstream distribution, just upstream images and a profile, a set of configuration."
     },
     {
-     "text": "So we tried it the same day: a fourth participant, plain, runs the upstream control plane image, without one Tractus-X EDC module."
+     "text": "So we tried it: a fourth participant, plain, runs the upstream control plane image, since 20 December the EDC 1.0.0 release, without one Tractus-X EDC module."
     },
     {
      "text": "The image comes with PostgreSQL through its own migration image, a vault and a siglet.",
@@ -554,7 +555,7 @@
      "frag": 4
     },
     {
-     "text": "On 9 December the EDC team confirmed it: this is exactly the profile they had in mind for 1.0.",
+     "text": "On 9 December the EDC team confirmed it: this is exactly the profile they had in mind for 1.0. So we no longer plan a Tractus-X EDC release on 1.0, only the profile.",
      "frag": 4
     }
    ]
@@ -602,7 +603,7 @@
      "frag": 1
     },
     {
-     "text": "Wave two is the EDC 1.0 migration itself, with two routes: the Tractus-X profile on the upstream image, which the EDC team confirmed, or eight pull requests from our fork. That is the one I need your decision on.",
+     "text": "Wave two is the EDC 1.0 migration itself: the Tractus-X profile on the upstream EDC image, instead of a Tractus-X EDC release. The EDC team confirmed the shape; our fork stays the reference we test against. That is the one I need your decision on.",
      "frag": 2
     },
     {
@@ -642,7 +643,7 @@
      "text": "So, six questions for the maintainers."
     },
     {
-     "text": "Who owns EDC 1.0 in tractusx-edc? Lars, Mathias and Andrii carry it on GitHub today. Is there a plan, and is a pull request series from our fork welcome?",
+     "text": "Who owns EDC 1.0 in Tractus-X? Lars, Mathias and Andrii carry it on GitHub today. Is there a plan, and a date?",
      "frag": 1
     },
     {
@@ -662,7 +663,7 @@
      "frag": 5
     },
     {
-     "text": "And the Tractus-X profile: the EDC team confirmed its shape. Does it replace Tractus-X EDC on 1.0, which repository carries it, and who builds the image for what stays code?",
+     "text": "And the Tractus-X profile, instead of a Tractus-X EDC release on 1.0: the EDC team confirmed its shape. Which repository carries it, and does what still needs code go upstream?",
      "frag": 6
     }
    ]
@@ -671,7 +672,7 @@
    "id": "checklist",
    "cues": [
     {
-     "text": "Before you plan your cutover to Tractus-X EDC on 1.0, here is a checklist of eight items: the extensions, Management API v4, the policies, the data plane and the EDR, DSP, and identity."
+     "text": "Before you plan your cutover to EDC 1.0 with the Tractus-X profile, here is a checklist of eight items: the profile, Management API v4, the policies, the data plane and the EDR, DSP, and identity."
     },
     {
      "text": "Tick them in the deck. The one that matters most is the last: gate from empty volumes, with the TCKs, TestLab and the Industry Core suite."
