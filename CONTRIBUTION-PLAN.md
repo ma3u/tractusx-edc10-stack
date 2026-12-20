@@ -30,6 +30,13 @@ Upstream so far:
 
 This page says what goes where, in which order, and what to agree with the maintainers first.
 
+**Find all of it on GitHub:**
+- [my 12 repositories and forks](https://github.com/search?q=owner%3Ama3u+topic%3Aedc-1-0-0+fork%3Atrue&type=repositories)
+  (topic `edc-1-0-0`);
+- [issues and PRs in them](https://github.com/search?q=user%3Ama3u+label%3Aedc-1.0.0&type=issues) (label `edc-1.0.0`);
+- [my issues and PRs upstream](https://github.com/search?q=author%3Ama3u+created%3A%3E%3D2026-12-01+org%3Aeclipse-tractusx+org%3Aeclipse-edc+org%3Aeclipse-dataspacetck+org%3Aeclipse-cfm&type=issues)
+  since 1 Dec 2026 (external contributors can't label in the Eclipse repositories).
+
 ## Terms
 
 "Upstream" depends on where you stand, so this page always names it:
@@ -133,6 +140,7 @@ against the forks and upstream.
 | - | issue and PR | [IdentityHub#1388](https://github.com/eclipse-edc/IdentityHub/issues/1388), [#1389](https://github.com/eclipse-edc/IdentityHub/pull/1389) (Dataspace Components) | ma3u/IdentityHub `fix/dcp-tck-1.3.0`, 1 commit | Sopra Steria | issue open; PR closed 20 Dec from my account, not merged, no review | decide: reopen #1389, or leave the fix to the maintainers |
 | - | issue | [dcp-tck#257](https://github.com/eclipse-dataspacetck/dcp-tck/issues/257) (Dataspace TCK) | - | - | open, no answer | wait |
 | - | issues | [platform-images#26](https://github.com/eclipse-cfm/platform-images/issues/26), [#27](https://github.com/eclipse-cfm/platform-images/issues/27) (Connector Fabric Manager) | - | - | open | #26: comment drafted that `/api/check/health` answers on the EDC 1.0.0 release image |
+| - | issues | [cfm-dataspace#8](https://github.com/eclipse-cfm/cfm-dataspace/issues/8), [#9](https://github.com/eclipse-cfm/cfm-dataspace/issues/9) (Connector Fabric Manager) | ma3u/cfm-dataspace `fix/dispose-participant-context-id`, `fix/dispose-failure-keeps-vpas-in-error`, linked in my comments | private address | open since 7 Dec, no maintainer answer: dispose fails in every agent, and the Tenant Manager marks the VPAs `disposed` anyway (found in the CFM test, [docs/cfm-evaluation.md](docs/cfm-evaluation.md)) | re-author as Sopra Steria before a PR |
 | - | discussion | [Connector#6341](https://github.com/eclipse-edc/Connector/discussions/6341) (Dataspace Components) | - | - | answered 9 Dec; the EDC team opened #6345–#6347, all in 1.0.0 | done |
 | 24 | PR | [tractusx-edc#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198) (Tractus-X) | `fix/token-interceptor-profile-name` | private address | closed 18 Dec, superseded by #3210 | none |
 
