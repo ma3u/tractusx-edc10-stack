@@ -16,9 +16,13 @@ Upstream so far:
 - [tractusx-edc#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198) (item 24) was closed by Lars on
   18 Dec: [#3210](https://github.com/eclipse-tractusx/tractusx-edc/pull/3210) makes it obsolete, and he prefers to
   drop DSP 0.8 altogether ([#2840](https://github.com/eclipse-tractusx/tractusx-edc/issues/2840)).
-- The EDC team answered my question on a Tractus-X profile in
-  [Connector discussion #6341](https://github.com/eclipse-edc/Connector/discussions/6341) on 9 Dec: it is the intended
-  shape for EDC 1.0.
+- **The recommendation of a Tractus-X profile came from the Eclipse EDC core team.** Enrico Risa ([wolf4ood](https://github.com/wolf4ood)) answered my
+  question in [Connector discussion #6341](https://github.com/eclipse-edc/Connector/discussions/6341) on 9 Dec (it is
+  the intended shape for EDC 1.0) and opened #6345–#6347, all fixed in 1.0.0. I spoke with the core team on 14 Dec;
+  Enrico is the single point of contact on their side.
+- **Opened 20 Dec:** [tractusx-edc discussion #3217](https://github.com/eclipse-tractusx/tractusx-edc/discussions/3217)
+  (Connector Special Interest Group), the migration to Eclipse EDC 1.0 with the profile, addressed to the code owners
+  and the Connector SIG.
 - **Target release: Tractus-X R27.06** (Open Planning 24 Feb 2027, release 16 Jun 2027); planning for R27.03 is
   closed. See [The Tractus-X process I follow](#the-tractus-x-process-i-follow).
 - **Decision, 20 Dec: no Tractus-X EDC release on EDC 1.0, only the Tractus-X profile** on the upstream EDC images
@@ -144,7 +148,7 @@ against the forks and upstream.
 | - | issue | [dcp-tck#257](https://github.com/eclipse-dataspacetck/dcp-tck/issues/257) (Dataspace TCK) | - | - | open, no answer | wait |
 | - | issues | [platform-images#26](https://github.com/eclipse-cfm/platform-images/issues/26), [#27](https://github.com/eclipse-cfm/platform-images/issues/27) (Connector Fabric Manager) | - | - | open | 20 Dec comment on #26: `/api/check/health` answers on the EDC 1.0.0 release image; a rebuild on the 1.0.0 BOMs (with `wget`, as the image may lack `curl`) should fix it |
 | - | issues | [cfm-dataspace#8](https://github.com/eclipse-cfm/cfm-dataspace/issues/8), [#9](https://github.com/eclipse-cfm/cfm-dataspace/issues/9) (Connector Fabric Manager) | ma3u/cfm-dataspace `fix/dispose-participant-context-id`, `fix/dispose-failure-keeps-vpas-in-error`, linked in my comments | private address | open since 7 Dec, no maintainer answer: dispose fails in every agent, and the Tenant Manager marks the VPAs `disposed` anyway (found in the CFM test, [docs/cfm-evaluation.md](docs/cfm-evaluation.md)) | re-author as Sopra Steria before a PR |
-| - | discussion | [Connector#6341](https://github.com/eclipse-edc/Connector/discussions/6341) (Dataspace Components) | - | - | answered 9 Dec; the EDC team opened #6345–#6347, all in 1.0.0 | done |
+| - | discussion | [Connector#6341](https://github.com/eclipse-edc/Connector/discussions/6341) (Dataspace Components) | - | - | answered 9 Dec by Enrico Risa (wolf4ood), who opened #6345–#6347, all in 1.0.0; talk with the core team 14 Dec | done |
 | 24 | PR | [tractusx-edc#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198) (Tractus-X) | `fix/token-interceptor-profile-name` | private address | closed 18 Dec, superseded by #3210 | none |
 
 **Ready, not opened yet (wave 1)**
@@ -267,6 +271,7 @@ one release cycle ahead:
 - [Community Office Hour](https://eclipse-tractusx.github.io/community/open-meetings), Fridays 10:05–11:00 Berlin
   time, with published minutes.
 - The Connector contributor weekly, Tuesdays 13:00, by invitation from Lars Geyer-Blaumeiser.
+- Eclipse EDC side: Enrico Risa ([wolf4ood](https://github.com/wolf4ood)), the single point of contact of the EDC core team (since the talk of 14 Dec).
 
 ## Evidence
 
@@ -358,8 +363,10 @@ are offered as groundwork for steps 2 and 3, and the fork's findings for step 1(
 
 ### The approach: the Tractus-X profile
 
-No Tractus-X EDC release on EDC 1.0: the upstream EDC image plus the Tractus-X profile (decided 20 Dec). Confirmed by
-the EDC team on 9 Dec ([#6341](https://github.com/eclipse-edc/Connector/discussions/6341)).
+No Tractus-X EDC release on EDC 1.0: the upstream EDC image plus the Tractus-X profile (decided 20 Dec). The
+recommendation came from the Eclipse EDC core team: confirmed in
+[#6341](https://github.com/eclipse-edc/Connector/discussions/6341) on 9 Dec and in the talk of 14 Dec (contact: Enrico
+Risa).
 
 - Dataspace settings are configuration: profile, vocabulary, trusted issuer, DCP scopes, cached JSON-LD contexts.
 - Policies are CEL expressions. Upstream loads them from configuration since 1.0.0
