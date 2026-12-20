@@ -200,15 +200,16 @@ jobs:
           retention-days: 7
 
   # The exercise of the 7th Community Days ("One green check for every product", tutorial-resources/e2e-testing):
-  # step 1, the Hello World TCK, with the TestLab version the tutorial installs, against the workshop's hello
-  # service and against the same service started on the runner (as the tutorial does without the workshop).
+  # step 1, the Hello World TCK, with the TestLab version the tutorial installs, against the hello service started
+  # on the runner (as the tutorial does without the workshop). The workshop's own hello service
+  # (test-suite-engine-txcd.test.tractus-x.com) is gone since the event; its target was removed on 20 Dec.
   exercise-hello:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        target: [workshop, runner]
+        target: [runner]
     steps:
       - uses: actions/checkout@v4
         with:

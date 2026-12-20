@@ -270,7 +270,9 @@ up() {
   for ctx in $PARTICIPANTS; do register_bpn "$ctx"; done
   log "connectors"
   for ctx in $PARTICIPANTS; do write_connector_config "$ctx"; done
-  $DC --profile connectors up -d $PARTICIPANTS azurite azure-dataplane-provider azure-dataplane-consumer >/dev/null
+  # --no-deps: postgres and vault run and are healthy already. Without it, Compose on the GitHub runner recreated both
+  # as dependencies of the connectors, and the dev-mode Vault lost the STS client secrets written above.
+  $DC --profile connectors up -d --no-deps $PARTICIPANTS azurite azure-dataplane-provider azure-dataplane-consumer >/dev/null
   # shellcheck disable=SC2086
   wait_healthy $PARTICIPANTS azure-dataplane-provider azure-dataplane-consumer
   for ctx in $PARTICIPANTS; do register_dataplane "$ctx"; done
