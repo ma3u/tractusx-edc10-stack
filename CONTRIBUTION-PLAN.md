@@ -8,8 +8,9 @@ Upstream so far:
   is open and waits for review. Since 18 Dec its commits carry the Sopra Steria address and headers, and all checks
   are green, `eclipsefdn/eca` included.
 - From the move to EDC 1.0.0 (19 Dec): IdentityHub's TCK tests fail with DCP TCK 1.3.0
-  ([IdentityHub#1388](https://github.com/eclipse-edc/IdentityHub/issues/1388), fix in
-  [IdentityHub#1389](https://github.com/eclipse-edc/IdentityHub/pull/1389), open, CI waits for a maintainer), and
+  ([IdentityHub#1388](https://github.com/eclipse-edc/IdentityHub/issues/1388), open; the fix
+  [IdentityHub#1389](https://github.com/eclipse-edc/IdentityHub/pull/1389) was closed from my account on 20 Dec,
+  not merged and without a review), and
   DCP TCK 1.3.0 declares an unused Titanium JSON-LD 2.0.0 that breaks runtimes embedding the TCK
   ([dcp-tck#257](https://github.com/eclipse-dataspacetck/dcp-tck/issues/257), open).
 - [tractusx-edc#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198) (item 24) was closed by Lars on
@@ -18,6 +19,8 @@ Upstream so far:
 - The EDC team answered my question on a Tractus-X profile in
   [Connector discussion #6341](https://github.com/eclipse-edc/Connector/discussions/6341) on 9 Dec: it is the intended
   shape for EDC 1.0.
+- **Target release: Tractus-X R27.06** (Open Planning 24 Feb 2027, release 16 Jun 2027); planning for R27.03 is
+  closed. See [The Tractus-X process I follow](#the-tractus-x-process-i-follow).
 - **Decision, 20 Dec: no Tractus-X EDC release on EDC 1.0, only the Tractus-X profile** on the upstream EDC images
   (route B in [Two routes](#two-routes)). The profile is the biggest change of the migration. My Tractus-X EDC fork
   stays the test reference and the source of findings; its PR series (route A) is no longer offered.
@@ -71,8 +74,7 @@ of 7 Dec, Sopra Steria Open Source Policy sections 4.2 and 4.4). Agreed with the
 - **OSPO paperwork:** one contribution request form per open source project, asked as a recurring contribution (the
   beneficiary, the project and the context stay the same). If the Eclipse Foundation asks for a company CLA, it goes
   to the agency manager with the Group OSPO in copy.
-- **No warranty:** it is a free contribution. Sopra Steria gives no guarantees; review and maintenance lie with the
-  open source community under the projects' governance.
+- **No warranty:** it is a free contribution, see [Warranty and liability](#warranty-and-liability).
 - **Cooperation:** Sopra Steria is interested in working with the community in funded projects, e.g. IPCEI-AI and
   Dataspace Hub Germany.
 
@@ -83,11 +85,177 @@ State, 20 Dec:
 | Wave 1 branches re-authored and headers added (items 1–5, see [contrib/](contrib/README.md)) | done; pushed to the forks (18 Dec), old heads kept locally as `refs/backup/web-de/<branch>` |
 | `matthias.buchhorn@sopra.com` on the Eclipse account, ECA valid, GitHub `ma3u` linked; the address verified on GitHub | done 18 Dec (ECA 3.1 valid until 18 Dec 2029) |
 | Approval by Sopra Steria Germany | given 18 Dec by Ganen Sethupathy (CTO Germany) |
-| Contribution request forms (OSPO) | open (Matthias) |
+| Contribution request forms (OSPO), one per Eclipse project: Eclipse Tractus-X (`automotive.tractusx`), Eclipse Dataspace Components (`technology.edc`), Eclipse Dataspace TCK (`technology.dataspacetck`), Eclipse Connector Fabric Manager (`technology.cfm`) | open (Matthias). The last two have issues only, no code: ask the OSPO whether they need a form |
 | Push the rewritten branches, revalidate `eclipsefdn/eca` on #560 | done 18 Dec: all checks of #560 green |
-| Wave 2: move the fork to the final EDC 1.0 release, then contribute | EDC 1.0.0 released 18 Dec; fork and stack on 1.0.0 (branches `edc-1.0.0`), checks in [issue #2](https://github.com/ma3u/tractusx-edc10-stack/issues/2). 20 Dec: connectors on PostgreSQL and Vault (three fixes in the fork), TestLab and ICHub re-run; Bruno not yet |
+| Wave 2: move the fork to the final EDC 1.0 release, then contribute | EDC 1.0.0 released 18 Dec; fork and stack on 1.0.0 (branches `edc-1.0.0`), checks in [issue #2](https://github.com/ma3u/tractusx-edc10-stack/issues/2). 20 Dec: connectors on PostgreSQL and Vault (three fixes in the fork), TestLab, ICHub and the Bruno collections re-run; CI run #37 |
 
 The ECA check on #560 is green: wave 1 can go on (items 1, 3–8 and 27 are not opened yet).
+
+## Warranty and liability
+
+This applies to everything on this page: pull requests, issues, drafts, the forks and the code behind them.
+
+- **"As is".** The code is contributed under the Apache License 2.0. Under its section 7 it is provided "AS IS",
+  without warranties or conditions of any kind. Under its section 8 no contributor is liable for damages from its use,
+  unless applicable law requires it or it was agreed in writing.
+- **No commitment to support or maintain.** Neither Sopra Steria nor I commit to support, fix or maintain what is
+  contributed, or to deliver the open items of this plan by a date.
+- **Test results are not a certification.** The results on this page describe what I saw on the versions named. They
+  are not a statement of conformance to Catena-X standards, and they don't replace the projects' own release tests.
+- **After the merge** the committers of each project are responsible for the code, under the Eclipse Foundation's
+  governance. Adopters run it at their own risk.
+- **Anything beyond that needs an agreement.** Support, long-term maintenance or a migration for members is possible
+  only under a separate agreement with Sopra Steria (see Cooperation above).
+
+## What I contribute: pull requests, issues and branches
+
+Everything in these tables is covered by the Sopra Steria Germany approval of 18 Dec. Before a piece goes upstream, three
+things must hold: its commits are authored and signed off as `matthias.buchhorn@sopra.com`, every touched file carries
+the Sopra Steria copyright line, and the OSPO contribution request for its Eclipse project is filed. Checked 20 Dec
+against the forks and upstream.
+
+**Audit, 20 Dec** (every commit and every touched file of the six branches marked "Sopra Steria" below):
+- **Commits:** all 7 commits are authored and committed as `Matthias Buchhorn-Roth <matthias.buchhorn@sopra.com>` and
+  signed off with that address, with no other sign-off and no tool attribution. The heads of #560 (`f12ab9c`) and
+  #1389 (`a5f013f`) are these commits.
+- **Headers:** every new file has `Copyright (c) 2026 Sopra Steria SE - https://www.soprasteria.de/`,
+  `Copyright (c) 2026 Contributors to the Eclipse Foundation`, the author line and `SPDX-License-Identifier: Apache-2.0`.
+  Every changed source file keeps its holders and adds the Sopra Steria line. TestLab's three new cases carry the
+  note its `AGENTS.md` requires.
+- **No header, as upstream:** `requirements.txt`, `.trivyignore`, `gradle/libs.versions.toml` (upstream has none
+  in these files) and TestLab's `.tck` file, a zip of the YAML cases that carry the header.
+
+**Opened upstream**
+
+| # | Kind | Upstream (Eclipse project) | Branch in my fork | Commits as | State, 20 Dec | Next |
+|---|---|---|---|---|---|---|
+| 2 | PR | [bpn-did-resolution-service#560](https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560) (Tractus-X) | `feat/vcdm2-presentations`, 2 commits | Sopra Steria | open, all checks green, no review yet; 14 commits behind `main`. 16 Dec, arnoweiss: CX-0149 has no VC 2.0 credentials yet. 20 Dec: AI use disclosed, IP review requested | answer arnoweiss; a committer requests the IP review |
+| - | issue and PR | [IdentityHub#1388](https://github.com/eclipse-edc/IdentityHub/issues/1388), [#1389](https://github.com/eclipse-edc/IdentityHub/pull/1389) (Dataspace Components) | ma3u/IdentityHub `fix/dcp-tck-1.3.0`, 1 commit | Sopra Steria | issue open; PR closed 20 Dec from my account, not merged, no review | decide: reopen #1389, or leave the fix to the maintainers |
+| - | issue | [dcp-tck#257](https://github.com/eclipse-dataspacetck/dcp-tck/issues/257) (Dataspace TCK) | - | - | open, no answer | wait |
+| - | issues | [platform-images#26](https://github.com/eclipse-cfm/platform-images/issues/26), [#27](https://github.com/eclipse-cfm/platform-images/issues/27) (Connector Fabric Manager) | - | - | open | #26: comment drafted that `/api/check/health` answers on the EDC 1.0.0 release image |
+| - | discussion | [Connector#6341](https://github.com/eclipse-edc/Connector/discussions/6341) (Dataspace Components) | - | - | answered 9 Dec; the EDC team opened #6345–#6347, all in 1.0.0 | done |
+| 24 | PR | [tractusx-edc#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198) (Tractus-X) | `fix/token-interceptor-profile-name` | private address | closed 18 Dec, superseded by #3210 | none |
+
+**Ready, not opened yet (wave 1)**
+
+| # | Kind | Upstream | Branch in my fork or draft | Commits as | State, 20 Dec |
+|---|---|---|---|---|---|
+| 1 | PR | tractusx-testlab | `contrib/cx0126-part-type-cases`, 1 commit | Sopra Steria | up to date with `main` |
+| 3, 4, 5 | 3 PRs | industry-core-hub | `fix/dtr-empty-supplemental-semantic-ids`, `feat/connector-require-https`, `chore/backend-dependency-findings`, 1 commit each | Sopra Steria | 2 commits behind `main`: rebase before opening |
+| 6, 7 | 2 issues | IdentityHub | drafts in [contrib/](contrib/README.md) | - | reproduced on 1.0.0-RC8: reproduce on 1.0.0 first |
+| 8 | issue | bpn-did-resolution-service | draft in [contrib/](contrib/README.md) | - | ready |
+| 27 | issue | tractusx-testlab, possibly Connector | not drafted | - | target to decide |
+
+**Needs the community's decision first (waves 2–4)**
+
+| # | Kind | Upstream | Source | Commits as | Before it can go |
+|---|---|---|---|---|---|
+| 23 | issue or discussion, "Migration to Eclipse EDC 1.0 as the Tractus-X profile" | tractusx-edc, and a feature in the release planning (see [The Tractus-X process](#the-tractus-x-process-i-follow)) | [tractusx-profile/](tractusx-profile/) in this repository | private address | write the proposal; the profile files get Sopra Steria headers when they move upstream |
+| 17 | issue, then PR | tractusx-sdk | `feat/edc-1.0-management-api-v4` (6 commits), `feat/edc-1.0-neptune-0.8.x` | private address | re-author as Sopra Steria, add headers |
+| 18 | PR | tractusx-testlab | `feat/edc-1.0-management-api-v4` (`fff9f16`, `b7d4387`, `c2eba71`) | private address | after 17; re-author |
+| 19 | PR | industry-core-hub | `feat/edc-1.0-local-stack` (rest of `1ceccd8`) | private address | after an SDK release; re-author |
+| 20–22 | collections, stack, CX-0127 cases | umbrella, starter kit, TestLab | the ma3u Bruno repos and this stack | private address; these repositories have no licence file yet | agree where they live; then re-author, license and add headers |
+| - | test reference, not contributed | - | ma3u/tractusx-edc `edc-1.0.0`, 50 commits | both addresses | nothing: it stays a fork |
+
+## The Tractus-X process I follow
+
+Checked 20 Dec 2026 in sig-release, the Tractus-X docs and tractusx-edc. Where nothing is documented, this says so.
+
+### Release timing
+
+Tractus-X releases every quarter, named by date. Once a year a major release may contain critical breaking changes;
+the other three are minor and backward compatible
+([release process](https://eclipse-tractusx.github.io/docs/oss/release-process),
+[sig-release](https://github.com/eclipse-tractusx/sig-release)). Which quarter is the major one is not written down.
+The dates come from the [release planning board](https://github.com/orgs/eclipse-tractusx/projects/26/views/35):
+
+| Release | Open Planning | Feature Freeze | Release |
+|---|---|---|---|
+| 27.03 | 11 Nov 2026, done | 4 Feb 2027 | 17 Mar 2027 |
+| **27.06** | **24 Feb 2027** ([#1689](https://github.com/eclipse-tractusx/sig-release/issues/1689)) | 5 May 2027 | 16 Jun 2027 |
+| 27.09 | 26 May 2027 | 5 Aug 2027 | 15 Sep 2027 |
+
+Planning for 27.03 is closed, and Tractus-X EDC was not part of 26.12. **R27.06 is the first release the EDC 1.0
+migration can be planned for.**
+
+### Getting the migration into R27.06
+
+1. **Now to January: issue first.** tractusx-edc asks for "no surprise PRs": the step 1 issue or discussion (item 23)
+   comes before any code. Present it in the Connector contributor weekly (Tuesday 13:00, invitation by Lars
+   Geyer-Blaumeiser) and the Community Office Hour (Friday 10:05). The route decision and the data plane belong in a
+   decision record (`docs/development/decision-records` in tractusx-edc).
+2. **By mid-February: a feature in sig-release** with the
+   [feature template](https://github.com/eclipse-tractusx/sig-release/blob/main/.github/ISSUE_TEMPLATE/1_feature_template.md):
+   me as contributor, a tractusx-edc committer (code owners: lgblaumeiser, bmg13, AndrYurk), the linked product issues
+   and the test cases (the suites on this page). Labels `Prep-R27.06` and `tractusx-edc`. Only features a committer
+   has set to `Backlog` are planned; open questions get the `open question` label before the Alignment Day
+   ([planning](https://github.com/eclipse-tractusx/sig-release/blob/main/docs/open-refinement-and-planning.md)).
+3. **24 Feb 2027, Open Planning:** the milestone 27.06 is set only if the participants agree.
+4. **Development until 4 May, Feature Freeze 5 May.** The product opts in to the release test phase with a product
+   release check issue four weeks before the release.
+5. **Release 16 Jun 2027** with a "Breaking changes" section in the release notes
+   ([TRG 1.03](https://eclipse-tractusx.github.io/docs/release/trg-1/trg-1-03)) and a migration guide for operators
+   and users ([TRG 1.09](https://eclipse-tractusx.github.io/docs/release/trg-1/trg-1-09); tractusx-edc keeps its
+   guides in `docs/migration`).
+
+If the community wants the migration but not yet the profile, the same steps apply one release later (Open Planning
+26 May 2027 for R27.09).
+
+### Breaking changes for members
+
+What the migration changes for anyone running a Tractus-X EDC connector:
+
+- the Tractus-X EDC images give way to the upstream EDC image with the Tractus-X profile;
+- Management API v3 is gone (v4, or v5 for multi-participant runtimes), and so is the EDR API under `/v3/edrs`;
+- DSP 0.8 is gone ([#2840](https://github.com/eclipse-tractusx/tractusx-edc/issues/2840)): partners on 0.x connectors
+  can no longer talk to a 1.0 connector;
+- the Tractus-X data plane (public API v2, token refresh) has no base in EDC 1.0 until the maintainers decide on a
+  data plane on DPS;
+- policies become CEL expressions, the BPN groups a partner seed;
+- the database schema changes; the path for an existing 0.x database is still to be shown.
+
+Tractus-X has **no documented lead time** for announcing breaking changes in products today.
+[sig-release#1781](https://github.com/eclipse-tractusx/sig-release/issues/1781) (breaking-change management) and
+[#1782](https://github.com/eclipse-tractusx/sig-release/issues/1782) (change and deprecation notices) work on it, both
+without a contributor yet. Until that lands, I propose this, modelled on the KIT deprecation process
+([TRG 10.05](https://eclipse-tractusx.github.io/docs/release/trg-10/trg-10-05), a draft), which announces a deprecation
+one release cycle ahead:
+
+- announce the migration on [tractusx-dev](https://accounts.eclipse.org/mailing-list/tractusx-dev) and in the
+  sig-release feature as soon as the route is agreed, at the latest at Open Planning;
+- keep Tractus-X EDC 0.x supported for at least one release after the first release on EDC 1.0, so members can
+  upgrade partner by partner;
+- ship the migration guide, the profile and the test suites in the same release;
+- ask in #1781 how this fits the framework, and offer help there.
+
+### Rules for every pull request
+
+- **ECA and sign-off:** the ECA on the commit author's address covers the DCO; web sign-off is off. Done for the
+  Sopra Steria address (audit above).
+- **Headers:** `Copyright (c) <year> Contributors to the Eclipse Foundation` and the SPDX line
+  ([TRG 7.02](https://eclipse-tractusx.github.io/docs/release/trg-7/trg-7-02)), plus the Sopra Steria line.
+- **Dependencies:** the `DEPENDENCIES` file stays current with the Eclipse Dash tool. A "rejected" library means the
+  PR is rejected; a "restricted" one needs an IP ticket that only a committer can open
+  ([TRG 7.04](https://eclipse-tractusx.github.io/docs/release/trg-7/trg-7-04)).
+- **IP review before the merge** ([TRG 7.03](https://eclipse-tractusx.github.io/docs/release/trg-7/trg-7-03)): needed
+  for a contribution of 1,000 lines or more, with cryptography, or not written 100% by Eclipse contributors (the TRG
+  names copied and AI-generated code). A committer requests it from the Eclipse IP Team. Wave 1 is below 1,000 lines
+  per PR (largest: TestLab, +636). The SDK dialect (+2,891), the profile (1,362 lines) and the Bruno collections
+  (1,299 to 11,143 lines) are above it, so each needs an IP review: plan weeks, not days.
+- **AI use is disclosed** (decided 20 Dec), as Eclipse EDC asks for: the `ai` label where a repository has one,
+  otherwise a note in the PR. Each PR asks a committer to request the IP review under TRG 7.03. Done for #560 on 20 Dec.
+- **Review:** the product team reviews the content, then a committer; only committers merge
+  ([code reviews](https://eclipse-tractusx.github.io/docs/oss/code-reviews)). In tractusx-edc: focused PRs,
+  Conventional Commits titles under 80 characters, reviews within two business days.
+
+### Where to talk
+
+- [tractusx-dev](https://accounts.eclipse.org/mailing-list/tractusx-dev): the official channel for announcements and
+  decisions.
+- Matrix on matrix.eclipse.org: `#tractusx-edc`, `#tractusx-release-planning`, `#automotive.tractusx`.
+- [Community Office Hour](https://eclipse-tractusx.github.io/community/open-meetings), Fridays 10:05–11:00 Berlin
+  time, with published minutes.
+- The Connector contributor weekly, Tuesdays 13:00, by invitation from Lars Geyer-Blaumeiser.
 
 ## Evidence
 
@@ -96,7 +264,8 @@ The ECA check on #560 is green: wave 1 can go on (items 1, 3–8 and 27 are not 
 95 / 95 each; DPS TCK 1.3.4 33 passed, 0 failed, 7 known siglet cases; the Tractus-X profile on the upstream image
 `ghcr.io/eclipse-edc/controlplane:1.0.0` 45 / 45 policy cases and the gate 11 / 11; TestLab `tck.sh` 4 / 4,
 `cx0126.sh` all suites, `smoke.sh` 16 passed, 1 failed, 1 skipped (item 27); the ICHub journey 10 / 10 and its MCP
-add-on. The Bruno collections are not re-run on 1.0.0 yet.
+add-on; Bruno data exchange 41 / 41, Industry Core 330 / 330, onboarding 80 / 80. CI on 1.0.0:
+[run #37](https://github.com/ma3u/tractusx-edc10-stack/actions/runs/50606101762), 544 passed, 1 failed (item 27), 8 skipped.
 
 The full regression on the local stack (`edc-1.0-stack`, EDC 1.0.0-RC8, 4 Dec) is green, and the same suites run in CI on every push (run #10 on 4 Dec: 512 passed, 0 failed, 1 skipped):
 
@@ -163,7 +332,8 @@ are offered as groundwork for steps 2 and 3, and the fork's findings for step 1(
   management api v4", was closed on 18 Dec by [#3209](https://github.com/eclipse-tractusx/tractusx-edc/pull/3209).
 - **Step 1:** open an issue or discussion in upstream Tractus-X EDC, "Migration to Eclipse EDC 1.0", that proposes the
   Tractus-X profile on the upstream images instead of a Tractus-X EDC release (item 23), with the profile and this
-  stack as references.
+  stack as references. Target: a sig-release feature for R27.06, Open Planning 24 Feb 2027 (see
+  [Getting the migration into R27.06](#getting-the-migration-into-r2706)).
   - The evidence of what breaks is my Tractus-X EDC fork on EDC 1.0.0,
     [ma3u/tractusx-edc `edc-1.0.0`](https://github.com/ma3u/tractusx-edc/tree/edc-1.0.0): 50 commits, 292 files,
     +7727 / −3170. It has passed the suites above.
