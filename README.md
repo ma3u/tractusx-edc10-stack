@@ -19,7 +19,7 @@ and captions (key C): [ma3u.github.io/tractusx-edc10-stack](https://ma3u.github.
 [presentation/](presentation/), narration from [tools/narrate-deck.py](tools/narrate-deck.py).
 
 ```bash
-cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runtime-memory.jar jars/
+cp ../forks/tractusx-edc/edc-controlplane/edc-controlplane-postgresql-hashicorp-vault/build/libs/edc-controlplane-postgresql-hashicorp-vault.jar jars/
 ./stack.sh up      # infrastructure, onboarding, connectors (about 1 minute)
 ./e2e.sh           # offer -> catalog -> negotiation -> transfer -> EDR -> data -> refusals -> POST /v4/edrs (18 checks)
 ./azure-e2e.sh     # Azure Storage / ADLS Gen2 push and pull between the connectors, Azurite as account (24 checks)
@@ -41,7 +41,7 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runt
 
 | Component | Image / build | Role |
 |---|---|---|
-| provider, consumer, partner | `edc-runtime-memory.jar` of the `edc-1.0` branch | Tractus-X control planes of Bob, Alice and Charlie, single participant runtime, Management API v4 (`x-api-key: password`) on `localhost:19181` / `29181` / `39181` |
+| provider, consumer, partner | `edc-controlplane-postgresql-hashicorp-vault.jar` of the `edc-1.0.0` branch (`CONNECTOR_JAR=edc-runtime-memory.jar`: in memory) | Tractus-X control planes of Bob, Alice and Charlie, single participant runtime, Management API v4 (`x-api-key: password`) on `localhost:19181` / `29181` / `39181`; one PostgreSQL database each (schema by the fork's Flyway migrations at start), secrets in Vault under `secret/<connector>/` |
 | identityhub | `runtimes/identity-hub` (upstream `identityhub-bom` 1.0.0 + SQL, schema from `identityhub-migrations:1.0.0`) | wallets, DIDs (`did:web:identityhub%3A7083:<participant>`) and STS of Bob, Alice and Charlie; on `localhost:17081` (Identity API), `17082` (credentials API, DCP), `17083` (DIDs), `17084` (STS) |
 | issuerservice | `runtimes/issuerservice` (upstream `issuerservice-bom` 1.0.0 + SQL, schema from `issuerservice-migrations:1.0.0`) | issues MembershipCredential, BpnCredential and DataExchangeGovernanceCredential over DCP issuance (database attestation); on `localhost:10013` (admin; `ISSUER_ADMIN_PORT` when 10013 is taken), `10012` (DCP issuance), `10016` (its DID) |
 | siglet-provider, siglet-consumer, siglet-partner | `images/siglet`: siglet 0.1.8 on distroless with the fixed libssl3 | data planes over Data Plane Signaling: issue (provider) and cache (consumer, partner) the access tokens of pull transfers |
@@ -112,6 +112,15 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
   ([#6355](https://github.com/eclipse-edc/Connector/pull/6355)); a comma separated string, the form Tractus-X policies
   use, arrives as a list of one string. The CEL expressions of the Tractus-X profile split every element now: plain on
   the upstream image `ghcr.io/eclipse-edc/controlplane:1.0.0` passes the 45 policy cases and the gate (11/11).
+- **SQL persistence:** EDC 1.0 loads the SQL stores and HashiCorp Vault only when their feature is selected
+  (`edc.feature.persistence=postgres`, `edc.feature.vault=hashicorp`); without them the fork's
+  `edc-controlplane-postgresql-hashicorp-vault` stopped at start (no `QueryExecutor` for the Tractus-X SQL stores).
+  The launcher now selects both itself (env and system properties still override). The runtime no longer creates
+  tables ([#6339](https://github.com/eclipse-edc/Connector/pull/6339)); the fork's migration `V1_12_0` adds the tables
+  of the newer upstream stores (CEL expressions, partners, participant contexts, dataspace profiles, tasks, …), so the
+  connector schema has every upstream 1.0.0 table except the two the runtime does not use. The 1.0 SQL BOM had also
+  brought back the federated catalog cache, which the launcher excludes again. With PostgreSQL the connectors pass
+  e2e (18/18) and the plain gate (11/11), and keep entities, data planes and EDRs across a restart.
 - **Data planes:** the connector ships no data plane framework any more (`data-plane-*` ends at 0.18.2); data planes
   are separate Data Plane Signaling services, built with the Eclipse Dataplane Core SDKs (siglet: Rust SDK; the Azure
   data plane: Java SDK). See [docs/azure-dataplane-on-edc10.md](docs/azure-dataplane-on-edc10.md).

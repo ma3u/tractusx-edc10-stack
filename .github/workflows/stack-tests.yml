@@ -90,8 +90,8 @@ jobs:
           # Maven Central answers 429 to busy shared runners now and then: retry with a pause
           retry() { for i in 1 2 3 4; do "$@" && return 0; echo "attempt $i failed, retrying in $((i * 45)) s"; sleep $((i * 45)); done; return 1; }
           mkdir -p edc-1.0-stack/jars
-          (cd forks/tractusx-edc && retry ./gradlew -q :edc-controlplane:edc-runtime-memory:shadowJar)
-          cp forks/tractusx-edc/edc-controlplane/edc-runtime-memory/build/libs/edc-runtime-memory.jar edc-1.0-stack/jars/
+          (cd forks/tractusx-edc && retry ./gradlew -q :edc-controlplane:edc-controlplane-postgresql-hashicorp-vault:shadowJar)
+          cp forks/tractusx-edc/edc-controlplane/edc-controlplane-postgresql-hashicorp-vault/build/libs/edc-controlplane-postgresql-hashicorp-vault.jar edc-1.0-stack/jars/
           (cd repos/bpn-did-resolution-service && retry ./gradlew -q :runtimes:bdrs-server-memory:shadowJar)
           cp repos/bpn-did-resolution-service/runtimes/bdrs-server-memory/build/libs/bdrs-server-memory.jar edc-1.0-stack/jars/
           (cd edc-1.0-stack/runtimes && retry ./gradlew -q shadowJar)

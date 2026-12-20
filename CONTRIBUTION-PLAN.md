@@ -61,6 +61,10 @@ of 7 Dec, Sopra Steria Open Source Policy sections 4.2 and 4.4). Agreed with the
     `Author: Matthias Buchhorn-Roth <matthias.buchhorn@sopra.com>`.
   - [tools/sopra-steria-header.py](tools/sopra-steria-header.py) does both, idempotently, and runs as the exec step of
     `git rebase <base> -x ...` over a branch.
+  - tractusx-edc's checkstyle header (`resources/java.header`, for `.java` and `.kts`) allows only copyright lines
+    before the NOTICE paragraph, so the `Author:` line fails `checkstyleMain` there. New files in the fork carry the
+    Sopra Steria copyright line without the author line (since 20 Dec); the tool must skip the author line for
+    tractusx-edc before the wave 2 rewrite.
 - **OSPO paperwork:** one contribution request form per open source project, asked as a recurring contribution (the
   beneficiary, the project and the context stay the same). If the Eclipse Foundation asks for a company CLA, it goes
   to the agency manager with the Group OSPO in copy.

@@ -416,13 +416,21 @@ services:
       - ./config/azure-dataplane-consumer.properties:/config/azure-dataplane.properties:ro
     ports: []
 
+  # Tractus-X EDC control plane of the fork with PostgreSQL and HashiCorp Vault (edc-controlplane-postgresql-hashicorp-vault):
+  # one database per connector, schema by the runtime's Flyway migrations, secrets under secret/<connector>/ in Vault.
+  # CONNECTOR_JAR=edc-runtime-memory.jar runs the in-memory runtime instead (stack.sh writes the matching config).
   provider: &connector
     <<: *java
     profiles: ["connectors"]
-    command: ["java", "-Dedc.fs.config=/config/connector.properties", "-jar", "/jars/edc-runtime-memory.jar", "--log-level=${CONNECTOR_LOG_LEVEL:-INFO}"]
+    command: ["java", "-Dedc.fs.config=/config/connector.properties", "-jar", "/jars/${CONNECTOR_JAR:-edc-controlplane-postgresql-hashicorp-vault.jar}", "--log-level=${CONNECTOR_LOG_LEVEL:-INFO}"]
     volumes:
-      - ./jars/edc-runtime-memory.jar:/jars/edc-runtime-memory.jar:ro
+      - ./jars:/jars:ro
       - ./config/provider.properties:/config/connector.properties:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
     ports:
       - "127.0.0.1:19181:8081" # management API
       - "127.0.0.1:19182:8082" # DSP
@@ -434,7 +442,7 @@ services:
   consumer:
     <<: *connector
     volumes:
-      - ./jars/edc-runtime-memory.jar:/jars/edc-runtime-memory.jar:ro
+      - ./jars:/jars:ro
       - ./config/consumer.properties:/config/connector.properties:ro
     ports:
       - "127.0.0.1:29181:8081"
@@ -443,7 +451,7 @@ services:
   partner:
     <<: *connector
     volumes:
-      - ./jars/edc-runtime-memory.jar:/jars/edc-runtime-memory.jar:ro
+      - ./jars:/jars:ro
       - ./config/partner.properties:/config/connector.properties:ro
     ports:
       - "127.0.0.1:39181:8081"

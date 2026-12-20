@@ -289,8 +289,9 @@ image `ghcr.io/eclipse-edc/controlplane:1.0.0`. Changes and their state:
 | DPS TCK 1.3.4: siglet provider, siglet consumer, siglet HTTP profile, tx-data-proxy | `./dps-tck.sh` | 33 passed, 0 failed, 7 known (8 + 3, 8 + 3, 5 + 1, 12/12) |
 | Catena-X policy set on the upstream image | `./plain.sh test`, step 1 | 45/45 |
 | Gate: plain against the Tractus-X connectors, both directions, restart | `./plain.sh test` | 11/11 |
+| Connectors on PostgreSQL and Vault: e2e, restart of all three, e2e again, plain gate | `./e2e.sh`, `docker compose restart`, `./plain.sh test` | 18/18, all entities, data planes and the EDR kept, 18/18, 11/11 |
 
-Two findings on the way:
+Three findings on the way:
 
 - **Set operators bind the right operand as a list** ([Connector #6355](https://github.com/eclipse-edc/Connector/pull/6355)).
   A comma separated string, the form Tractus-X policies use, arrives as a list of one string. Three policy cases
@@ -304,7 +305,23 @@ Two findings on the way:
 
 Not run again on 1.0.0 yet: the fork's DSP and DCP verifier harnesses, TestLab (`tck.sh`, `smoke.sh`, `cx0126.sh`),
 the Bruno collections, the Industry Core Hub journey and its MCP add-on. Their last results are the RC9 run below.
-The connectors still run with in-memory stores.
+**SQL persistence.** Since 20 Dec the connectors run the fork's `edc-controlplane-postgresql-hashicorp-vault`: one
+PostgreSQL database per connector, the schema from the fork's Flyway migrations at start (V1_0_0 to V1_12_0), the
+STS client secret and the EDR tokens in Vault under `secret/<connector>/`. Before the gate, `docker compose restart`
+of all three connectors: assets, policies, contract definitions, negotiations, agreements, transfers, the
+registered data planes and the consumer's EDR were all still there, the EDR API answered with the data address,
+and e2e passed again (18/18) without registering the data planes again. Three things were fixed in the fork on the
+way (branch `edc-1.0.0`):
+- EDC 1.0 loads the SQL stores and HashiCorp Vault only when `edc.feature.persistence=postgres` and
+  `edc.feature.vault=hashicorp` are set; without them the runtime stopped at start. The launcher selects both itself
+  now (`PostgresqlHashicorpVaultFeatures`, a configuration extension: env and system properties still override).
+- The runtime no longer creates tables (#6339), and the migrations ended at the RC8 schema. `V1_12_0` adds the
+  tables of the newer upstream stores, copied from upstream's `V1.0.0__init.sql`; compared on two scratch
+  databases, the connector schema now has every upstream 1.0.0 table except the target node directory and the
+  federated catalog, which this runtime does not use.
+- The 1.0 SQL BOM brought the federated catalog cache back into the launcher (the exclusion in
+  `edc-controlplane-base` does not reach it); the launcher excludes it again.
+`CONNECTOR_JAR=edc-runtime-memory.jar ./stack.sh up` still runs the in-memory runtime.
 
 ### EDC 1.0.0-RC9, 7 December 2026
 
@@ -360,7 +377,7 @@ dps-tck 1.3.3 is the release RC9 pins. It checks the signaling between a control
 either side: the TCK plays the data plane against a control plane, and the control plane against a data plane.
 
 **Control plane.** `edc-tests/e2e/dps-tck-tests` in the fork runs the TCK in JUnit against an embedded
-`edc-runtime-memory`, the runtime this stack runs (module `edc-tests/runtime/runtime-dps`, after the upstream
+`edc-runtime-memory`, the runtime this stack ran until 20 Dec (module `edc-tests/runtime/runtime-dps`, after the upstream
 `system-tests/tck/dps-tck-*`). The TCK is registered as the data plane, an agreement between the TCK's participants
 is stored, and the TCK gets a webhook to start a transfer as the consumer. All 11 cases pass: the provider control
 plane sends start, suspend, resume, terminate and completed to its data plane, the consumer sends prepare and takes

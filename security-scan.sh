@@ -24,7 +24,7 @@ DOCKER_HOST=$(docker context inspect orbstack --format '{{.Endpoints.docker.Host
 
 docker --context orbstack compose -p tractus-x-edc-1-0 --profile connectors --profile tck --profile ichub build -q >/dev/null
 IMAGES=$(docker --context orbstack compose -p tractus-x-edc-1-0 --profile connectors --profile tck --profile ichub config --images | sort -u)
-JARS="jars/edc-runtime-memory.jar jars/bdrs-server-memory.jar runtimes/identity-hub/build/libs/identity-hub.jar runtimes/issuerservice/build/libs/issuerservice.jar"
+JARS="jars/${CONNECTOR_JAR:-edc-controlplane-postgresql-hashicorp-vault.jar} jars/bdrs-server-memory.jar runtimes/identity-hub/build/libs/identity-hub.jar runtimes/issuerservice/build/libs/issuerservice.jar"
 
 for image in $IMAGES tx-testlab-neptune:local; do
   trivy image -q --scanners vuln --format json -o "$OUT/image_$(echo "$image" | tr '/:' '__').json" "$image"
