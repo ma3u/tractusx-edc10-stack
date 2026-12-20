@@ -290,8 +290,13 @@ image `ghcr.io/eclipse-edc/controlplane:1.0.0`. Changes and their state:
 | Catena-X policy set on the upstream image | `./plain.sh test`, step 1 | 45/45 |
 | Gate: plain against the Tractus-X connectors, both directions, restart | `./plain.sh test` | 11/11 |
 | Connectors on PostgreSQL and Vault: e2e, restart of all three, e2e again, plain gate | `./e2e.sh`, `docker compose restart`, `./plain.sh test` | 18/18, all entities, data planes and the EDR kept, 18/18, 11/11 |
+| Tractus-X EDC E2E TCK via TestLab | `./tck.sh` | 4/4 |
+| TestLab connector-dtr-smoke | `./smoke.sh` | 16 passed, 1 failed, 1 skipped: `dataplane-callback`, see below |
+| TestLab CX-0126: part type twin, PartTypeInformation, TC-17, BOM as planned, CX-0127 | `./cx0126.sh` | 4/4, 1/1, 2/2, 3/3, 1/1 |
+| Industry Core Hub journey (SDK dialect neptune, 0.8 line) | `./ichub.sh up && ./ichub-journey.sh` | 10/10 |
+| ICHub MCP add-on | `./ichub-mcp.sh tools`, `./ichub-mcp.sh call get_connector_info` | 19 tools; connector info: EDC 1.0, Management API v4, DSP 2025-1 |
 
-Three findings on the way:
+Four findings on the way:
 
 - **Set operators bind the right operand as a list** ([Connector #6355](https://github.com/eclipse-edc/Connector/pull/6355)).
   A comma separated string, the form Tractus-X policies use, arrives as a list of one string. Three policy cases
@@ -303,8 +308,20 @@ Three findings on the way:
   [IdentityHub #1389](https://github.com/eclipse-edc/IdentityHub/pull/1389) and
   [dcp-tck #257](https://github.com/eclipse-dataspacetck/dcp-tck/issues/257).
 
-Not run again on 1.0.0 yet: the fork's DSP and DCP verifier harnesses, TestLab (`tck.sh`, `smoke.sh`, `cx0126.sh`),
-the Bruno collections, the Industry Core Hub journey and its MCP add-on. Their last results are the RC9 run below.
+- **A participant can't negotiate with itself on SQL stores.** TestLab's `dataplane-callback` test lets the engine
+  connector negotiate with its own DSP endpoint (consumer to consumer, one participant context). EDC 1.0.0 keeps one
+  agreement per participant context: `edc_contract_agreement` has `UNIQUE (agr_agreement_id,
+  agr_participant_context_id)`. The consumer side stores the agreement, the provider side of the same negotiation
+  hits the key (`duplicate key value violates unique constraint`) and the negotiation ends `TERMINATED`. The
+  in-memory store keys by `agr_id` and lets it pass, which is why the test passed on RC9 (memory runtime). Twice
+  the same result; nothing in this stack causes it, so the test fails on every EDC 1.0 connector with SQL
+  persistence. A fix belongs to TestLab (a second participant as the partner) or to EDC (memory and SQL store
+  should agree); not decided yet.
+
+Not run again on 1.0.0 yet: the fork's DSP and DCP verifier harnesses and the Bruno collections. Their last results
+are the RC9 run below. `ichub.sh up` waits for the backend now; before, `ichub-journey.sh` run right after it could
+start before the backend answered (CI waited in the workflow).
+
 **SQL persistence.** Since 20 Dec the connectors run the fork's `edc-controlplane-postgresql-hashicorp-vault`: one
 PostgreSQL database per connector, the schema from the fork's Flyway migrations at start (V1_0_0 to V1_12_0), the
 STS client secret and the EDR tokens in Vault under `secret/<connector>/`. Before the gate, `docker compose restart`

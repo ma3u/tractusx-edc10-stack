@@ -49,6 +49,14 @@ up() {
   [ "$db" = 1 ] \
     || docker --context orbstack compose -p tractus-x-edc-1-0 exec -T postgres psql -U postgres -c "CREATE USER ichub WITH PASSWORD 'ichub'" -c "CREATE DATABASE ichub OWNER ichub" >/dev/null
   $DC up -d --no-deps --force-recreate discovery-mock provider-gw ichub-backend ichub-frontend
+  # the backend answers a few seconds after its container starts: wait, so that ichub-journey.sh can run right after
+  local i
+  for i in $(seq 60); do
+    curl -sf http://localhost:19800/v1/partner-management/business-partner >/dev/null && return 0
+    sleep 3
+  done
+  echo "ICHub backend did not answer on http://localhost:19800 within 3 minutes" >&2
+  return 1
 }
 
 edrs_reset() {

@@ -121,6 +121,12 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
   connector schema has every upstream 1.0.0 table except the two the runtime does not use. The 1.0 SQL BOM had also
   brought back the federated catalog cache, which the launcher excludes again. With PostgreSQL the connectors pass
   e2e (18/18) and the plain gate (11/11), and keep entities, data planes and EDRs across a restart.
+- **TestLab and ICHub on EDC 1.0.0 with PostgreSQL:** `tck.sh` 4/4, `cx0126.sh` all suites, the ICHub journey 10/10 and
+  its MCP add-on pass. `smoke.sh` passes 16 of 17: its `dataplane-callback` test lets one connector negotiate with
+  itself, and EDC 1.0.0 stores one agreement per participant context
+  (`UNIQUE (agr_agreement_id, agr_participant_context_id)`), so the provider side of that negotiation fails. The
+  in-memory store allows it, which is why it passed on RC9. Details:
+  [docs/industry-core-on-edc10.md](docs/industry-core-on-edc10.md#edc-100-20-december-2026).
 - **Data planes:** the connector ships no data plane framework any more (`data-plane-*` ends at 0.18.2); data planes
   are separate Data Plane Signaling services, built with the Eclipse Dataplane Core SDKs (siglet: Rust SDK; the Azure
   data plane: Java SDK). See [docs/azure-dataplane-on-edc10.md](docs/azure-dataplane-on-edc10.md).
