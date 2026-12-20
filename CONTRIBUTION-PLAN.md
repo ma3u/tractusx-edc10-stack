@@ -192,9 +192,9 @@ against the forks and upstream.
 | # | Kind | Upstream | Source | Commits as | Before it can go |
 |---|---|---|---|---|---|
 | 23 | issue or discussion, "Migration to Eclipse EDC 1.0 as the Tractus-X profile" | tractusx-edc, and a feature in the release planning (see [The Tractus-X process](#the-tractus-x-process-i-follow)) | [tractusx-profile/](tractusx-profile/) in this repository | private address | write the proposal; the profile files get Sopra Steria headers when they move upstream |
-| 17 | issue, then PR | tractusx-sdk | `feat/edc-1.0-management-api-v4` (6 commits), `feat/edc-1.0-neptune-0.8.x` | private address | re-author as Sopra Steria, add headers |
-| 18 | PR | tractusx-testlab | `feat/edc-1.0-management-api-v4` (`fff9f16`, `b7d4387`, `c2eba71`) | private address | after 17; re-author |
-| 19 | PR | industry-core-hub | `feat/edc-1.0-local-stack` (rest of `1ceccd8`) | private address | after an SDK release; re-author |
+| 17 | issue, then PR | tractusx-sdk | `sopra-steria/feat/edc-1.0-management-api-v4` (6 commits, on `main`), `sopra-steria/feat/edc-1.0-neptune-0.8.x` (7 commits, on `release/0.8.x`); local, not pushed | Sopra Steria (re-authored 20 Dec, headers added; tests 1078 and 888 passed) | the decision on wave 2 |
+| 18 | PR | tractusx-testlab | `sopra-steria/feat/edc-1.0-management-api-v4` (3 commits on `main`, without the CX-0126 commit of item 1); local, not pushed | Sopra Steria (re-authored 20 Dec, headers and the AI note `AGENTS.md` asks for; unit tests 3143 passed) | after 17 |
+| 19 | PR | industry-core-hub | `sopra-steria/feat/edc-1.0-local-stack` (7 commits, rebased on `main` 20 Dec); local, not pushed | Sopra Steria (re-authored 20 Dec, headers added; backend tests 664 passed) | after an SDK release; split first: it also carries the dependency fix of item 5 and touches the files of item 4 |
 | 20–22 | collections, stack, CX-0127 cases | umbrella, starter kit, TestLab | the ma3u Bruno repos and this stack | private address; these repositories have no licence file yet | agree where they live; then re-author, license and add headers |
 | - | test reference, not contributed | - | ma3u/tractusx-edc `edc-1.0.0`, 50 commits | both addresses | nothing: it stays a fork |
 
@@ -427,9 +427,9 @@ Follow-ups in the profile once upstream lands its part:
 
 | # | Piece | Upstream target | Source in my forks | Type |
 |---|---|---|---|---|
-| 17 | SDK dialect for EDC 1.0 Management API v4 (working name `neptune`): policies the way v4 validates them, retire/unretire, push destination in `dataplaneMetadata`; plus a variant for the 0.8 line | upstream Tractus-X: [eclipse-tractusx/tractusx-sdk](https://github.com/eclipse-tractusx/tractusx-sdk) | ma3u/tractusx-sdk `feat/edc-1.0-management-api-v4` (6 commits, +2891), `feat/edc-1.0-neptune-0.8.x` | issue first (name, version line), then PR |
-| 18 | TestLab binds EDC 1.0 connectors through the new dialect; agreement retirement over v4 | tractusx-testlab | `fff9f16`, `b7d4387`, `c2eba71` | PR after 17 |
-| 19 | ICHub on the SDK release with the new dialect (drop the branch pin) | industry-core-hub | rest of `1ceccd8b` | PR after an SDK release |
+| 17 | SDK dialect for EDC 1.0 Management API v4 (working name `neptune`): policies the way v4 validates them, retire/unretire, push destination in `dataplaneMetadata`; plus a variant for the 0.8 line | upstream Tractus-X: [eclipse-tractusx/tractusx-sdk](https://github.com/eclipse-tractusx/tractusx-sdk) | ma3u/tractusx-sdk `sopra-steria/feat/edc-1.0-management-api-v4` (6 commits, +2891), `sopra-steria/feat/edc-1.0-neptune-0.8.x` | issue first (name, version line), then PR |
+| 18 | TestLab binds EDC 1.0 connectors through the new dialect; agreement retirement over v4 | tractusx-testlab | `sopra-steria/feat/edc-1.0-management-api-v4` (3 commits) | PR after 17 |
+| 19 | ICHub on the SDK release with the new dialect (drop the branch pin) | industry-core-hub | `sopra-steria/feat/edc-1.0-local-stack` (7 commits) | PR after an SDK release |
 
 ## Wave 4: collections and the local stack (agree where they live)
 
