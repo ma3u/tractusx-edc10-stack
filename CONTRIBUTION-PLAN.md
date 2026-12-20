@@ -1,8 +1,35 @@
-# Contribution plan: EDC 1.0 and Industry Core tests
+# Contribution plan: Eclipse Tractus-X on Eclipse EDC 1.0
 
-Status 20 Dec 2026. The work sits in public forks and repos of `ma3u`. From now on it goes upstream as a
-**Sopra Steria contribution** under Apache 2.0, see [Sopra Steria as the contributor](#sopra-steria-as-the-contributor).
-Upstream so far:
+**What this plan is for.** Eclipse EDC 1.0 is a new product, not an update, and every Tractus-X connector has to move
+to it. I ported Tractus-X EDC to EDC 1.0 and built a test stack around it. This plan says which parts of that work I
+give back to which Eclipse project, in which order, and what the maintainers have to decide first. The core of it is
+the **Tractus-X profile**: Catena-X on the upstream EDC image, as configuration instead of a Tractus-X EDC release.
+The Industry Core tests (TestLab, Industry Core Hub) and the Bruno collections come along as evidence and as
+contributions of their own. Everything goes upstream as a **Sopra Steria contribution** under Apache 2.0, see
+[Sopra Steria as the contributor](#sopra-steria-as-the-contributor).
+
+**How it started: the Eclipse Tractus-X Community Days** (7th edition, ARENA2036 Stuttgart, 3–4 Dec 2026).
+
+- I hacked on the port of Tractus-X EDC to EDC 1.0 (then release candidate 8) and showed it running as a whole data
+  space on one laptop and in GitHub Actions: [the presentation](https://ma3u.github.io/tractusx-edc10-stack/).
+- In Lars Geyer-Blaumeiser's EDC workshop the maintainers laid out their roadmap to EDC 1.0 (four steps; see
+  [Wave 2](#wave-2-the-edc-10-migration-as-the-tractus-x-profile-agree-first)).
+- In the workshop "One green check for every product" I wrote an end-to-end test for the Industry Core Hub. It found
+  bugs in the hub, fixed the same day; the hub fixes are wave 1, items 3–5.
+- A live check showed that one Bruno collection serves both the workshop's EDC 0.12 systems and the EDC 1.0 stack
+  (item 20).
+
+**Since then:**
+
+- 7 Dec: Lars pointed out that the work belongs to my employer, so it goes upstream as a Sopra Steria contribution;
+  approved by Sopra Steria Germany on 18 Dec.
+- 9 and 14 Dec: the Eclipse EDC core team recommended the Tractus-X profile (Enrico Risa, see below).
+- 18 Dec: Eclipse EDC 1.0.0 released; my fork, the stack and the profile moved to it by 20 Dec.
+- 20 Dec: decision for the profile instead of a Tractus-X EDC release, and
+  [tractusx-edc discussion #3217](https://github.com/eclipse-tractusx/tractusx-edc/discussions/3217) to agree it with
+  the maintainers.
+
+**Status 20 Dec 2026.** The work sits in public forks and repos of `ma3u`. Upstream so far:
 
 - [bpn-did-resolution-service#560](https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560) (item 2)
   is open and waits for review. Since 18 Dec its commits carry the Sopra Steria address and headers, and all checks
@@ -32,8 +59,7 @@ Upstream so far:
   [eclipse-cfm/platform-images#26](https://github.com/eclipse-cfm/platform-images/issues/26) (health check) and
   [#27](https://github.com/eclipse-cfm/platform-images/issues/27) (DSP settings for the virtual control plane).
 
-This page says what goes where, in which order, and what to agree with the maintainers first. The presentation of the
-same work: [EDC 0.x to 1.0, Tractus-X Community Days](https://ma3u.github.io/tractusx-edc10-stack/).
+The presentation of the same work: [EDC 0.x to 1.0, Tractus-X Community Days](https://ma3u.github.io/tractusx-edc10-stack/).
 
 ![Roadmap of the migration to Eclipse EDC 1.0.0 in Tractus-X: done in December 2026; the discussion and a sig-release feature in January and February; Open Planning on 24 February; the profile and the migration guide until the Feature Freeze on 5 May; release R27.06 on 16 June; Tractus-X EDC 0.x supported until R27.09](presentation/img/migration-roadmap.svg)
 
@@ -278,7 +304,7 @@ one release cycle ahead:
 **On the final EDC 1.0.0** (20 Dec, branch `edc-1.0.0`, connectors on PostgreSQL and HashiCorp Vault): `e2e.sh`
 18 / 18, also after a restart of all three connectors; DCP TCK 1.3.0 and 1.2.2 against IdentityHub and IssuerService
 95 / 95 each; DPS TCK 1.3.4 33 passed, 0 failed, 7 known siglet cases; the Tractus-X profile on the upstream image
-`ghcr.io/eclipse-edc/controlplane:1.0.0` 45 / 45 policy cases and the gate 11 / 11; TestLab `tck.sh` 4 / 4,
+`ghcr.io/eclipse-edc/controlplane:1.0.0` 45 / 45 policy cases and the gate 11 / 11 (12 / 12 after the profile changes of 20 Dec); TestLab `tck.sh` 4 / 4,
 `cx0126.sh` all suites, `smoke.sh` 16 passed, 1 failed, 1 skipped (item 27); the ICHub journey 10 / 10 and its MCP
 add-on; Bruno data exchange 41 / 41, Industry Core 330 / 330, onboarding 80 / 80. CI on 1.0.0:
 [run #37](https://github.com/ma3u/tractusx-edc10-stack/actions/runs/50606101762), 544 passed, 1 failed (item 27), 8 skipped.
@@ -371,18 +397,20 @@ Risa).
 - Dataspace settings are configuration: profile, vocabulary, trusted issuer, DCP scopes, cached JSON-LD contexts.
 - Policies are CEL expressions. Upstream loads them from configuration since 1.0.0
   ([#6345](https://github.com/eclipse-edc/Connector/issues/6345)); partners and partner groups stay a seed per participant.
-- What still needs code (presentation cache, connector discovery, DID self-registration) is proposed to upstream
-  Eclipse EDC first. Only what upstream declines would go into a small image built from the upstream BOM (item 25).
+- What still needs code (presentation cache, connector discovery, DID self-registration) goes into a small Tractus-X
+  image built from the upstream BOM (item 25). That is the route the EDC core team named: upstream plans no
+  presentation cache and no custom DID lookup, and CFM can still deploy such an image.
 - With the profile, most of the policy and DCP code of Tractus-X EDC becomes profile data. Which repository carries
   the profile is the maintainers' decision.
-- In this stack: participant `plain` on the upstream release image `ghcr.io/eclipse-edc/controlplane:1.0.0`, 45 / 45
-  policy cases, gate 11 / 11. Source: [tractusx-profile/](tractusx-profile/README.md).
+- In this stack: participant `plain` on the upstream release image `ghcr.io/eclipse-edc/controlplane:1.0.0`, with
+  the profile named `tractusx` and the CEL expressions loaded from configuration: 45 / 45 policy cases, gate 12 / 12
+  (20 Dec). Source: [tractusx-profile/](tractusx-profile/README.md).
 
 | # | Piece | Upstream target | Source in my forks | Type | State |
 |---|---|---|---|---|---|
-| 23 | The Tractus-X profile: `profile.env`, the CEL policy set (28 left operands), the partner seed | upstream Tractus-X: tractusx-edc, or a repository of its own | [tractusx-profile/](tractusx-profile/) | proposal in the step 1 issue | runs in this stack |
+| 23 | The Tractus-X profile: `profile.env`, the CEL policy set as configuration (28 left operands), the partner seed | upstream Tractus-X: tractusx-edc, or a repository of its own | [tractusx-profile/](tractusx-profile/) | proposal in the step 1 issue | runs in this stack |
 | 24 | The token interceptor tells DSP 0.8 by the message, not by `/2025-1` in the URL, so any profile name works | tractusx-edc | ma3u/tractusx-edc `edc-1.0` (`63d0b64a`), on upstream `main` as `fix/token-interceptor-profile-name` | PR [#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198), closed | superseded by [#3210](https://github.com/eclipse-tractusx/tractusx-edc/pull/3210) and the DSP 0.8 removal ([#2840](https://github.com/eclipse-tractusx/tractusx-edc/issues/2840)); keep only in the fork |
-| 25 | An image with what upstream declines of the remaining code, built from the upstream BOM | tractusx-edc | to build only if needed | after 23 | upstream first |
+| 25 | A small Tractus-X image built from the upstream BOM with what stays code: presentation cache, connector discovery, DID self-registration | tractusx-edc | not built yet | after 23 | the route the EDC core team named (#6341) |
 | 26 | `/v5/celexpressions/test` accepts any right operand, not only a string ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)) | upstream Eclipse EDC: Connector | - | - | fixed upstream in 1.0.0; `seed.py test` sends lists as lists |
 
 Follow-ups in the profile once upstream lands its part:
@@ -390,10 +418,10 @@ Follow-ups in the profile once upstream lands its part:
 - [#6347](https://github.com/eclipse-edc/Connector/issues/6347) is in 1.0.0: set operators bind the right operand as a
   list. A comma separated string stays one element, so the CEL expressions keep the split and apply it to every element
   (done 20 Dec; 3 of the 45 cases failed before).
-- Load the CEL expressions from configuration: [#6345](https://github.com/eclipse-edc/Connector/issues/6345) is in
-  1.0.0, not tried yet.
-- Rename the profile after item 24; remove the probably redundant `edc.iam.trustedissuer.cx.id`. Each needs a test run
-  of the gate. (`edc.dsp.callback.virtual` replaces `web.http.protocol.virtual`: done.)
+- Done 20 Dec: the CEL expressions load from configuration
+  ([#6345](https://github.com/eclipse-edc/Connector/issues/6345)); the profile is named `tractusx` (item 24 is in my
+  fork); the redundant global `edc.iam.trustedissuer.cx.id` is gone. Gate 12 / 12, `e2e.sh` 18 / 18.
+  (`edc.dsp.callback.virtual` replaces `web.http.protocol.virtual`: done earlier.)
 
 ## Wave 3: depends on wave 2
 
@@ -417,15 +445,19 @@ Follow-ups in the profile once upstream lands its part:
 - Serialized parts through ICHub.
 - BDRS against a 0.12.3 participant.
 
-## For Stuttgart (Thu 3 / Fri 4 Dec)
+## Open questions for the maintainers
 
-Questions for Stephan Bauer and the maintainers:
+Asked at the Community Days and now in
+[tractusx-edc discussion #3217](https://github.com/eclipse-tractusx/tractusx-edc/discussions/3217):
 
-1. Owners for Eclipse EDC 1.0 in upstream Tractus-X EDC: Lars (lgblaumeiser), Mathias (matbmoser), Andrii (AndrYurk), the GitHub contributors? Is there a plan or timeline, and is a PR series from my fork welcome (wave 2)?
-2. Reviewers: who reviews tractusx-edc, the SDK and TestLab? Can Stephan be named as reviewer for the Industry Core tests?
-3. Where should the Bruno collections live, and in which format (item 20)?
-4. Is the SDK dialect name and version line OK (item 17)?
-5. Is an EDC 1.0 profile in the starter kit wanted (item 21)?
-6. The data plane: who builds a Tractus-X data plane on DPS 1.0, and in which repository?
+1. Is the Tractus-X profile, instead of a Tractus-X EDC release on EDC 1.0, the direction they want? And which
+   repository carries it (item 23)?
+2. The data plane: who builds a Tractus-X data plane on DPS 1.0, and in which repository? (Maintainers' step 4.)
+3. R27.06: who opens the sig-release feature, and does the migration guide plus 0.x support for one more release fit?
+4. Reviewers for tractusx-edc, the SDK and TestLab; Stephan Bauer as reviewer for the Industry Core tests?
+5. Where the Bruno collections live, and in which format (item 20)?
+6. Is the SDK dialect name and version line OK (item 17)?
+7. Is an EDC 1.0 profile welcome in the starter kit (item 21)?
 
-The branches and texts for wave 1 are ready in [contrib/](contrib/README.md). After the answers, open wave 1 in this order: 2 (BDRS), 1 (TestLab), 6–8 (issues), 3–5 (ICHub). Then wave 2.
+The branches and texts for wave 1 are ready in [contrib/](contrib/README.md). Order: 2 (BDRS, open as #560), 1
+(TestLab), 6–8 (issues), 3–5 (ICHub). Then wave 2.

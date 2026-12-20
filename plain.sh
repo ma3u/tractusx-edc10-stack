@@ -14,7 +14,8 @@
 # (tractusx-profile/), next to the Tractus-X EDC 1.0 connectors of this stack. Needs the stack started (./stack.sh up).
 #
 #   ./plain.sh up      onboard (IdentityHub, issuer, BDRS), start database migrations and runtime, create the
-#                      participant context, seed the Catena-X policy set and the demo offers and partners
+#                      participant context, check the Catena-X policy set (loaded from configuration), seed the
+#                      demo partners, partner groups and offers
 #   ./plain.sh test    policy unit tests (POST /v5/celexpressions/test) and the gate (plain-e2e.sh)
 #   ./plain.sh token   print a Management API v5 token (scope management-api:admin)
 #   ./plain.sh down    stop and remove the containers of plain (keeps its database and onboarding)
@@ -33,7 +34,8 @@ ISSUER_DID='did:web:issuerservice%3A10016:issuer'
 CTX=plain
 BPN=BPNL000000000004
 DID='did:web:identityhub%3A7083:plain'
-DSP="http://plain:8082/api/dsp/$CTX/2025-1"
+PROFILE=tractusx   # edc.dataspace.profiles.tractusx.name in tractusx-profile/profile.env
+DSP="http://plain:8082/api/dsp/$CTX/$PROFILE"
 export MGMT_URL=http://localhost:49181/api/mgmt
 MGMT_CTX='"@context":["https://w3id.org/edc/connector/management/v2"]'
 CX=https://w3id.org/catenax/2025/9/policy/
@@ -66,6 +68,7 @@ onboard() {
   log "onboarding $CTX ($BPN) in IdentityHub, issuer and BDRS"
   if [ -s ".secrets/$CTX" ] && curl -sf "$IH/v1/participants/$CTX" -H "x-api-key: $SU" >/dev/null; then
     ok "already onboarded (STS secret in .secrets/$CTX)"
+    dsp_endpoint
     return
   fi
   # without the STS client secret the participant is recreated: new keys, new DID document
@@ -105,6 +108,18 @@ onboard() {
   ok "BDRS: $BPN -> $DID (for the Tractus-X connectors)"
 }
 
+# the DataService entry of the DID document follows the DSP address (e.g. after a profile rename)
+dsp_endpoint() {
+  local did64 cur
+  did64=$(printf '%s' "$DID" | base64 | tr '+/' '-_' | tr -d '=')
+  cur=$(curl -sf -X POST "$IH/v1/participants/$CTX/dids/query" -H "x-api-key: $SU" -H 'content-type: application/json' -d '{}' |
+    python3 -c 'import json,sys; print(next((s["serviceEndpoint"] for d in json.load(sys.stdin) for s in d.get("service",[]) if s["type"]=="DataService"),""))')
+  [ "$cur" = "$DSP" ] && { ok "DID document: DataService $DSP"; return; }
+  curl -sf -X PATCH "$IH/v1/participants/$CTX/dids/$did64/endpoints?autoPublish=true" -H "x-api-key: $SU" -H 'content-type: application/json' \
+    -d '{"id":"'$DID'#dsp","type":"DataService","serviceEndpoint":"'$DSP'"}' >/dev/null || fail "DID document: DataService endpoint"
+  ok "DID document: DataService now $DSP (was ${cur:-none})"
+}
+
 start() {
   log "runtime: upstream EDC image, Tractus-X profile, PostgreSQL with versioned migrations"
   [ -s .secrets/plain-mgmt-key.pem ] || python3 tools/mgmt-token.py init
@@ -139,17 +154,17 @@ participant() {
     \"edc.iam.sts.oauth.client.secret.alias\":\"plain-sts-client-secret\"},\"privateEntries\":{}}"
   code=$(v5 PUT /v5/participants/$CTX/config "$body")
   [ "$code" = 204 ] && ok "config: participant id, STS client" || fail "config: HTTP $code $(head -c 300 "$V5_OUT")"
-  body="{$MGMT_CTX,\"@type\":\"AssociateDataspaceProfile\",\"profiles\":[\"2025-1\"]}"
+  body="{$MGMT_CTX,\"@type\":\"AssociateDataspaceProfile\",\"profiles\":[\"$PROFILE\"]}"
   code=$(v5 PUT /v5/participants/$CTX/profiles "$body")
-  [ "$code" = 204 ] && ok "dataspace profile 2025-1 (Tractus-X profile) associated" || fail "profiles: HTTP $code $(head -c 300 "$V5_OUT")"
+  [ "$code" = 204 ] && ok "dataspace profile $PROFILE (Tractus-X profile) associated" || fail "profiles: HTTP $code $(head -c 300 "$V5_OUT")"
   body="{$MGMT_CTX,\"dataplaneId\":\"siglet-plain\",\"endpoint\":\"http://siglet-plain:8081/api/v1/$CTX/dataflows\",\"profiles\":[\"HttpData-PULL\"]}"
   code=$(v5 PUT /v5/participants/$CTX/dataplanes "$body")
   [ "$code" = 200 ] && ok "data plane siglet-plain (HttpData-PULL)" || fail "dataplanes: HTTP $code $(head -c 300 "$V5_OUT")"
 }
 
 seed() {
-  log "Catena-X policy set (tractusx-profile/policies/cx-policy.json)"
-  MGMT_TOKEN=$(token) tractusx-profile/seed.py apply | tail -1 | sed 's/^/  /'
+  log "Catena-X policy set: loaded from configuration (tractusx-profile/policies/cx-policy.properties)"
+  MGMT_TOKEN=$(token) tractusx-profile/seed.py check | sed 's/^/  /' || fail "CEL expressions not as configured"
 
   log "demo data: partner groups, partners, offers"
   MGMT_TOKEN=$(token)

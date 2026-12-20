@@ -477,13 +477,13 @@ The profile, [tractusx-profile/](../tractusx-profile/README.md), has two halves:
 | HttpData-PULL transfer, access token from `siglet-plain` | STARTED, token held by the consumer |
 | plain as consumer (Management API v5): catalog and negotiation with the Tractus-X provider | FINALIZED |
 | Restart: 28 expressions and the offers still there (PostgreSQL) | passed |
-| Gate `plain-e2e.sh` | **11/11** |
+| Gate `plain-e2e.sh` | **11/11** (12/12 since 20 Dec, with the check that the policies load from configuration) |
 | The stack's `./e2e.sh` with plain running | 18/18 |
 
 Interop, Tractus-X EDC 1.0 with a plain connector:
 
-- **`token-interceptor`.** Tractus-X EDC strips `Bearer ` from DSP calls unless the URL contains `/2025-1`, so the
-  profile must be named `2025-1`.
+- **`token-interceptor`.** Tractus-X EDC stripped `Bearer ` from DSP calls unless the URL contained `/2025-1`, so the
+  profile had to be named `2025-1`. Fixed in my port (`63d0b64a`); since 20 Dec the profile is named `tractusx`.
 - **JSON-LD.** Tractus-X sends the `tractusx/auth/v1.0.0` context, which plain needs as a cached document.
 - **Scope alias.** IdentityHub accepts only the `org.eclipse.dspace.dcp.vc.type` alias.
 - **BPN.** It is read from the BpnCredential (Tractus-X uses BDRS).
@@ -501,6 +501,10 @@ The `2025-1` name is a workaround to fix in Tractus-X EDC. What stays code (pres
 needs a Tractus-X image built from the BOM, which CFM can still deploy. The right operand of the set operators will
 always be a list ([#6347](https://github.com/eclipse-edc/Connector/issues/6347)), and the CEL test endpoint's
 schema is a bug ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)).
+
+Adopted on 20 Dec 2026, on EDC 1.0.0: the CEL expressions load from configuration (`tractusx-profile/policies/cx-policy.properties`),
+the profile is named `tractusx`, and the global `edc.iam.trustedissuer.cx.id` is gone. Gate 12/12, the 45 policy cases,
+`e2e.sh` 18/18.
 
 Not done:
 

@@ -1820,7 +1820,7 @@
               </tr>
               <tr class="fragment">
                 <td>Tractus-X profile</td>
-                <td class="new" style="color: var(--ok)">45 / 45 · 11 / 11</td>
+                <td class="new" style="color: var(--ok)">45 / 45 · 12 / 12</td>
                 <td class="todo">The upstream EDC 1.0.0 image with the Tractus-X profile, beside the stack</td>
               </tr>
             </tbody>
@@ -2290,15 +2290,15 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             </div>
             <div class="card fragment" style="--c: var(--accent)">
               <span class="tag">CONFIGURATION</span>
-              <p>The DSP 2025-1 profile with the Catena-X vocabulary, the trusted issuer, the DCP scopes and the cached JSON-LD contexts: one env file, loaded at start-up.</p>
+              <p>The profile <code>tractusx</code> (DSP 2025-1 with the Catena-X vocabulary), the trusted issuer, the DCP scopes and the cached JSON-LD contexts: one env file, loaded at start-up.</p>
             </div>
             <div class="card fragment" style="--c: var(--amber)">
-              <span class="tag">POLICY SEED</span>
-              <p>The 28 left operands of <code>cx-policy</code> as CEL expressions, BPN groups as partner groups. Seeded through Management API v5 today; upstream adds a loader for CEL expressions (<a href="https://github.com/eclipse-edc/Connector/issues/6345" target="_blank" rel="noopener">#6345</a>). Partners stay a seed per participant.</p>
+              <span class="tag">POLICIES</span>
+              <p>The 28 left operands of <code>cx-policy</code> as CEL expressions, loaded from configuration since EDC 1.0.0 (<a href="https://github.com/eclipse-edc/Connector/issues/6345" target="_blank" rel="noopener">#6345</a>). BPN groups become partner groups, a seed per participant.</p>
             </div>
             <div class="card fragment" style="--c: var(--ok)">
               <span class="tag">RESULT</span>
-              <p><b>45 / 45</b> policy cases on the image's CEL engine. Gate <b>11 / 11</b>: catalog by BPN and partner group, negotiation, pull transfer, plain as consumer, restart.</p>
+              <p><b>45 / 45</b> policy cases on the image's CEL engine. Gate <b>12 / 12</b>: policies as configured, catalog by BPN and partner group, negotiation, pull transfer, plain as consumer, restart.</p>
             </div>
           </div>
           <p class="foot">
@@ -2314,16 +2314,16 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           </p>
           <aside class="notes">
             [1:30] The EDC core team told me: no downstream distribution, upstream images and a profile.
-            I tried it the same day. The configuration half loads at start-up. The policy half does not:
-            CEL expressions and partners are API only, so the profile needs a seed step. With both, a plain
-            upstream image talks to my Tractus-X connectors under Catena-X policies, both ways. On 9 December
-            the EDC team confirmed the shape and opened a CEL loader issue, so the seed shrinks to partners.
+            I tried it the same day. On 9 December Enrico Risa confirmed the shape and opened a CEL loader
+            issue; it is in EDC 1.0.0. Now the whole profile is configuration, and only partners stay a seed
+            per participant. A plain upstream image talks to my Tractus-X connectors under Catena-X policies,
+            both ways.
           </aside>
         </section>
 
         <!-- Tractus-X profile: what a plain connector has to do in a Tractus-X dataspace -->
         <section data-id-slide="tx-profile-interop">
-          <p class="eyebrow">THE TRACTUS-X PROFILE · INTEROP · UPSTREAM'S ANSWERS OF 9 DECEMBER 2026</p>
+          <p class="eyebrow">THE TRACTUS-X PROFILE · INTEROP · UPSTREAM'S ANSWERS OF 9 DECEMBER, ADOPTED 20 DECEMBER 2026</p>
           <h2 class="h2">What the profile carries, and upstream’s answers</h2>
           <table class="cmp body" style="font-size: 20px">
             <thead>
@@ -2336,8 +2336,8 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             <tbody>
               <tr class="fragment">
                 <td>Tractus-X EDC</td>
-                <td class="new">The token interceptor strips <code>Bearer</code> unless the DSP URL contains <code>/2025-1</code>: the profile must be named <code>2025-1</code></td>
-                <td class="todo" style="width: 34%">Downstream: drop the interceptor with 1.0. Upstream agrees: fix it in Tractus-X, not in the profile</td>
+                <td class="new">The token interceptor stripped <code>Bearer</code> unless the DSP URL contained <code>/2025-1</code>: the profile had to be named <code>2025-1</code></td>
+                <td class="todo" style="width: 34%">Fixed in my port, as upstream advised: since 20 December the profile is named <code>tractusx</code>. Upstream Tractus-X drops DSP 0.8</td>
               </tr>
               <tr class="fragment">
                 <td>JSON-LD, DCP</td>
@@ -2351,13 +2351,13 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
               </tr>
               <tr class="fragment">
                 <td>Seeding</td>
-                <td class="new">No configuration loader for CEL expressions, partners and partner groups</td>
-                <td class="todo" style="width: 34%">CEL loader coming (<a href="https://github.com/eclipse-edc/Connector/issues/6345" target="_blank" rel="noopener">#6345</a>); list operands bound as lists (<a href="https://github.com/eclipse-edc/Connector/issues/6347" target="_blank" rel="noopener">#6347</a>). Partners: a seed job per participant</td>
+                <td class="new">CEL expressions, partners and partner groups were API only, so the profile needed a seed step</td>
+                <td class="todo" style="width: 34%">CEL expressions from configuration since 1.0.0, adopted (<a href="https://github.com/eclipse-edc/Connector/issues/6345" target="_blank" rel="noopener">#6345</a>); list operands bound as lists (<a href="https://github.com/eclipse-edc/Connector/issues/6347" target="_blank" rel="noopener">#6347</a>). Partners: a seed per participant</td>
               </tr>
               <tr class="fragment">
                 <td>Extensions</td>
                 <td class="new">The presentation cache and DID or BPN discovery stay code; nothing like them is planned upstream</td>
-                <td class="todo" style="width: 34%">Proposed upstream first; a small image from the BOM only for what upstream declines</td>
+                <td class="todo" style="width: 34%">Upstream's route: a small Tractus-X image built from the BOM, which CFM can still deploy</td>
               </tr>
               <tr class="fragment">
                 <td>Not done</td>
@@ -2367,10 +2367,10 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             </tbody>
           </table>
           <aside class="notes">
-            [1:30] Three things come from Tractus-X EDC itself, and the profile covers them today. The
-            token interceptor is the one to remove downstream; the EDC team agrees. Upstream answered my
-            questions: POLICY scopes on provider messages are by design, a CEL loader is coming, partners stay
-            a seed, and what stays code is proposed upstream first.
+            [1:30] Three things come from Tractus-X EDC itself, and the profile covers them. The token
+            interceptor is fixed in my port, so the profile has its own name. Upstream answered my questions:
+            POLICY scopes on provider messages are by design, the CEL loader is in 1.0.0 and adopted, partners
+            stay a seed, and what stays code goes into a small Tractus-X image built from the BOM.
           </aside>
         </section>
 
@@ -2389,7 +2389,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
               <div class="d">WAVE 2 · AFTER YOUR YES</div>
               <h3>The EDC 1.0 migration</h3>
               An issue in tractusx-edc first: the Tractus-X profile on the upstream EDC image instead of a Tractus-X EDC release, confirmed by the EDC team. My fork stays the test reference.
-              <div class="gate">profile on EDC 1.0.0:<br />45/45 policies, gate 11/11</div>
+              <div class="gate">profile on EDC 1.0.0:<br />45/45 policies, gate 12/12</div>
             </div>
             <div class="tl fragment" style="--c: var(--amber)">
               <div class="d">WAVE 3 · AFTER WAVE 2</div>

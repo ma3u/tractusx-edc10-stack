@@ -106,7 +106,8 @@ if [ "$TOKEN" = None ] || [ -z "$TOKEN" ]; then
 else
   ok "EDR carries the access token"
 fi
-api POST $C/v4/edrs/request "{$MGMT_CTX,\"@type\":\"QuerySpec\"}" | grep -q "$TP" && ok "EDR listed in /v4/edrs/request" || ko "EDR not listed"
+# a high limit: the default page (50) misses new entries on a long-running stack
+api POST $C/v4/edrs/request "{$MGMT_CTX,\"@type\":\"QuerySpec\",\"limit\":10000}" | grep -q "$TP" && ok "EDR listed in /v4/edrs/request" || ko "EDR not listed"
 
 step "6. data through siglet's token and tx-data-proxy"
 URL="${ENDPOINT/http:\/\/tx-data-proxy:8080/$PROXY_HOST}"

@@ -354,7 +354,7 @@
      "frag": 7
     },
     {
-     "text": "And plain, the upstream image with the Tractus-X profile: 45 of 45 policy cases and 11 of 11 in its gate.",
+     "text": "And plain, the upstream image with the Tractus-X profile: 45 of 45 policy cases and 12 of 12 in its gate.",
      "frag": 8
     },
     {
@@ -547,11 +547,11 @@
      "frag": 2
     },
     {
-     "text": "The policies are the other half: the 28 Catena-X left operands as CEL expressions, seeded through Management API v5 for now. Upstream is adding a loader for them.",
+     "text": "The policies are the other half: the 28 Catena-X left operands as CEL expressions, loaded from configuration since EDC 1.0.0. Only partners stay a seed.",
      "frag": 3
     },
     {
-     "text": "Result: 45 of 45 policy cases, and the gate 11 of 11, with plain as provider and as consumer of my Tractus-X connectors.",
+     "text": "Result: 45 of 45 policy cases, and the gate 12 of 12, with plain as provider and as consumer of my Tractus-X connectors.",
      "frag": 4
     },
     {
@@ -567,7 +567,7 @@
      "text": "What did the profile have to carry, and what did upstream answer?"
     },
     {
-     "text": "Tractus-X EDC strips the Bearer prefix unless the URL contains 2025-1, so the profile must be named 2025-1. The EDC team agrees: fix that in Tractus-X, not in the profile.",
+     "text": "Tractus-X EDC stripped the Bearer prefix unless the URL contained 2025-1. I fixed that in my port, as upstream advised, so the profile now has its own name: tractusx.",
      "frag": 1
     },
     {
@@ -579,11 +579,11 @@
      "frag": 3
     },
     {
-     "text": "A loader for CEL expressions is coming, and list operands will always be lists. Partners stay a seed per participant.",
+     "text": "CEL expressions now load from configuration, and list operands are always lists. Partners stay a seed per participant.",
      "frag": 4
     },
     {
-     "text": "What stays code, the presentation cache and the discovery, I propose upstream first; a small image from the BOM only for what upstream declines.",
+     "text": "What stays code, the presentation cache and the discovery, goes into a small Tractus-X image built from the BOM. That is the route the EDC core team named.",
      "frag": 5
     },
     {

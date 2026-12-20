@@ -17,7 +17,7 @@ cd "$(dirname "$0")"
 
 CONSUMER=http://localhost:29181/management
 PARTNER=http://localhost:39181/management
-PLAIN_DSP=http://plain:8082/api/dsp/plain/2025-1
+PLAIN_DSP=http://plain:8082/api/dsp/plain/tractusx   # the profile name, see tractusx-profile/profile.env
 PLAIN_DID='did:web:identityhub%3A7083:plain'
 PROVIDER_DSP=http://provider:8082/api/v1/dsp/2025-1
 PROVIDER_DID='did:web:identityhub%3A7083:provider'
@@ -62,7 +62,10 @@ p['assigner']='$PLAIN_DID'; p['target']='$2'; print(json.dumps(p))") || { echo "
   echo "$state"
 }
 
-step "1. Catena-X policy set: unit tests on the CEL engine of the running image"
+step "1. Catena-X policy set: loaded from configuration, unit tests on the CEL engine of the running image"
+out=$(MGMT_URL=$PLAIN_MGMT MGMT_TOKEN=$(python3 tools/mgmt-token.py token) tractusx-profile/seed.py check)
+summary=$(echo "$out" | tail -1)
+if echo "$out" | grep -q '✗'; then ko "$summary"; echo "$out" | grep '✗'; else ok "$summary"; fi
 out=$(MGMT_URL=$PLAIN_MGMT MGMT_TOKEN=$(python3 tools/mgmt-token.py token) tractusx-profile/seed.py test)
 summary=$(echo "$out" | tail -1)
 if echo "$out" | grep -q '✗'; then ko "$summary"; echo "$out" | grep '✗'; else ok "$summary"; fi
@@ -98,7 +101,7 @@ else
 fi
 
 step "5. plain as consumer: catalog and negotiation with the Tractus-X provider (Management API v5)"
-body="{$MGMT_CTX,\"@type\":\"CatalogRequest\",\"counterPartyAddress\":\"$PROVIDER_DSP\",\"counterPartyId\":\"$PROVIDER_DID\",\"profile\":\"2025-1\"}"
+body="{$MGMT_CTX,\"@type\":\"CatalogRequest\",\"counterPartyAddress\":\"$PROVIDER_DSP\",\"counterPartyId\":\"$PROVIDER_DID\",\"profile\":\"tractusx\"}"
 cat=$(plain POST /v5/participants/plain/catalog/request "$body")
 n=$(echo "$cat" | datasets | wc -w | tr -d ' ')
 [ "${n:-0}" -ge 1 ] && ok "provider catalog: $n datasets" || ko "provider catalog: $(echo "$cat" | head -c 400)"
@@ -109,7 +112,7 @@ d=json.load(sys.stdin); ds=d['dataset'] if isinstance(d['dataset'],list) else [d
 ds=[x for x in ds if x['@id'].startswith('e2e-asset-')] or ds
 x=ds[-1]; p=x['hasPolicy']; p=p[0] if isinstance(p,list) else p
 p['assigner']='$PROVIDER_DID'; p['target']=x['@id']; print(json.dumps(p))")
-  body="{$POLICY_CTX,\"@type\":\"ContractRequest\",\"counterPartyAddress\":\"$PROVIDER_DSP\",\"counterPartyId\":\"$PROVIDER_DID\",\"profile\":\"2025-1\",\"policy\":$offer}"
+  body="{$POLICY_CTX,\"@type\":\"ContractRequest\",\"counterPartyAddress\":\"$PROVIDER_DSP\",\"counterPartyId\":\"$PROVIDER_DID\",\"profile\":\"tractusx\",\"policy\":$offer}"
   cn=$(plain POST /v5/participants/plain/contractnegotiations "$body" | json 'd.get("@id","")' 2>/dev/null)
   state=""
   for _ in $(seq 1 30); do
