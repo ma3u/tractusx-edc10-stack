@@ -89,6 +89,12 @@ if OUT_JSON.is_file():
     previous = {s["id"]: s for s in json.loads(OUT_JSON.read_text())["slides"]}
 (DECK / "audio").mkdir(exist_ok=True)
 
+def save(by_id):
+    slides = [by_id[i] for i in ids if i in by_id]
+    OUT_JSON.write_text(json.dumps({"language": src["language"], "slides": slides}, ensure_ascii=False, indent=1) + "\n")
+    return slides
+
+
 result = {}
 for slide in src["slides"]:
     sid, cues = slide["id"], slide["cues"]
@@ -120,6 +126,9 @@ for slide in src["slides"]:
         with urllib.request.urlopen(req, timeout=180) as r:
             body = json.load(r)
     except urllib.error.HTTPError as e:
+        # Keep what is spoken already (its audio is written), and the old entries of the slides not reached:
+        # a quota error then costs nothing twice, and the next run speaks only what is still missing.
+        save({**previous, **result})
         sys.exit(f"{sid}: HTTP {e.code} {e.read()[:300]!r}")
     (DECK / audio).write_bytes(base64.b64decode(body["audio_base64"]))
     al = body["alignment"]
@@ -135,7 +144,6 @@ for slide in src["slides"]:
     result[sid] = {"id": sid, "audio": audio, "duration": duration, "spoken": k, "cues": timed(cues, times)}
     print(f"{sid:14s} {duration:6.1f}s  {len(text)} characters")
 
-slides = [result[i] for i in ids if i in result]
-OUT_JSON.write_text(json.dumps({"language": src["language"], "slides": slides}, ensure_ascii=False, indent=1) + "\n")
+slides = save(result)
 total = sum(s["duration"] for s in slides)
 print(f"{len(slides)} slides, {int(total // 60)}:{int(total % 60):02d} of narration; {OUT_JSON.relative_to(ROOT)}")
