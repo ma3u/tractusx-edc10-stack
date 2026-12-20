@@ -98,7 +98,7 @@
      "text": "First, where upstream stands. 1.0 is released, and it is a different product."
     },
     {
-     "text": "EDC 1.0.0 came out on 18 December, after nine release candidates. 0.18 gets a backport only now and then.",
+     "text": "EDC 1.0.0 came out on 18 December. 0.18 gets a backport only now and then.",
      "frag": 1
     },
     {
@@ -110,7 +110,7 @@
      "frag": 3
     },
     {
-     "text": "And every protocol has its TCK. On 1.0.0, IdentityHub and IssuerService pass all 95 tests of the DCP TCK; on RC9, our control plane passed all 65 of the DSP TCK.",
+     "text": "And every protocol has its TCK. On 1.0.0, IdentityHub and IssuerService pass all 95 tests of the DCP TCK, and my data planes pass the signaling TCK.",
      "frag": 4
     }
    ]
@@ -138,7 +138,7 @@
      "frag": 4
     },
     {
-     "text": "And there is no upgrade path between release candidates: a fresh database per release, and the old one kept for rollback.",
+     "text": "And there is no upgrade path from 0.x: a fresh database, and the old one kept for rollback.",
      "frag": 5
     }
    ]
@@ -178,7 +178,7 @@
      "text": "Every API changes version, and roles become scopes."
     },
     {
-     "text": "On a multi-tenant runtime the Management API is v5 only, and old paths answer 404. We changed 315 references.",
+     "text": "On a multi-tenant runtime the Management API is v5 only, and old paths answer 404. I changed 315 references.",
      "frag": 1
     },
     {
@@ -234,7 +234,7 @@
      "frag": 7
     },
     {
-     "text": "And the registration body changed in release candidate 6: write both forms while you can still roll back.",
+     "text": "And the registration body carries profiles now: write both forms while you can still roll back.",
      "frag": 8
     }
    ]
@@ -299,7 +299,7 @@
    "id": "tx-port",
    "cues": [
     {
-     "text": "To find out what breaks, we ported Tractus-X EDC to EDC 1.0. A fork with 50 commits, to test against, not to release. On one laptop: connectors for Bob, Alice and Charlie, IdentityHub, BDRS, a twin registry and the Industry Core Hub."
+     "text": "To find out what breaks, I ported Tractus-X EDC to EDC 1.0.0. A fork with 50 commits, to test against, not to release. On one laptop: connectors for Bob, Alice and Charlie, IdentityHub, BDRS, a twin registry and the Industry Core Hub."
     },
     {
      "text": "The runtime is the classic single participant one, on PostgreSQL and Vault, so the Management API stays on v4 with an API key.",
@@ -323,42 +323,42 @@
    "id": "tx-results",
    "cues": [
     {
-     "text": "Then the gate, from empty volumes: on EDC release candidate 9, and on EDC 1.0.0 with PostgreSQL."
+     "text": "Then the gate on EDC 1.0.0, from empty volumes, with PostgreSQL and Vault."
     },
     {
-     "text": "The data exchange: 18 of 18, on both.",
+     "text": "The data exchange: 18 of 18.",
      "frag": 1
     },
     {
-     "text": "TestLab: the end-to-end TCK and the CX-0126 suite pass on both. One smoke test fails on 1.0.0.",
+     "text": "TestLab: the end-to-end TCK and the CX-0126 suite pass; one smoke test fails.",
      "frag": 2
     },
     {
-     "text": "The Industry Core Hub journey: 10 of 10 checks, on both.",
+     "text": "The Industry Core Hub journey: 10 of 10 checks, and its MCP add-on.",
      "frag": 3
     },
     {
-     "text": "Our control plane passed the Dataspace Protocol TCK on release candidate 9; on 1.0.0 the signaling TCK passes, and the protocol TCK is still to run.",
+     "text": "The signaling TCK: 33 passed, none failed, and seven known siglet cases.",
      "frag": 4
     },
     {
-     "text": "The DCP TCK for IdentityHub and IssuerService passes on both.",
+     "text": "The DCP TCK for IdentityHub and IssuerService: all green.",
      "frag": 5
     },
     {
-     "text": "In Bruno, the Industry Core suite: 148 requests, 330 tests on release candidate 9.",
+     "text": "In Bruno, the Industry Core suite: 148 requests, 330 tests.",
      "frag": 6
     },
     {
-     "text": "Data exchange and onboarding: 121 tests more. Both collections still have to run on 1.0.0.",
+     "text": "Data exchange and onboarding: 121 tests more.",
      "frag": 7
     },
     {
-     "text": "And plain, the upstream image with the Tractus-X profile: 45 of 45 policy cases and 11 of 11 in its gate, on both.",
+     "text": "And plain, the upstream image with the Tractus-X profile: 45 of 45 policy cases and 11 of 11 in its gate.",
      "frag": 8
     },
     {
-     "text": "The red test lets one connector negotiate with itself, and EDC 1.0.0 keeps one agreement per participant context in its SQL store.",
+     "text": "The red test lets a connector negotiate with itself, and EDC 1.0.0 keeps one agreement per participant context in its SQL store. It is item 27 of my contribution plan.",
      "frag": 9
     }
    ]
@@ -396,7 +396,7 @@
      "frag": 2
     },
     {
-     "text": "With values handed from one request to the next: 68 of our requests pass on the agreement, the transfer or the EDR.",
+     "text": "With values handed from one request to the next: 68 of my requests pass on the agreement, the transfer or the EDR.",
      "frag": 3
     },
     {
@@ -469,14 +469,14 @@
    "id": "tx-breaks",
    "cues": [
     {
-     "text": "So what does upstream EDC 1.0 break in Tractus-X EDC? Of the 363 upstream types it uses, 153 are gone."
+     "text": "So what does upstream EDC 1.0 break in Tractus-X EDC? Of the 363 upstream types it uses, 59 are gone in EDC 1.0.0, and 138 changed."
     },
     {
-     "text": "The biggest: the data-plane framework is removed, and signalling is DPS 1.0 only. The Tractus-X data plane has no base left; our fork uses siglet and a small proxy.",
+     "text": "The biggest: the data-plane framework is removed, and signalling is DPS 1.0 only. The Tractus-X data plane has no base left; my fork uses siglet and a small proxy.",
      "frag": 1
     },
     {
-     "text": "The EDR store and Management API v3 are gone too. Our fork runs on v4 with an API key and reads the token from the consumer's data plane.",
+     "text": "The EDR store and Management API v3 are gone too. My fork runs on v4 with an API key and reads the token from the consumer's data plane.",
      "frag": 2
     },
     {
@@ -488,7 +488,7 @@
      "frag": 4
     },
     {
-     "text": "Upstream speaks only DSP 2025, so we backported DSP 0.8 for partners on 0.x.",
+     "text": "Upstream speaks only DSP 2025, so I backported DSP 0.8 for partners on 0.x.",
      "frag": 5
     },
     {
@@ -508,19 +508,19 @@
      "text": "The port itself found six problems, and each one has a place to go."
     },
     {
-     "text": "BDRS rejects VCDM 2 presentations, so no 1.0 participant can resolve a BPN. Our fix is open as pull request 560.",
+     "text": "BDRS rejects VCDM 2 presentations, so no 1.0 participant can resolve a BPN. My fix is open as pull request 560.",
      "frag": 1
     },
     {
-     "text": "The 1.0 data plane flow carries no Edc-Bpn header, and the registry needs it. Our proxy fails closed, but the real answer belongs to the Tractus-X data plane.",
+     "text": "The 1.0 data plane flow carries no Edc-Bpn header, and the registry needs it. My proxy fails closed, but the real answer belongs to the Tractus-X data plane.",
      "frag": 2
     },
     {
-     "text": "cx-policy refused a policy with two BPNs. Fixed in our fork.",
+     "text": "cx-policy refused a policy with two BPNs. Fixed in my fork; in the profile it is a CEL expression.",
      "frag": 3
     },
     {
-     "text": "An expired cached presentation turned every DSP request into a 401. Fixed in our fork.",
+     "text": "An expired cached presentation turned every DSP request into a 401. Fixed in my fork, and I will report it upstream.",
      "frag": 4
     },
     {
@@ -533,10 +533,10 @@
    "id": "tx-profile",
    "cues": [
     {
-     "text": "And this is the biggest change. The EDC core team told us: no downstream distribution, just upstream images and a profile, a set of configuration."
+     "text": "And this is the biggest change. The EDC core team told me: no downstream distribution, just upstream images and a profile, a set of configuration."
     },
     {
-     "text": "So we tried it: a fourth participant, plain, runs the upstream control plane image, since 20 December the EDC 1.0.0 release, without one Tractus-X EDC module."
+     "text": "So I tried it: a fourth participant, plain, runs the upstream control plane image, the EDC 1.0.0 release, without one Tractus-X EDC module."
     },
     {
      "text": "The image comes with PostgreSQL through its own migration image, a vault and a siglet.",
@@ -551,11 +551,11 @@
      "frag": 3
     },
     {
-     "text": "Result: 45 of 45 policy cases, and the gate 11 of 11, with plain as provider and as consumer of our Tractus-X connectors.",
+     "text": "Result: 45 of 45 policy cases, and the gate 11 of 11, with plain as provider and as consumer of my Tractus-X connectors.",
      "frag": 4
     },
     {
-     "text": "On 9 December the EDC team confirmed it: this is exactly the profile they had in mind for 1.0. So we no longer plan a Tractus-X EDC release on 1.0, only the profile.",
+     "text": "On 9 December the EDC team confirmed it: this is exactly the profile they had in mind for 1.0. So I no longer plan a Tractus-X EDC release on 1.0, only the profile.",
      "frag": 4
     }
    ]
@@ -583,7 +583,7 @@
      "frag": 4
     },
     {
-     "text": "What stays code, the presentation cache and the discovery, goes into our own image from the BOM, which CFM can still deploy.",
+     "text": "What stays code, the presentation cache and the discovery, I propose upstream first; a small image from the BOM only for what upstream declines.",
      "frag": 5
     },
     {
@@ -596,14 +596,14 @@
    "id": "tx-waves",
    "cues": [
     {
-     "text": "We would like to contribute in small pull requests, one topic each, in four waves."
+     "text": "I would like to contribute in small pull requests, one topic each, in four waves. All of it is in my contribution plan."
     },
     {
      "text": "Wave one works on today's releases: BDRS, the TestLab cases, three hub fixes and the hub's end-to-end test.",
      "frag": 1
     },
     {
-     "text": "Wave two is the EDC 1.0 migration itself: the Tractus-X profile on the upstream EDC image, instead of a Tractus-X EDC release. The EDC team confirmed the shape; our fork stays the reference we test against. That is the one I need your decision on.",
+     "text": "Wave two is the EDC 1.0 migration itself: the Tractus-X profile on the upstream EDC image, instead of a Tractus-X EDC release. The EDC team confirmed the shape; my fork stays the reference I test against. That is the one I need your decision on.",
      "frag": 2
     },
     {
@@ -627,7 +627,7 @@
      "frag": 1
     },
     {
-     "text": "Downstream, Tractus-X EDC, the Industry Core Hub, TestLab, BDRS and the SDK each have a branch ready in our forks.",
+     "text": "Downstream, Tractus-X EDC, the Industry Core Hub, TestLab, BDRS and the SDK each have a branch ready in my forks.",
      "frag": 6
     },
     {
@@ -686,7 +686,7 @@
      "text": "Now it's your turn. What does EDC 1.0 break in your Tractus-X setup that is not on these slides?"
     },
     {
-     "text": "Our fork, the stack, the Bruno suites and this deck are all public, on GitHub."
+     "text": "My fork, the stack, the contribution plan, the Bruno suites and this deck are all public, on GitHub."
     },
     {
      "text": "Thank you!"

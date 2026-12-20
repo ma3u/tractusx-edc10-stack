@@ -196,15 +196,6 @@
       table.cmp td.new {
         width: 31%;
       }
-      table.cmp.gate td.new {
-        width: 22%;
-      }
-      table.cmp.gate {
-        border-spacing: 0 5px;
-      }
-      table.cmp.gate td {
-        padding: 8px 14px;
-      }
       table.cmp td.todo {
         color: var(--ink);
         background: var(--card-2);
@@ -895,7 +886,7 @@
           <img class="tx-logo" src="img/tractus-x-logo-light.png" alt="Eclipse Tractus-X: where we build dataspaces" width="900" height="233" />
           <canvas class="cover-net" id="cover-net" width="1920" height="1080" aria-hidden="true"></canvas>
           <h1><span class="w" style="animation-delay: 0.25s">EDC</span> <span class="w" style="animation-delay: 0.32s">0.x</span> <span class="w" style="animation-delay: 0.39s">to</span> <span class="w" style="animation-delay: 0.46s">1.0:</span> <span class="w" style="animation-delay: 0.53s">what</span> <span class="w" style="animation-delay: 0.60s">changes,</span> <span class="w" style="animation-delay: 0.67s">and</span> <span class="w" style="animation-delay: 0.74s">what</span> <span class="w" style="animation-delay: 0.81s">to</span> <span class="w" style="animation-delay: 0.88s">plan</span> <span class="w" style="animation-delay: 0.95s">for</span></h1>
-          <p class="sub">Porting Tractus-X EDC to EDC 1.0: what breaks, what we found, and how we would like to contribute.</p>
+          <p class="sub">Porting Tractus-X EDC to EDC 1.0: what breaks, what I found, and how I would like to contribute.</p>
           <div class="version-jump" aria-hidden="true">
             <div class="v old" style="--c: var(--old)">0.x</div>
             <div class="arrow-wrap"><div class="arrow">→</div></div>
@@ -905,7 +896,7 @@
           <p class="online"><a href="https://ma3u.github.io/tractusx-edc10-stack/" target="_blank" rel="noopener">ma3u.github.io/tractusx-edc10-stack</a></p>
           <aside class="notes">
             [1:00] Who I am, and the three words I use the whole talk: upstream is Eclipse EDC,
-            downstream is Tractus-X EDC, and our private downstream is the fork of Tractus-X EDC on
+            downstream is Tractus-X EDC, and my private downstream is the fork of Tractus-X EDC on
             ma3u. The talk is online with narration: N for narration, C for captions.
           </aside>
         </section>
@@ -918,7 +909,7 @@
             <div class="card fragment" style="--c: var(--accent)">
               <span class="tag">RELEASE</span>
               <p>
-                <b>v1.0.0</b>, 2026-12-18, after nine release candidates. RC6 to RC8 came within ten days, RC9 on 3 December.
+                <b>v1.0.0</b>, released 2026-12-18.
               </p>
               <p>0.18 gets backports only now and then (v0.18.2: one fix). 1.0 is not an LTS release.</p>
             </div>
@@ -940,8 +931,8 @@
             </div>
             <div class="card fragment" style="--c: var(--ok)">
               <span class="tag">TCKs</span>
-              <p>dsp-tck 1.0.3, dcp-tck 1.2.2, dps-tck 1.3.3 (pinned by 1.0.0, as by RC9).</p>
-              <p>On 1.0.0: IdentityHub and IssuerService <b>dcp-tck 95 of 95</b>; our data planes dps-tck 1.3.4, 33 passed, 0 failed, 7 known siglet cases. Our control plane on RC9: dsp-tck 65 of 65.</p>
+              <p>dsp-tck 1.0.3, dcp-tck 1.2.2, dps-tck 1.3.3 (pinned by 1.0.0).</p>
+              <p>On 1.0.0: IdentityHub and IssuerService <b>dcp-tck 95 of 95</b>; my data planes dps-tck 1.3.4, 33 passed, 0 failed, 7 known siglet cases.</p>
             </div>
           </div>
           <p class="foot">
@@ -1086,20 +1077,20 @@
               <tr class="fragment">
                 <td>Data plane record</td>
                 <td class="old"><code>transferTypes</code></td>
-                <td class="new"><code>profiles</code> (RC6, #6196), new <code>DataPlaneInstance</code> key (#6143), one per context</td>
+                <td class="new"><code>profiles</code> (#6196), new <code>DataPlaneInstance</code> key (#6143), one per context</td>
                 <td class="todo">Register on the consumer's side too, or the transfer ends "No dataplane found"</td>
               </tr>
               <tr class="fragment">
                 <td>Persistence</td>
                 <td class="old">In-place schema migrations</td>
-                <td class="new">No upgrade path between RCs; negotiations and transfers run as tasks on NATS JetStream</td>
+                <td class="new">No upgrade path from 0.x; negotiations and transfers run as tasks on NATS JetStream</td>
                 <td class="todo">Fresh database set per release; keep the old one and its Vault keys for rollback</td>
               </tr>
             </tbody>
           </table>
           <aside class="notes">
-            [2:30] The state code and the profile link cost us the most time, because neither fails
-            loudly. The NATS streams are created in memory at startup only; we added a liveness check
+            [2:30] The state code and the profile link cost me the most time, because neither fails
+            loudly. The NATS streams are created in memory at startup only; I added a liveness check
             (ADR-084) after EDC declined it upstream.
           </aside>
         </section>
@@ -1121,7 +1112,7 @@
               <tr class="fragment">
                 <td>Policy terms</td>
                 <td class="old">Unknown actions and left operands pass</td>
-                <td class="new">Refused unless bound to a scope. 23 actions and 8 operands of ours</td>
+                <td class="new">Refused unless bound to a scope. 23 actions and 8 operands of mine</td>
                 <td class="todo">Declare your vocabulary in an extension; enforce what matters with a policy function</td>
               </tr>
               <tr class="fragment">
@@ -1133,7 +1124,7 @@
               <tr class="fragment">
                 <td>Right operand</td>
                 <td class="old"><code>{"@id": ...}</code> accepted</td>
-                <td class="new">Rejected (RC6, #6164)</td>
+                <td class="new">Rejected (#6164)</td>
                 <td class="todo">Use plain values in seeds and offers</td>
               </tr>
               <tr class="fragment">
@@ -1145,14 +1136,14 @@
               <tr class="fragment">
                 <td>Verification</td>
                 <td class="old">JWT and Linked Data</td>
-                <td class="new">JWT only by default (RC8, #6242); unknown <code>credentialStatus</code> refused (#6243)</td>
+                <td class="new">JWT only by default (#6242); unknown <code>credentialStatus</code> refused (#6243)</td>
                 <td class="todo">Add <code>decentralized-claims-ldp</code> if a partner issues Linked Data credentials</td>
               </tr>
             </tbody>
           </table>
           <aside class="notes">
-            [2:00] Stricter validation exposes every demo shortcut. Note that EDC never enforced our EHDS
-            constraints, on 0.18 or 1.0: declared is not enforced. We enforce one term in the connector
+            [2:00] Stricter validation exposes every demo shortcut. Note that EDC never enforced my EHDS
+            constraints, on 0.18 or 1.0: declared is not enforced. I enforce one term in the connector
             today (ADR-090); the rest still in the hub.
           </aside>
         </section>
@@ -1175,7 +1166,7 @@
                 <td>Management API</td>
                 <td class="old"><code>v3</code>, <code>v4</code>, <code>v5beta</code></td>
                 <td class="new"><code>v5</code> only; old paths answer 404. Unscoped endpoints answer 403 (#6139)</td>
-                <td class="todo">We changed 315 references: UI, tests, mocks, API collection, seeds, scripts</td>
+                <td class="todo">I changed 315 references: UI, tests, mocks, API collection, seeds, scripts</td>
               </tr>
               <tr class="fragment">
                 <td>Identity APIs</td>
@@ -1503,7 +1494,7 @@
               <code>[token.refresh_endpoint_policy] allow_http = true</code>.
             </li>
             <li class="fragment" data-fragment-index="8">
-              The registration body changed in RC6 (<code>profiles</code>). Write both forms during an
+              The registration body carries <code>profiles</code> now. Write both forms during an
               overlap so a rollback still works.
             </li>
           </ul>
@@ -1689,8 +1680,7 @@
           <p class="stand">
             Tractus-X EDC <b>0.13.0</b> builds on EDC <b>0.17.0</b>, the 0.12 line (0.12.4, 18 December) on EDC
             <b>0.15.1</b>. Tractus-X EDC main moved to EDC <b>0.18.2</b> on 1 December; there is no EDC 1.0 issue
-            yet. We ported a Tractus-X EDC fork to EDC 1.0 to find out what breaks: RC8, RC9, and <b>EDC 1.0.0</b>
-            on 19 December.
+            yet. I ported a Tractus-X EDC fork to <b>EDC 1.0.0</b> to find out what breaks.
           </p>
           <div class="row body">
             <div class="card fragment" style="--c: var(--accent)">
@@ -1711,6 +1701,8 @@
             </div>
           </div>
           <p class="foot">
+            <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/CONTRIBUTION-PLAN.md" target="_blank" rel="noopener">The contribution plan</a>
+            ·
             <a href="https://github.com/eclipse-tractusx/tractusx-edc/releases/tag/0.13.0" target="_blank" rel="noopener">tractusx-edc 0.13.0</a>
             ·
             <a href="https://github.com/eclipse-tractusx/tractusx-edc/releases/tag/0.12.4" target="_blank" rel="noopener">0.12.4</a>
@@ -1724,9 +1716,9 @@
           <aside class="notes">
             [1:30] This is the slide for you. Main went to EDC 0.18.2 on Monday, good: that is the
             bridge. My advice is not to stop there for long. 1.0 is a different product, and the port
-            takes weeks, not days. The extension card is what we had to change; the next slides show
+            takes weeks, not days. The profile card is what changes most; the next slides show
             it running. The apps card is the one for release planning: v3 is gone, and every app that
-            calls the connector needs a v4 or v5 client. Live agreements are the question we could not
+            calls the connector needs a v4 or v5 client. Live agreements are the question I could not
             answer on a laptop.
           </aside>
         </section>
@@ -1734,7 +1726,7 @@
         <!-- Tractus-X EDC on 1.0: the port -->
         <section id="tractus-x-edc10" data-id-slide="tx-port">
           <p class="eyebrow">TRACTUS-X EDC ON EDC 1.0.0 · A FORK TO TEST AGAINST, NOT A RELEASE</p>
-          <h2 class="h2">We ported Tractus-X EDC to 1.0 and ran the Industry Core on it</h2>
+          <h2 class="h2">I ported Tractus-X EDC to EDC 1.0.0 and ran the Industry Core on it</h2>
           <p class="stand">
             <code>ma3u/tractusx-edc</code>, branch <code>edc-1.0.0</code>: <b>50 commits, 292 files</b>,
             +7,727 / −3,170. Three connectors for Bob, Alice and Charlie, IdentityHub and IssuerService
@@ -1770,8 +1762,8 @@
             <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/docs/industry-core-on-edc10.md" target="_blank" rel="noopener">The Industry Core on Tractus-X EDC 1.0</a>
           </p>
           <aside class="notes">
-            [1:30] Same method as for the hub: a spike on the RC, then the full gate. The four cards
-            follow the PR series we would propose. The runtime is the classic single participant one,
+            [1:30] Same method as for the hub: a spike, then the full gate. The four cards
+            show what the port had to change; the profile carries most of it as configuration. The runtime is the classic single participant one,
             so the Management API stays on v4 with an API key; that kept the SDK and TestLab changes
             small. The data plane is the part where 1.0 and Tractus-X differ most: EDC ships none, so
             siglet checks the tokens and a small proxy stands in for the Tractus-X data plane.
@@ -1781,13 +1773,12 @@
         <!-- Tractus-X EDC on 1.0: the gate -->
         <section data-id-slide="tx-results">
           <p class="eyebrow">THE GATE · FROM EMPTY VOLUMES · EDC 1.0.0 WITH POSTGRESQL AND VAULT</p>
-          <h2 class="h2">Green on EDC RC9 and EDC 1.0.0, but one test</h2>
-          <table class="cmp body gate" style="font-size: 19px">
+          <h2 class="h2">EDC 1.0.0: every suite green but one test</h2>
+          <table class="cmp body" style="font-size: 20px">
             <thead>
               <tr>
                 <th>SUITE</th>
-                <th>EDC RC9 · 7 DEC</th>
-                <th>EDC 1.0.0 · 20 DEC</th>
+                <th>EDC 1.0.0 · 20 DECEMBER</th>
                 <th>WHAT IT CHECKS</th>
               </tr>
             </thead>
@@ -1795,56 +1786,47 @@
               <tr class="fragment">
                 <td>E2E</td>
                 <td class="new" style="color: var(--ok)">18 / 18</td>
-                <td class="new" style="color: var(--ok)">18 / 18</td>
                 <td class="todo">Offer, catalog, negotiation, transfer, EDR, data, refusals, <code>POST /v4/edrs</code></td>
               </tr>
               <tr class="fragment">
                 <td>TestLab</td>
-                <td class="new" style="color: var(--ok)">4 / 4 · 17 passed, 1 skipped · CX-0126 11 / 11</td>
                 <td class="new" style="color: var(--amber)">4 / 4 · 16 passed, 1 failed, 1 skipped · CX-0126 11 / 11</td>
-                <td class="todo">Tractus-X EDC E2E TCK; connector-dtr-smoke; part type twin, TC-17, BOM as planned, CX-0127</td>
+                <td class="todo">Tractus-X EDC E2E TCK; connector-dtr-smoke; part type twin, PartTypeInformation, TC-17, BOM as planned, CX-0127</td>
               </tr>
               <tr class="fragment">
                 <td>ICHub</td>
-                <td class="new" style="color: var(--ok)">10 / 10 checks</td>
-                <td class="new" style="color: var(--ok)">10 / 10 checks</td>
-                <td class="todo">Share a part type through ICHub, then discover and read it as a partner, over EDC 1.0</td>
+                <td class="new" style="color: var(--ok)">10 / 10 checks · MCP add-on</td>
+                <td class="todo">Share a part type through ICHub, then discover and read it as a partner</td>
               </tr>
               <tr class="fragment">
-                <td>DSP 1.0.3 · DPS 1.3.3</td>
-                <td class="new" style="color: var(--ok)">65 / 65 · 11 / 11 · 12 / 12</td>
-                <td class="new" style="color: var(--muted)">DSP not yet · DPS 1.3.4: 33 passed, 7 known siglet cases</td>
-                <td class="todo">Our control plane, DSP and signaling; siglet and tx-data-proxy (push)</td>
+                <td>DPS TCK 1.3.4</td>
+                <td class="new" style="color: var(--ok)">33 passed, 0 failed · 7 known siglet cases</td>
+                <td class="todo">siglet provider and consumer, its HTTP profile; tx-data-proxy (push)</td>
               </tr>
               <tr class="fragment">
-                <td>DCP TCK 1.2.2</td>
-                <td class="new" style="color: var(--ok)">22 / 22 · 19 / 19 · 35 / 35 · 41 / 41</td>
-                <td class="new" style="color: var(--muted)">not yet · 19 / 19 · 35 / 35 · 41 / 41</td>
-                <td class="todo">Our control plane as verifier; IdentityHub and IssuerService</td>
+                <td>DCP TCK 1.2.2 · 1.3.0</td>
+                <td class="new" style="color: var(--ok)">19 / 19 · 35 / 35 · 41 / 41</td>
+                <td class="todo">IdentityHub and IssuerService</td>
               </tr>
               <tr class="fragment">
                 <td>Bruno: Industry Core</td>
                 <td class="new" style="color: var(--ok)">148 requests · 330 / 330 tests</td>
-                <td class="new" style="color: var(--muted)">not yet</td>
                 <td class="todo">Part type twin, 8 refusals, BOM as planned (CX-0126), serialized parts and BOM as built (CX-0127), registry API, Unique ID Push</td>
               </tr>
               <tr class="fragment">
-                <td>Bruno: exchange, identity</td>
+                <td>Bruno: exchange, onboarding</td>
                 <td class="new" style="color: var(--ok)">51 requests · 121 / 121 tests</td>
-                <td class="new" style="color: var(--muted)">not yet</td>
                 <td class="todo">Catalog, negotiation, EDR, pull and push; onboarding with IdentityHub, IssuerService and BDRS</td>
               </tr>
               <tr class="fragment">
                 <td>Tractus-X profile</td>
                 <td class="new" style="color: var(--ok)">45 / 45 · 11 / 11</td>
-                <td class="new" style="color: var(--ok)">45 / 45 · 11 / 11</td>
-                <td class="todo">Upstream EDC 1.0 image + Tractus-X profile, beside the stack in every suite</td>
+                <td class="todo">The upstream EDC 1.0.0 image with the Tractus-X profile, beside the stack</td>
               </tr>
             </tbody>
           </table>
           <p class="stand fragment" style="font-size: 24px">
-            The red test: a connector negotiating with itself, one agreement per participant context in SQL. CI on RC9:
-            <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47776955144" target="_blank" rel="noopener">run #13</a>, 512 passed.
+            The red test: a connector negotiating with itself, refused by the SQL store. Item 27 of <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/CONTRIBUTION-PLAN.md" target="_blank" rel="noopener">the contribution plan</a>.
           </p>
           <p class="foot">
             Bruno suites:
@@ -2034,7 +2016,7 @@
           </div>
           <p class="foot">
             <a href="https://github.com/ma3u/tractusx-edc10-industry-core" target="_blank" rel="noopener">ma3u/tractusx-edc10-industry-core</a>
-            · bru 3.2.2, local EDC 1.0.0-RC8 stack, a clean export of <code>main</code>, the same command as CI
+            · bru 3.2.2, a clean export of <code>main</code>, the same command as CI · on EDC 1.0.0: 148 passed, 330 / 330 tests
           </p>
           <aside class="notes">
             [1:00] The Industry Core suite as the CLI runs it, the same command as in CI: a clean export
@@ -2052,7 +2034,7 @@
             <ul style="flex: 1; font-size: 25px; line-height: 1.35; margin: 0">
               <li class="fragment" data-fragment-index="1"><b>Environments.</b> The stack is a file, not code: <code>--env edc10-local</code>. The workshop or a cloud stack is one more environment for the same requests.</li>
               <li class="fragment" data-fragment-index="2"><b>One value from outside.</b> <code>--env-var name=value</code> overrides a single variable, a secret from CI included.</li>
-              <li class="fragment" data-fragment-index="3"><b>Values handed on.</b> <code>bru.setVar</code> passes the agreement, the transfer and the EDR from one request to the next: 68 of our requests do it.</li>
+              <li class="fragment" data-fragment-index="3"><b>Values handed on.</b> <code>bru.setVar</code> passes the agreement, the transfer and the EDR from one request to the next: 68 of my requests do it.</li>
               <li class="fragment" data-fragment-index="4"><b>Data-driven runs.</b> <code>--csv-file-path</code> or <code>--json-file-path</code>: one iteration per row. On the right: one request, three connectors, 12 of 12 tests.</li>
               <li class="fragment" data-fragment-index="5"><b style="color: var(--amber)">What it does not do.</b> One environment per run, and an iteration repeats the whole selection, not one test. For a conformance matrix: TestLab, whose TCK declares its variables and is compiled for each system under test.</li>
             </ul>
@@ -2094,7 +2076,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
 
         <!-- Tractus-X EDC on 1.0: every suite in GitHub Actions -->
         <section data-id-slide="tx-ci">
-          <p class="eyebrow">GITHUB ACTIONS · MA3U/TRACTUSX-EDC10-STACK · RUN #13, 7 DECEMBER 2026 · EDC 1.0.0-RC9</p>
+          <p class="eyebrow">GITHUB ACTIONS · MA3U/TRACTUSX-EDC10-STACK · ON EVERY PUSH</p>
           <h2 class="h2">Every push builds the stack and runs every suite</h2>
           <div class="row body" style="gap: 44px; margin-top: 34px; align-items: flex-start">
             <ol style="flex: 0.9; font-size: 25px; line-height: 1.35; margin: 0; padding-left: 1.2em">
@@ -2107,7 +2089,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             <div style="flex: 1.1" class="fragment">
               <a href="https://github.com/ma3u/tractusx-edc10-stack/actions/runs/47776955144" target="_blank" rel="noopener"><img src="img/ci-summary.jpg" alt="The Summary page of run 13: nine suites, all green. Data exchange 18, TestLab E2E TCK 4, connector-dtr-smoke 17 and 1 skipped, CX-0126 11, ICHub journey 10, ICHub MCP 1, Bruno data exchange 41, Industry Core 330, onboarding 80" style="width: 100%; border-radius: 14px; border: 1px solid var(--rule); display: block" /></a>
               <p style="font-size: 23px; color: var(--body); margin-top: 16px">
-                <b style="color: var(--ok)">512 passed, 0 failed, 1 skipped</b> · 14 min 36 s · on every push, pull request and weekday morning
+                <b style="color: var(--ok)">512 passed, 0 failed, 1 skipped</b> · 14 min 36 s · run #13, 7 December
               </p>
             </div>
           </div>
@@ -2170,17 +2152,17 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
 
         <!-- Tractus-X EDC on 1.0: what upstream EDC 1.0 breaks downstream -->
         <section data-id-slide="tx-breaks">
-          <p class="eyebrow">UPSTREAM EDC 1.0 → DOWNSTREAM TRACTUS-X EDC · 0.18.2 TO 1.0.0-RC8</p>
+          <p class="eyebrow">UPSTREAM EDC 1.0 → DOWNSTREAM TRACTUS-X EDC · EDC 0.18.2 TO 1.0.0</p>
           <h2 class="h2">What upstream EDC 1.0 breaks in Tractus-X EDC</h2>
           <p class="stand" style="margin-top: 14px">
-            Tractus-X EDC uses <b>363 upstream types</b>: <b>153 are removed</b>, 10 moved, 75 changed. RC9 removes and moves none more; 12 more changed.
+            Tractus-X EDC uses <b>363 upstream types</b>: in EDC 1.0.0 <b>59 are removed</b>, 9 moved, 138 changed.
           </p>
           <table class="cmp body" style="font-size: 20px; margin-top: 18px">
             <thead>
               <tr>
                 <th style="width: 30%">UPSTREAM · ECLIPSE EDC 1.0</th>
                 <th style="width: 36%">BREAKS DOWNSTREAM · TRACTUS-X EDC</th>
-                <th>OUR FORK · ma3u/tractusx-edc edc-1.0</th>
+                <th>MY FORK · ma3u/tractusx-edc edc-1.0.0</th>
               </tr>
             </thead>
             <tbody>
@@ -2210,9 +2192,9 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
                 <td class="todo">DSP 0.8 backported onto the 1.0 <code>dsp-lib</code></td>
               </tr>
               <tr class="fragment">
-                <td class="new">SQL schema reworked (#6037, #6101, #6104); asset ids per participant context (#6055); 1.0.0: no schema bootstrapper (#6339), SQL stores and Vault only as selected features</td>
+                <td class="new">SQL schema reworked (#6037, #6101, #6104), asset ids per context (#6055), no schema bootstrapper (#6339)</td>
                 <td>Every table; Flyway migrations in <code>connector-migration</code></td>
-                <td class="todo">Schema migration to 1.0 (<code>V1_12_0</code> on 1.0.0), single participant runtime that selects the SQL and Vault features</td>
+                <td class="todo">Flyway migrations up to <code>V1_12_0</code>; the runtime selects the SQL and Vault features</td>
               </tr>
               <tr class="fragment">
                 <td class="new">Default OAuth STS removed (#6152); stricter VC and VP checks; native agreement retirement (#6068)</td>
@@ -2222,26 +2204,24 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             </tbody>
           </table>
           <p class="foot">
-            <a href="https://github.com/ma3u/tractusx-edc/blob/edc-1.0/docs/edc-1.0-migration/ANALYSIS.md" target="_blank" rel="noopener">The migration analysis</a>
+            <a href="https://github.com/ma3u/tractusx-edc/blob/edc-1.0.0/docs/edc-1.0-migration/ANALYSIS.md" target="_blank" rel="noopener">The migration analysis</a>
             ·
-            <a href="https://github.com/ma3u/tractusx-edc/tree/edc-1.0" target="_blank" rel="noopener">ma3u/tractusx-edc edc-1.0</a>
+            <a href="https://github.com/ma3u/tractusx-edc/tree/edc-1.0.0" target="_blank" rel="noopener">ma3u/tractusx-edc edc-1.0.0</a>
             ·
-            <a href="https://github.com/eclipse-edc/Connector/compare/v0.18.2...v1.0.0-RC8" target="_blank" rel="noopener">eclipse-edc/Connector 0.18.2...1.0.0-RC8</a>
-            ·
-            <a href="https://github.com/eclipse-edc/Connector/compare/v1.0.0-RC8...v1.0.0-RC9" target="_blank" rel="noopener">1.0.0-RC8...RC9</a>
+            <a href="https://github.com/eclipse-edc/Connector/compare/v0.18.2...v1.0.0" target="_blank" rel="noopener">eclipse-edc/Connector 0.18.2...1.0.0</a>
           </p>
           <aside class="notes">
-            [2:00] Upstream is Eclipse EDC, downstream is Tractus-X EDC. Most of the 153 removed types
+            [2:00] Upstream is Eclipse EDC, downstream is Tractus-X EDC. Most of the 59 removed types
             sit in two places: the data plane and the EDR store. Both are gone upstream, and both are
             what Tractus-X EDC builds on. That is why the data plane is the biggest decision for the
-            migration, and the reason our fork uses siglet and a small proxy until a Tractus-X data
+            migration, and the reason my fork uses siglet and a small proxy until a Tractus-X data
             plane exists on DPS.
           </aside>
         </section>
 
         <!-- Tractus-X EDC on 1.0: findings -->
         <section data-id-slide="tx-findings">
-          <p class="eyebrow">WHAT THE PORT FOUND · UPSTREAM, DOWNSTREAM AND OUR FORK</p>
+          <p class="eyebrow">WHAT THE PORT FOUND · UPSTREAM, DOWNSTREAM AND MY FORK</p>
           <h2 class="h2">Six findings, and where each one goes</h2>
           <table class="cmp body">
             <thead>
@@ -2261,17 +2241,17 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
               <tr class="fragment">
                 <td>Data plane</td>
                 <td class="new" colspan="2">No <code>Edc-Bpn</code> header: the 1.0 signalling flow passes only the asset's metadata, and the registry needs the BPN</td>
-                <td class="todo" style="width: 28%">Our proxy maps DID to BPN, fails closed. Downstream: the Tractus-X data plane on 1.0</td>
+                <td class="todo" style="width: 28%">My proxy maps DID to BPN, fails closed. Downstream: the Tractus-X data plane on 1.0</td>
               </tr>
               <tr class="fragment">
                 <td>cx-policy</td>
                 <td class="new" colspan="2">1.0 turns a list of BPNs into a <code>List&lt;String&gt;</code>; a policy with two BPNs got 400</td>
-                <td class="todo" style="width: 28%">Fixed in our fork; part of the PR series downstream</td>
+                <td class="todo" style="width: 28%">Fixed in my fork; in the profile a CEL expression</td>
               </tr>
               <tr class="fragment">
                 <td>DCP</td>
                 <td class="new" colspan="2">An expired cached presentation: every DSP request 401, minutes after the first exchange</td>
-                <td class="todo" style="width: 28%">Fixed in our fork; checking 0.18.2</td>
+                <td class="todo" style="width: 28%">Fixed in my fork; to report upstream</td>
               </tr>
               <tr class="fragment">
                 <td>IssuerService</td>
@@ -2288,7 +2268,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           <aside class="notes">
             [2:00] The first two matter most to this room. BDRS: without the fix no EDC 1.0 participant
             gets past the BPN lookup, and the fix is backward compatible. The Edc-Bpn header: the
-            registry decides on it what a partner sees, and 1.0 has no hook to set it. Our proxy fails
+            registry decides on it what a partner sees, and 1.0 has no hook to set it. My proxy fails
             closed, but the real answer belongs to the Tractus-X data plane. The last two came from the
             onboarding collection.
           </aside>
@@ -2300,7 +2280,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           <h2 class="h2">No Tractus-X EDC release: Tractus-X as a profile</h2>
           <p class="stand">
             Upstream ships one control plane image for all deployments, features chosen by configuration. A
-            fourth participant, <b>plain</b> (BPNL…004), runs it next to our Tractus-X connectors, with the
+            fourth participant, <b>plain</b> (BPNL…004), runs it next to my Tractus-X connectors, with the
             <b>Tractus-X profile</b> and not one Tractus-X EDC module. The EDC team confirmed: this is the intended shape.
           </p>
           <div class="row body">
@@ -2329,12 +2309,14 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             <a href="https://github.com/eclipse-cfm/platform-images" target="_blank" rel="noopener">eclipse-cfm/platform-images</a>
             ·
             <a href="https://github.com/eclipse-edc/Connector/discussions/6341" target="_blank" rel="noopener">Connector discussion #6341, the answer</a>
+            ·
+            <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/CONTRIBUTION-PLAN.md" target="_blank" rel="noopener">The contribution plan</a>
           </p>
           <aside class="notes">
-            [1:30] The EDC core team told us: no downstream distribution, upstream images and a profile.
-            We tried it the same day. The configuration half loads at start-up. The policy half does not:
+            [1:30] The EDC core team told me: no downstream distribution, upstream images and a profile.
+            I tried it the same day. The configuration half loads at start-up. The policy half does not:
             CEL expressions and partners are API only, so the profile needs a seed step. With both, a plain
-            upstream image talks to our Tractus-X connectors under Catena-X policies, both ways. On 9 December
+            upstream image talks to my Tractus-X connectors under Catena-X policies, both ways. On 9 December
             the EDC team confirmed the shape and opened a CEL loader issue, so the seed shrinks to partners.
           </aside>
         </section>
@@ -2375,7 +2357,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
               <tr class="fragment">
                 <td>Extensions</td>
                 <td class="new">The presentation cache and DID or BPN discovery stay code; nothing like them is planned upstream</td>
-                <td class="todo" style="width: 34%">Our own image from the BOM, still deployable with CFM</td>
+                <td class="todo" style="width: 34%">Proposed upstream first; a small image from the BOM only for what upstream declines</td>
               </tr>
               <tr class="fragment">
                 <td>Not done</td>
@@ -2386,9 +2368,9 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           </table>
           <aside class="notes">
             [1:30] Three things come from Tractus-X EDC itself, and the profile covers them today. The
-            token interceptor is the one to remove downstream; the EDC team agrees. Upstream answered our
+            token interceptor is the one to remove downstream; the EDC team agrees. Upstream answered my
             questions: POLICY scopes on provider messages are by design, a CEL loader is coming, partners stay
-            a seed, and what stays code goes into our own image from the BOM.
+            a seed, and what stays code is proposed upstream first.
           </aside>
         </section>
 
@@ -2406,7 +2388,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             <div class="tl fragment" style="--c: var(--accent)">
               <div class="d">WAVE 2 · AFTER YOUR YES</div>
               <h3>The EDC 1.0 migration</h3>
-              An issue in tractusx-edc first: the Tractus-X profile on the upstream EDC image instead of a Tractus-X EDC release, confirmed by the EDC team. Our fork stays the test reference.
+              An issue in tractusx-edc first: the Tractus-X profile on the upstream EDC image instead of a Tractus-X EDC release, confirmed by the EDC team. My fork stays the test reference.
               <div class="gate">profile on EDC 1.0.0:<br />45/45 policies, gate 11/11</div>
             </div>
             <div class="tl fragment" style="--c: var(--amber)">
@@ -2498,7 +2480,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           </table>
           <aside class="notes">
             [1:00] The map for the follow-up. Upstream is Eclipse EDC: two issues for IdentityHub.
-            Downstream is Tractus-X: each repository, what we would bring to it. The last column is our
+            Downstream is Tractus-X: each repository, what I would bring to it. The last column is my
             private downstream, the ma3u forks, where the code is today. Everything is public. The last
             row is an open question for you.
           </aside>
@@ -2575,11 +2557,14 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           </p>
           <div class="close">
           <div class="links">
+            <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/CONTRIBUTION-PLAN.md" target="_blank" rel="noopener"
+              >The contribution plan<span>What goes where, in which order: the Tractus-X profile first</span></a
+            >
             <a href="https://github.com/ma3u/tractusx-edc/tree/edc-1.0.0" target="_blank" rel="noopener"
-              >ma3u/tractusx-edc · edc-1.0.0<span>Tractus-X EDC on EDC 1.0.0, with the migration analysis</span></a
+              >ma3u/tractusx-edc · edc-1.0.0<span>My Tractus-X EDC fork on EDC 1.0.0, the test reference</span></a
             >
             <a href="https://github.com/ma3u/tractusx-edc10-stack" target="_blank" rel="noopener"
-              >ma3u/tractusx-edc10-stack<span>The stack, its CI, the contribution plan and this deck</span></a
+              >ma3u/tractusx-edc10-stack<span>The stack, its CI and this deck</span></a
             >
             <a href="https://github.com/ma3u/tractusx-edc10-industry-core" target="_blank" rel="noopener"
               >ma3u/tractusx-edc10-industry-core<span>Bruno: the Industry Core, 148 requests, 330 tests</span></a
