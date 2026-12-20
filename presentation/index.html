@@ -1654,7 +1654,7 @@
 
         <!-- 12 · learnings -->
         <section data-id-slide="learnings">
-          <p class="eyebrow">WHAT WE WOULD HAND TO ANYONE MIGRATING</p>
+          <p class="eyebrow">WHAT I WOULD HAND TO ANYONE MIGRATING</p>
           <h2 class="h2">Eight learnings</h2>
           <div class="row body" style="gap: 60px">
             <ul style="flex: 1">
@@ -2376,7 +2376,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
 
         <!-- Tractus-X EDC on 1.0: contribution waves -->
         <section data-id-slide="tx-waves">
-          <p class="eyebrow">HOW WE WOULD LIKE TO CONTRIBUTE · STATUS 20 DECEMBER 2026</p>
+          <p class="eyebrow">HOW I WOULD LIKE TO CONTRIBUTE · STATUS 20 DECEMBER 2026</p>
           <h2 class="h2">Small PRs, one topic each, in four waves</h2>
           <div class="timeline" style="grid-template-columns: repeat(4, 1fr)">
             <div class="tl fragment" style="--c: var(--ok)">
@@ -2419,10 +2419,30 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             and 4 follow from that.
           </aside>
         </section>
+        <!-- Tractus-X EDC on 1.0: the roadmap (tools/roadmap-svg.py draws the picture) -->
+        <section data-id-slide="tx-roadmap">
+          <p class="eyebrow">THE ROADMAP · PROPOSED, NOT YET AGREED · STATUS 20 DECEMBER 2026</p>
+          <h2 class="h2">From EDC 1.0.0 to Tractus-X R27.06</h2>
+          <img src="img/migration-roadmap.svg" alt="Roadmap of the migration to Eclipse EDC 1.0.0 in Tractus-X. Done in December 2026: EDC 1.0.0 released on 18 December, fork, stack and profile on 1.0.0. Community: a discussion in tractusx-edc until January, a feature in sig-release in February, Open Planning R27.06 on 24 February. My contributions: wave 1 now, wave 2 the profile upstream until the Feature Freeze on 5 May, wave 3 the SDK dialect until the release, wave 4 the collections after it. Members: the breaking changes announced on 24 February, the migration guide with R27.06 on 16 June, Tractus-X EDC 0.x supported until R27.09." style="display: block; width: 100%; max-height: 770px; object-fit: contain; margin-top: 14px; border-radius: 14px" />
+          <p class="foot">
+            <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/CONTRIBUTION-PLAN.md" target="_blank" rel="noopener">The contribution plan</a>
+            ·
+            <a href="https://github.com/orgs/eclipse-tractusx/projects/26/views/35" target="_blank" rel="noopener">Tractus-X release planning</a>
+            ·
+            <a href="https://eclipse-tractusx.github.io/docs/oss/release-process" target="_blank" rel="noopener">the release process</a>
+          </p>
+          <aside class="notes">
+            [1:00] EDC 1.0.0 is out, and my fork, the stack and the profile run on it. Planning for R27.03 is closed, so
+            R27.06 is the first release this can go into. In January a discussion in tractusx-edc, in February a feature in
+            sig-release, Open Planning on 24 February. The profile goes upstream until the Feature Freeze on 5 May, the
+            release is on 16 June with a migration guide, and 0.x stays supported for one more release. All of it is a
+            proposal until the maintainers agree.
+          </aside>
+        </section>
 
         <!-- Tractus-X EDC on 1.0: where the work goes -->
         <section data-id-slide="tx-repos">
-          <p class="eyebrow">WHERE THE WORK GOES · UPSTREAM ECLIPSE EDC · DOWNSTREAM TRACTUS-X · OUR FORKS</p>
+          <p class="eyebrow">WHERE THE WORK GOES · UPSTREAM ECLIPSE EDC · DOWNSTREAM TRACTUS-X · MY FORKS</p>
           <h2 class="h2">Where each piece goes, and where its code is today</h2>
           <table class="cmp body" style="font-size: 22px">
             <thead>
@@ -2430,7 +2450,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
                 <th>WAVE</th>
                 <th>TARGET</th>
                 <th>WHAT</th>
-                <th>OUR FORK, TODAY</th>
+                <th>MY FORK, TODAY</th>
               </tr>
             </thead>
             <tbody>
@@ -2882,6 +2902,13 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           var s = current();
           if (!s) {
             state.textContent = data ? "no narration for this slide" : "loading…";
+            if (data) {
+              var h = Reveal.getIndices().h;
+              if (h + 1 < Reveal.getTotalSlides())
+                advanceTimer = setTimeout(function () {
+                  Reveal.slide(h + 1, 0, -1);
+                }, 8000);
+            }
             return;
           }
           shownFrag = -1;

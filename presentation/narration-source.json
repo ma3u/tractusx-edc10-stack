@@ -74,10 +74,10 @@
      "text": "I ported Tractus-X EDC and the Industry Core to EDC 1.0, and this is what I found."
     },
     {
-     "text": "Upstream EDC 1.0 removes the data-plane framework, the EDR store and Management API v3: 153 of the 363 types Tractus-X EDC uses are gone."
+     "text": "Upstream EDC 1.0 removes the data-plane framework, the EDR store and Management API v3: 59 of the 363 upstream types Tractus-X EDC uses are gone in EDC 1.0.0."
     },
     {
-     "text": "Still, the port runs: every suite is green, 512 tests in CI on every push."
+     "text": "Still, the port runs on EDC 1.0.0: 544 tests pass in CI on every push, and one known test fails."
     },
     {
      "text": "And the port found six problems, from BDRS rejecting VCDM 2 presentations to a data plane that never sets the Edc-Bpn header."
@@ -613,6 +613,29 @@
     {
      "text": "And wave four, to agree on: the Bruno collections, and the stack with its CI.",
      "frag": 4
+    }
+   ]
+  },
+  {
+   "id": "tx-roadmap",
+   "cues": [
+    {
+     "text": "Here is the roadmap. EDC 1.0.0 is out, and my fork, the stack and the profile already run on it."
+    },
+    {
+     "text": "Planning for Tractus-X R27.03 is closed, so R27.06 is the first release the migration can go into."
+    },
+    {
+     "text": "In January, a discussion in tractusx-edc; in February, a feature in sig-release; Open Planning on 24 February."
+    },
+    {
+     "text": "The profile goes upstream until the Feature Freeze on 5 May, and R27.06 ships on 16 June with a migration guide."
+    },
+    {
+     "text": "For members, Tractus-X EDC 0.x stays supported for one more release, so they can upgrade partner by partner."
+    },
+    {
+     "text": "All of this is a proposal until the maintainers agree."
     }
    ]
   },
