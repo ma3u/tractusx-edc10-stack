@@ -52,24 +52,21 @@
 <path d="M1500.5 111 L1510.5 121 L1500.5 131 L1490.5 121 Z" fill="#8399a8"/>
 <text x="1508.5" y="81.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="17" font-weight="500" fill="#b9c7d1" text-anchor="end">R27.09</text>
 <text x="1508.5" y="101.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="17" font-weight="500" fill="#b9c7d1" text-anchor="end">15 Sep</text>
-<rect x="336.8" y="210" width="178.0" height="40" rx="9" fill="#4fc3f7" fill-opacity="0.18" stroke="#4fc3f7" stroke-width="2"/>
-<text x="524.9" y="227.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#eef3f6" text-anchor="start">Discussion in tractusx-edc</text>
-<text x="524.9" y="244.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#b9c7d1" text-anchor="start">tractusx-dev · a decision record</text>
-<rect x="519.2" y="256" width="95.5" height="40" rx="9" fill="#4fc3f7" fill-opacity="0.18" stroke="#4fc3f7" stroke-width="2"/>
-<text x="624.7" y="273.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#eef3f6" text-anchor="start">Feature in sig-release</text>
-<text x="624.7" y="290.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#b9c7d1" text-anchor="start">Prep-R27.06 · a committer sets it to Backlog</text>
-<rect x="619.1" y="302" width="486.3" height="40" rx="9" fill="#4fc3f7" fill-opacity="0.18" stroke="#4fc3f7" stroke-width="2"/>
-<text x="1115.4" y="319.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#eef3f6" text-anchor="start">R27.06: reviews, IP reviews, release tests</text>
-<text x="1115.4" y="336.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#b9c7d1" text-anchor="start">committers lgblaumeiser, bmg13, AndrYurk · tests 13 May to 3 Jun</text>
+<rect x="332.5" y="226" width="282.2" height="40" rx="9" fill="#4fc3f7" fill-opacity="0.18" stroke="#4fc3f7" stroke-width="2"/>
+<text x="344.5" y="243.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#eef3f6" text-anchor="start">Discussion #3217</text>
+<text x="344.5" y="260.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#b9c7d1" text-anchor="start">then the sig-release feature</text>
+<rect x="619.1" y="282" width="486.3" height="40" rx="9" fill="#4fc3f7" fill-opacity="0.18" stroke="#4fc3f7" stroke-width="2"/>
+<text x="631.1" y="299.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#eef3f6" text-anchor="start">R27.06: reviews, IP reviews, release tests</text>
+<text x="631.1" y="316.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#b9c7d1" text-anchor="start">lgblaumeiser, bmg13, AndrYurk · tests 13 May–3 Jun</text>
 <rect x="254.3" y="380" width="360.4" height="40" rx="9" fill="#3fb950" fill-opacity="0.18" stroke="#3fb950" stroke-width="2"/>
-<text x="624.7" y="397.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#eef3f6" text-anchor="start">Wave 1: BDRS #560, TestLab, ICHub</text>
-<text x="624.7" y="414.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#b9c7d1" text-anchor="start">on today's releases · AI disclosed · IP review</text>
+<text x="266.3" y="397.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#eef3f6" text-anchor="start">Wave 1: BDRS #560, TestLab, ICHub</text>
+<text x="266.3" y="414.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#b9c7d1" text-anchor="start">on today's releases · AI disclosed</text>
 <rect x="1109.7" y="380" width="390.8" height="40" rx="9" fill="#a77bd1" fill-opacity="0.18" stroke="#a77bd1" stroke-width="2"/>
 <text x="1121.7" y="397.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#eef3f6" text-anchor="start">Wave 4: collections, stack</text>
 <text x="1121.7" y="414.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#b9c7d1" text-anchor="start">where they live: to agree</text>
 <rect x="619.1" y="426" width="299.6" height="40" rx="9" fill="#f2b632" fill-opacity="0.18" stroke="#f2b632" stroke-width="2"/>
-<text x="928.7" y="443.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#eef3f6" text-anchor="start">Wave 2: the profile upstream</text>
-<text x="928.7" y="460.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#b9c7d1" text-anchor="start">and the migration guide (TRG 1.09)</text>
+<text x="631.1" y="443.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="16.5" font-weight="600" fill="#eef3f6" text-anchor="start">Wave 2: the profile upstream</text>
+<text x="631.1" y="460.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#b9c7d1" text-anchor="start">and the migration guide (TRG 1.09)</text>
 <rect x="701.6" y="472" width="403.8" height="40" rx="9" fill="#f2b632" fill-opacity="0.18" stroke="#f2b632" stroke-width="2"/>
 <text x="713.6" y="489.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#eef3f6" text-anchor="start">Wave 3: SDK dialect, TestLab, ICHub</text>
 <text x="713.6" y="506.0" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#b9c7d1" text-anchor="start">after an SDK release</text>

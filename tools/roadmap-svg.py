@@ -35,12 +35,15 @@ def bar(d0, d1, y_, label, color, sub=None, h=40):
     x0, x1 = x(d0), x(d1)
     out.append(f'<rect x="{x0:.1f}" y="{y_}" width="{x1 - x0:.1f}" height="{h}" rx="9" fill="{color}" fill-opacity="0.18" '
                f'stroke="{color}" stroke-width="2"/>')
-    # A label that doesn't fit inside a short bar goes right of it (about 0.56 em per character in DM Sans/Arial).
-    fits = max(len(label) * 18, len(sub or "") * 15) * 0.56 + 24 <= x1 - x0
-    tx = x0 + 12 if fits else x1 + 10
-    text(tx, y_ + (17 if sub else 26), label, 18, INK, 600)
+    # The label stays inside the box: the largest font size that fits (about 0.56 em per character in DM Sans/Arial).
+    for big, small in ((18, 15), (16.5, 14), (15, 13)):
+        if max(len(label) * big, len(sub or "") * small) * 0.56 + 24 <= x1 - x0:
+            break
+    else:
+        raise SystemExit("label too long for its bar (%.0f px): %r / %r" % (x1 - x0, label, sub))
+    text(x0 + 12, y_ + (17 if sub else 26), label, big, INK, 600)
     if sub:
-        text(tx, y_ + 34, sub, 15, BODY)
+        text(x0 + 12, y_ + 34, sub, small, BODY)
 
 
 def milestone(d, y_, label, color, below=False, big=False, anchor="middle", dx=0):
@@ -83,13 +86,12 @@ milestone(date(2027, 5, 26), yl, "Open Planning\nR27.09, 26 May", MUTED, below=T
 milestone(date(2027, 6, 16), yl, "R27.06\n16 Jun", ACCENT, below=False, big=True)
 milestone(date(2027, 9, 15), yl, "R27.09\n15 Sep", MUTED, below=False, anchor="end", dx=8)
 
-# lane 2: community, one row per step so the labels can run past a short bar
-bar(date(2026, 12, 21), date(2027, 1, 31), 210, "Discussion in tractusx-edc", ACCENT, "tractusx-dev · a decision record")
-bar(date(2027, 2, 1), date(2027, 2, 23), 256, "Feature in sig-release", ACCENT, "Prep-R27.06 · a committer sets it to Backlog")
-bar(date(2027, 2, 24), date(2027, 6, 16), 302, "R27.06: reviews, IP reviews, release tests", ACCENT, "committers lgblaumeiser, bmg13, AndrYurk · tests 13 May to 3 Jun")
+# lane 2: community
+bar(date(2026, 12, 20), date(2027, 2, 23), 226, "Discussion #3217", ACCENT, "then the sig-release feature")
+bar(date(2027, 2, 24), date(2027, 6, 16), 282, "R27.06: reviews, IP reviews, release tests", ACCENT, "lgblaumeiser, bmg13, AndrYurk · tests 13 May–3 Jun")
 
 # lane 3: my contributions
-bar(date(2026, 12, 2), date(2027, 2, 23), 380, "Wave 1: BDRS #560, TestLab, ICHub", OK, "on today's releases · AI disclosed · IP review")
+bar(date(2026, 12, 2), date(2027, 2, 23), 380, "Wave 1: BDRS #560, TestLab, ICHub", OK, "on today's releases · AI disclosed")
 bar(date(2027, 6, 17), date(2027, 9, 15), 380, "Wave 4: collections, stack", OLD, "where they live: to agree")
 bar(date(2027, 2, 24), date(2027, 5, 4), 426, "Wave 2: the profile upstream", AMBER, "and the migration guide (TRG 1.09)")
 bar(date(2027, 3, 15), date(2027, 6, 16), 472, "Wave 3: SDK dialect, TestLab, ICHub", AMBER, "after an SDK release")
