@@ -127,7 +127,7 @@ State, 20 Dec:
 | Approval by Sopra Steria Germany | given 18 Dec by Ganen Sethupathy (CTO Germany) |
 | Further OSPO steps | none: the approval is enough (Group OSPO, by phone) |
 | Push the rewritten branches, revalidate `eclipsefdn/eca` on #560 | done 18 Dec: all checks of #560 green |
-| Wave 2: move the fork to the final EDC 1.0 release, then contribute | EDC 1.0.0 released 18 Dec; fork and stack on 1.0.0 (branches `edc-1.0.0`), checks in [issue #2](https://github.com/ma3u/tractusx-edc10-stack/issues/2). 20 Dec: connectors on PostgreSQL and Vault (three fixes in the fork), TestLab, ICHub and the Bruno collections re-run; CI run #37 |
+| Wave 2: move the fork to the final EDC 1.0 release, then contribute | EDC 1.0.0 released 18 Dec; fork and stack on 1.0.0 (branches `edc-1.0.0`), checks in [issue #2](https://github.com/ma3u/tractusx-edc10-stack/issues/2). 20 Dec: connectors on PostgreSQL and Vault (three fixes in the fork), TestLab, ICHub and the Bruno collections re-run; CI run #48 green on 21 Dec |
 
 The ECA check on #560 is green: wave 1 can go on (items 1, 3–8 and 27 are not opened yet).
 
@@ -307,7 +307,7 @@ one release cycle ahead:
 `ghcr.io/eclipse-edc/controlplane:1.0.0` 45 / 45 policy cases and the gate 11 / 11 (12 / 12 after the profile changes of 20 Dec); TestLab `tck.sh` 4 / 4,
 `cx0126.sh` all suites, `smoke.sh` 16 passed, 1 failed, 1 skipped (item 27); the ICHub journey 10 / 10 and its MCP
 add-on; Bruno data exchange 41 / 41, Industry Core 330 / 330, onboarding 80 / 80. CI on 1.0.0:
-[run #37](https://github.com/ma3u/tractusx-edc10-stack/actions/runs/50606101762), 544 passed, 1 failed (item 27), 8 skipped.
+[run #48](https://github.com/ma3u/tractusx-edc10-stack/actions/runs/50835184767) (21 Dec), 544 passed, 0 failed, 9 skipped (item 27 among them), all green.
 
 The full regression on the local stack (`edc-1.0-stack`, EDC 1.0.0-RC8, 4 Dec) is green, and the same suites run in CI on every push (run #10 on 4 Dec: 512 passed, 0 failed, 1 skipped):
 

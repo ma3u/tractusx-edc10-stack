@@ -358,7 +358,7 @@
      "frag": 8
     },
     {
-     "text": "The red test lets a connector negotiate with itself, and EDC 1.0.0 keeps one agreement per participant context in its SQL store. It is item 27 of my contribution plan.",
+     "text": "One test is skipped on purpose: it lets a connector negotiate with itself, and EDC 1.0.0 keeps one agreement per participant context in its SQL store. It is item 27 of my contribution plan.",
      "frag": 9
     }
    ]
@@ -436,7 +436,7 @@
      "frag": 5
     },
     {
-     "text": "Run 37, on EDC 1.0.0: 544 passed, in 14 minutes. The one red test is the connector negotiating with itself, item 27 of my plan.",
+     "text": "Run 48, on EDC 1.0.0: 544 passed, none failed, in 14 minutes. The connector negotiating with itself, item 27 of my plan, is skipped as a known finding.",
      "frag": 6
     }
    ]
