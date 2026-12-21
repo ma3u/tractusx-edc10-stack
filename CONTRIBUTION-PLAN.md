@@ -185,7 +185,7 @@ against the forks and upstream.
 | 3, 4, 5 | 3 PRs | industry-core-hub | `fix/dtr-empty-supplemental-semantic-ids`, `feat/connector-require-https`, `chore/backend-dependency-findings`, 1 commit each | Sopra Steria | 2 commits behind `main`: rebase before opening |
 | 6, 7 | 2 issues | IdentityHub | drafts in [contrib/](contrib/README.md) | - | reproduced on 1.0.0-RC8: reproduce on 1.0.0 first |
 | 8 | issue | bpn-did-resolution-service | draft in [contrib/](contrib/README.md) | - | ready |
-| 27 | issue | tractusx-testlab, possibly Connector | not drafted | - | target to decide |
+| 27 | issue | [tractusx-testlab#144](https://github.com/eclipse-tractusx/tractusx-testlab/issues/144), with the open Connector question inside | - | - | opened 21 Dec |
 
 **Needs the community's decision first (waves 2–4)**
 
@@ -337,7 +337,7 @@ Details: [docs/industry-core-on-edc10.md](docs/industry-core-on-edc10.md).
 | 6 | Finding: IssuerService approves an issuance without attested claims, then retries the mapping up to 80 times while the holder stays `REQUESTED` | upstream Eclipse EDC: [eclipse-edc/IdentityHub](https://github.com/eclipse-edc/IdentityHub) | onboarding collection, folder 03 | issue | - |
 | 7 | Finding: the issuer admin API can't delete a holder whose id is a DID (`%3A` in the path gives 400/404) | upstream Eclipse EDC: eclipse-edc/IdentityHub | onboarding collection | issue | - |
 | 8 | Finding: the BDRS management API stores a malformed BPN (204) | upstream Tractus-X: bpn-did-resolution-service | onboarding collection, folder 03 | issue | - |
-| 27 | Finding: on EDC 1.0.0 with SQL stores a participant can't negotiate with itself. `edc_contract_agreement` is `UNIQUE (agr_agreement_id, agr_participant_context_id)`, so the provider side of a negotiation inside one participant context fails; the in-memory store allows it. TestLab's `dataplane-callback` smoke test does exactly that (engine connector to its own DSP endpoint). Since 21 Dec `smoke.sh` skips it as a known finding, so the stack's CI shows the rest; `KNOWN= ./smoke.sh` runs it | tractusx-testlab (a second participant as the partner); possibly upstream Eclipse EDC: Connector (memory and SQL store disagree) | `smoke.sh` on the stack, 20 Dec | issue, target to decide | - |
+| 27 | Finding: on EDC 1.0.0 with SQL stores a participant can't negotiate with itself. `edc_contract_agreement` is `UNIQUE (agr_agreement_id, agr_participant_context_id)`, so in a negotiation inside one participant context the consumer side can't store the agreement the provider side already stored (duplicate key, 400, the provider terminates); the in-memory store allows it. TestLab's `dataplane-callback` smoke test does exactly that (engine connector to its own DSP endpoint). Since 21 Dec `smoke.sh` skips it as a known finding, so the stack's CI shows the rest; `KNOWN= ./smoke.sh` runs it | tractusx-testlab (a partner connector in the infrastructure); the open question for Eclipse EDC: Connector (memory and SQL store disagree) goes into the issue | `smoke.sh` on the stack, 20 Dec | issue, target to decide | - |
 
 Notes:
 

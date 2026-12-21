@@ -22,8 +22,8 @@
 #
 # Known finding (contribution plan, item 27): dataplane_callback.yaml lets the consumer negotiate with its own DSP
 # endpoint. On EDC 1.0.0 with SQL stores that fails: edc_contract_agreement is UNIQUE (agr_agreement_id,
-# agr_participant_context_id), so the provider side of a negotiation inside one participant context can't store the
-# agreement the consumer side already stored, and the provider terminates the negotiation. The in-memory store allows it.
+# agr_participant_context_id), so in a negotiation inside one participant context the consumer side can't store the
+# agreement the provider side already stored, and the provider terminates the negotiation. The in-memory store allows it.
 set -euo pipefail
 cd "$(dirname "$0")"
 

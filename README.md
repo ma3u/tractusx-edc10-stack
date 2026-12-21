@@ -125,7 +125,7 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
   its MCP add-on pass. `smoke.sh` passes 16 of 17 and since 21 Dec skips the 17th as a known finding (`KNOWN= ./smoke.sh`
   runs it): its `dataplane-callback` test lets one connector negotiate with
   itself, and EDC 1.0.0 stores one agreement per participant context
-  (`UNIQUE (agr_agreement_id, agr_participant_context_id)`), so the provider side of that negotiation fails. The
+  (`UNIQUE (agr_agreement_id, agr_participant_context_id)`), so the consumer side of that negotiation fails to store the agreement. The
   in-memory store allows it, which is why it passed on RC9. Details:
   [docs/industry-core-on-edc10.md](docs/industry-core-on-edc10.md#edc-100-20-december-2026).
 - **Data planes:** the connector ships no data plane framework any more (`data-plane-*` ends at 0.18.2); data planes
