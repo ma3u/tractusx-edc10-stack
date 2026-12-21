@@ -181,7 +181,7 @@ against the forks and upstream.
 
 | # | Kind | Upstream | Branch in my fork or draft | Commits as | State, 20 Dec |
 |---|---|---|---|---|---|
-| 1 | PR | tractusx-testlab | `contrib/cx0126-part-type-cases`, 1 commit | Sopra Steria | up to date with `main` |
+| 1 | PR | [tractusx-testlab#145](https://github.com/eclipse-tractusx/tractusx-testlab/pull/145) | `contrib/cx0126-part-type-cases`, 2 commits (changelog and AI note added 21 Dec) | Sopra Steria | opened 21 Dec: AI disclosed, IP review requested, licence of the example folder asked; 4 / 4 cases on EDC 1.0.0 |
 | 3, 4, 5 | 3 PRs | industry-core-hub | `fix/dtr-empty-supplemental-semantic-ids`, `feat/connector-require-https`, `chore/backend-dependency-findings`, 1 commit each | Sopra Steria | 2 commits behind `main`: rebase before opening |
 | 6, 7 | 2 issues | IdentityHub | drafts in [contrib/](contrib/README.md) | - | reproduced on 1.0.0-RC8: reproduce on 1.0.0 first |
 | 8 | issue | bpn-did-resolution-service | draft in [contrib/](contrib/README.md) | - | ready |
