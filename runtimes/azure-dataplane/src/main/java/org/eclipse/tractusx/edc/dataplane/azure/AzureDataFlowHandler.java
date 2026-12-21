@@ -47,6 +47,7 @@ import java.util.function.Supplier;
 public class AzureDataFlowHandler {
 
     public static final String EDC_NAMESPACE = "https://w3id.org/edc/v0.0.1/ns/";
+    static final long SIGNAL_RETRY_MS = 30_000;
 
     private final DatasetRegistry datasets;
     private final AzureStorageService storage;
@@ -160,24 +161,62 @@ public class AzureDataFlowHandler {
         var cancelled = new AtomicBoolean();
         running.put(flowId, cancelled);
         executor.submit(() -> {
+            Exception failure = null;
             try {
                 awaitStored(flowId);
                 var written = storage.copy(source, destination, folder, cancelled::get);
                 log.accept("data flow " + flowId + ": " + written.size() + " blob(s) to " + destination.withSasToken(null));
-                if (complete && !cancelled.get()) {
-                    dataplane.get().notifyCompleted(flowId)
-                            .onFailure(e -> log.accept("data flow " + flowId + ": completed not delivered: " + e.getMessage()));
-                }
             } catch (Exception e) {
+                failure = e;
                 log.accept("data flow " + flowId + " failed: " + e.getMessage());
+            }
+            try {
                 if (!cancelled.get()) {
-                    dataplane.get().notifyErrored(flowId, e)
-                            .onFailure(f -> log.accept("data flow " + flowId + ": errored not delivered: " + f.getMessage()));
+                    var error = failure;
+                    if (error != null) {
+                        signal(flowId, "errored", () -> dataplane.get().notifyErrored(flowId, error), log, Thread::sleep);
+                    } else if (complete) {
+                        signal(flowId, "completed", () -> dataplane.get().notifyCompleted(flowId), log, Thread::sleep);
+                    }
                 }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
             } finally {
                 running.remove(flowId);
             }
         });
+    }
+
+    /**
+     * Sends a signal to the control plane. While the control plane still processes the start of the same transfer it
+     * answers 409 ("TransferProcess ... is currently leased"), and a small copy can finish before that. So a failed
+     * signal is sent again, with a growing pause, for up to {@link #SIGNAL_RETRY_MS}.
+     */
+    static void signal(String flowId, String what, Supplier<Result<Void>> send, Consumer<String> log, Sleeper sleeper)
+            throws InterruptedException {
+        var waited = 0L;
+        for (var attempt = 1; ; attempt++) {
+            var result = send.get();
+            if (result.succeeded()) {
+                if (attempt > 1) {
+                    log.accept("data flow " + flowId + ": " + what + " delivered at attempt " + attempt);
+                }
+                return;
+            }
+            if (waited >= SIGNAL_RETRY_MS) {
+                log.accept("data flow " + flowId + ": " + what + " not delivered after " + attempt + " attempts: "
+                        + result.getException().getMessage());
+                return;
+            }
+            var pause = Math.min(250L * attempt, 2000L);
+            sleeper.sleep(pause);
+            waited += pause;
+        }
+    }
+
+    @FunctionalInterface
+    interface Sleeper {
+        void sleep(long millis) throws InterruptedException;
     }
 
     private void awaitStored(String flowId) throws InterruptedException {

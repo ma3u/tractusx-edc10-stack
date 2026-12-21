@@ -122,7 +122,8 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
   brought back the federated catalog cache, which the launcher excludes again. With PostgreSQL the connectors pass
   e2e (18/18) and the plain gate (11/11), and keep entities, data planes and EDRs across a restart.
 - **TestLab and ICHub on EDC 1.0.0 with PostgreSQL:** `tck.sh` 4/4, `cx0126.sh` all suites, the ICHub journey 10/10 and
-  its MCP add-on pass. `smoke.sh` passes 16 of 17: its `dataplane-callback` test lets one connector negotiate with
+  its MCP add-on pass. `smoke.sh` passes 16 of 17 and since 21 Dec skips the 17th as a known finding (`KNOWN= ./smoke.sh`
+  runs it): its `dataplane-callback` test lets one connector negotiate with
   itself, and EDC 1.0.0 stores one agreement per participant context
   (`UNIQUE (agr_agreement_id, agr_participant_context_id)`), so the provider side of that negotiation fails. The
   in-memory store allows it, which is why it passed on RC9. Details:

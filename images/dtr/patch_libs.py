@@ -21,6 +21,7 @@ import hashlib
 import io
 import re
 import sys
+import time
 import urllib.request
 import zipfile
 
@@ -66,10 +67,23 @@ def coordinates(name, data):
     return None
 
 
+def download(url, attempts=5):
+    """Maven Central answers 429 or drops the connection now and then on busy shared runners: retry with a pause."""
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                return response.read()
+        except OSError as e:  # URLError, HTTPError and timeouts are OSErrors
+            if attempt == attempts:
+                raise SystemExit(f"download failed after {attempts} attempts: {url}: {e}")
+            print(f"download of {url} failed ({e}), retrying in {attempt * 10} s", file=sys.stderr)
+            time.sleep(attempt * 10)
+
+
 def fetch(group, artifact, version):
     path = f"{CENTRAL}/{group.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}.jar"
-    data = urllib.request.urlopen(path).read()
-    expected = urllib.request.urlopen(path + ".sha1").read().decode().split()[0]
+    data = download(path)
+    expected = download(path + ".sha1").decode().split()[0]
     if hashlib.sha1(data).hexdigest() != expected:
         raise SystemExit(f"checksum mismatch for {path}")
     return data

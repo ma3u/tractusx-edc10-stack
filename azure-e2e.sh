@@ -154,8 +154,8 @@ read -r TP STATE _ <<<"$(transfer "$A_FILE" AzureDataLake-PULL "{\"endpoint\":\"
 # the EDR is stored asynchronously after STARTED. Known gap: /v4/edrs/<id>/dataaddress completes every EDR with the
 # access token of siglet (SigletTokenClient of the Tractus-X 1.0 fork), which knows no Azure flow, so it answers 404;
 # the SAS reaches the consumer data plane (step 5) and the EDR entry is stored.
-for _ in $(seq 1 15); do api POST $C/v4/edrs/request "{$MGMT_CTX,\"@type\":\"QuerySpec\"}" | grep -q "$TP" && break; sleep 1; done
-api POST $C/v4/edrs/request "{$MGMT_CTX,\"@type\":\"QuerySpec\"}" | grep -q "$TP" && ok "EDR entry of $TP stored by the consumer" || ko "no EDR entry for $TP"
+for _ in $(seq 1 15); do api POST $C/v4/edrs/request "{$MGMT_CTX,\"@type\":\"QuerySpec\",\"limit\":10000}" | grep -q "$TP" && break; sleep 1; done
+api POST $C/v4/edrs/request "{$MGMT_CTX,\"@type\":\"QuerySpec\",\"limit\":10000}" | grep -q "$TP" && ok "EDR entry of $TP stored by the consumer" || ko "no EDR entry for $TP"
 
 step "8. a dataset the provider data plane does not serve"
 read -r TP STATE _ <<<"$(transfer "$A_MISSING" AzureStorage-PUSH "{\"container\":\"consumer-push\",\"path\":\"missing-$RUN\"}" TERMINATED)"
