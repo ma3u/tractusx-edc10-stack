@@ -1,0 +1,161 @@
+## CatalogTest 8 tests 0 failed 0 errors 0 skipped 39.427 s
+   ok   3.856 Verify that the consumer receives only the offers he is permitted to (using the legacy CX policy) 
+   ok   1.048 Verify that the consumer receives only the offers he is permitted to (using the legacy BPN validation) 
+   ok   0.8 Consumer gets catalog from the provider. No constraints. 
+   ok   31.396 Catalog with 1000 offers 
+   ok   0.48 Verify that the consumer receives only the offers he is permitted to (using BPN group validation) 
+   ok   0.535 Verify that the consumer receives only the offers he is permitted to (using the new BPN validation) 
+   ok   0.477 Multiple ContractDefinitions exist for one Asset 
+   ok   0.523 Verify that the consumer receives only the offers he is permitted to (using the legacy BPN validation) 
+## LegacyPolicyEndToEndTest 1 tests 0 failed 0 errors 0 skipped 4.545 s
+   ok   4.342 Negotiation is terminated when the stored contract policy uses the legacy Catena-X policy namespace 
+## PolicyDefinitionEndToEndTest 78 tests 48 failed 0 errors 0 skipped 29.811 s
+   FAIL 0.414 "MembershipCredential" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.334 "MembershipCredential" 
+   FAIL 0.491 "DataExchangeGovernance use case" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.272 "DataExchangeGovernance use case" 
+   FAIL 0.263 "Affiliates Region" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.292 "Affiliates Region" 
+   FAIL 0.32 "Affiliates Region (IS_ANY_OF, one element)" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.34 "Affiliates Region (IS_ANY_OF, one element)" 
+   FAIL 0.28 "Affiliates BPNL" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.445 "Affiliates BPNL" 
+   FAIL 0.327 "Data Frequency" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.327 "Data Frequency" 
+   FAIL 0.305 "Data Usage End Date" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.39 "Data Usage End Date" 
+   FAIL 0.342 "Data Usage End Date Definition" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.378 "Data Usage End Date Definition" 
+   FAIL 0.273 "Data Usage End Duration Days" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.36 "Data Usage End Duration Days" 
+   FAIL 0.288 "Jurisdiction Location" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.281 "Jurisdiction Location" 
+   FAIL 0.278 "Jurisdiction Location Reference" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.384 "Jurisdiction Location Reference" 
+   FAIL 0.314 "Liability" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.467 "Liability" 
+   FAIL 0.31 "Liability" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.334 "Liability" 
+   FAIL 0.314 "Precedence" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.297 "Precedence" 
+   FAIL 0.287 "Usage Purpose" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.312 "Usage Purpose" 
+   FAIL 0.298 "Version Changes" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.305 "Version Changes" 
+   FAIL 0.312 "Warranty" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.331 "Warranty" 
+   FAIL 0.266 "Warranty Definition" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.295 "Warranty Definition" 
+   FAIL 0.294 "Warranty Duration Months" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.286 "Warranty Duration Months" 
+   FAIL 0.32 "Exclusive Usage" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.316 "Exclusive Usage" 
+   FAIL 0.369 "Contract reference" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.292 "Contract reference" 
+   FAIL 0.27 "ContractTermination" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.39 "ContractTermination" 
+   FAIL 0.263 "Confidential Information Measures" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.397 "Confidential Information Measures" 
+   FAIL 0.351 "Confidential Information Sharing" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.53 "Confidential Information Sharing" 
+   FAIL 0.385 "Business Partner Group" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.539 "Business Partner Group" 
+   FAIL 0.531 "Business Partner Number" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.337 "Business Partner Number" 
+   FAIL 0.369 "Empty Policy" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.565 "Empty Policy" 
+   FAIL 0.495 "Access policy with empty permission" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.484 "Access policy with empty permission" 
+   FAIL 0.449 "Enforce data usage end date 1 day in the future" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.35 "Enforce data usage end date 1 day in the future" 
+   FAIL 0.287 "Enforce data usage end date 1 second in the future" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.366 "Enforce data usage end date 1 second in the future" 
+   FAIL 0.43 "Usage policy with empty permission" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   FAIL 0.454 "Usage policy with empty permission" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 200
+   FAIL 0.419 "Policy with different actions types" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   FAIL 0.394 "Policy with different actions types" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 200
+   FAIL 0.569 "Policy with unknown actions types" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   FAIL 0.562 "Policy with unknown actions types" 
+        org.opentest4j.AssertionFailedError: expected: "ValidationFailure" but was: "InvalidRequest"
+   FAIL 0.626 "Access Policy with prohibition rule" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   FAIL 0.547 "Access Policy with prohibition rule" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 200
+   FAIL 0.885 "Access policy permission with not allowed constraints" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   FAIL 0.549 "Access policy permission with not allowed constraints" 
+        org.opentest4j.AssertionFailedError: expected: "ValidationFailure" but was: "InvalidRequest"
+   FAIL 0.421 "Usage policy permission with not allowed constraints" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   FAIL 0.476 "Usage policy permission with not allowed constraints" 
+        org.opentest4j.AssertionFailedError: expected: "ValidationFailure" but was: "InvalidRequest"
+   FAIL 0.374 "Usage policy prohibition with not allowed constraints" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   FAIL 0.374 "Usage policy prohibition with not allowed constraints" 
+        org.opentest4j.AssertionFailedError: expected: "ValidationFailure" but was: "InvalidRequest"
+   FAIL 0.335 "Usage policy obligation with not allowed constraints" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   FAIL 0.361 "Usage policy obligation with not allowed constraints" 
+        org.opentest4j.AssertionFailedError: expected: "ValidationFailure" but was: "InvalidRequest"
+   FAIL 0.324 "Policy with mutually exclusive constraints" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   FAIL 0.362 "Policy with mutually exclusive constraints" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 200
+   > 39 x PROFILE POST /v3/policydefinitions -> 404 <html>
+   > 1 x PROFILE POST /v5/participants/e2e-provider-b/policydefinitions -> 400 [{"invalidValue":null,"message":"action 'unknown-action' is not bound to any scopes: Rule { Permission constraints: [And constraint: [Constraint 'https://w3id.org/catenax/2025/9/policy/Membership' EQ 'active']] }","path":null,"type":"InvalidRequest"}]
+   > 2 x PROFILE POST /v5/participants/e2e-provider-b/policydefinitions -> 400 [{"invalidValue":null,"message":"No CEL expression registered for left operand 'https://w3id.org/catenax/2025/9/policy/UsagePurpose' supports operator 'EQ'","path":null,"type":"InvalidRequest"}]
+   > 1 x PROFILE POST /v5/participants/e2e-provider-b/policydefinitions -> 400 [{"invalidValue":null,"message":"No CEL expression registered for left operand 'https://w3id.org/catenax/2025/9/policy/BusinessPartnerNumber' supports operator 'EQ'","path":null,"type":"InvalidRequest"}]
+   > 1 x PROFILE POST /v5/participants/e2e-provider-b/policydefinitions -> 400 [{"invalidValue":null,"message":"No CEL expression registered for left operand 'https://w3id.org/catenax/2025/9/policy/AffiliatesRegion' supports operator 'EQ'","path":null,"type":"InvalidRequest"}]
+## PolicyMonitorEndToEndTest 2 tests 0 failed 0 errors 0 skipped 68.776 s
+   ok   33.294 shouldTerminateTransfer_whenDataProvisioningEndDatePolicyExpires() 
+   ok   35.471 shouldTerminateTransfer_whenDataUsageEndDatePolicyExpires() 
+## ContractDefinitionPoliciesValidatorsTest 5 tests 3 failed 0 errors 0 skipped 4.338 s
+   ok   2.326 shouldPass_whenUpdatingReferencedPolicyWithoutChangingItsType() 
+   ok   0.492 shouldPass_whenContractDefinitionHasCorrectPolicies() 
+   FAIL 0.249 shouldFail_whenContractPolicyDefinedAsAccessPolicy() 
+        java.lang.AssertionError: 1 expectation failed. Expected status code <400> but was <200>. 
+   FAIL 0.505 shouldFail_whenUpdatingPolicyThatIsReferencedByContractDefinition() 
+        java.lang.AssertionError: 1 expectation failed. Expected status code <400> but was <204>. 
+   FAIL 0.439 shouldFail_whenAccessPolicyDefinedAsContractPolicy() 
+        java.lang.AssertionError: 1 expectation failed. Expected status code <400> but was <200>. 
+## EmptyAssetSelectorValidatorTest 3 tests 2 failed 0 errors 0 skipped 0.893 s
+   FAIL 0.318 Provider gets 400 when empty asset selector is used 
+        java.lang.AssertionError: 1 expectation failed. Expected status code <400> but was <200>. 
+   ok   0.327 Provider gets 200 when asset selector has a valid criterion 
+   FAIL 0.238 Provider gets 400 when no asset selector is used 
+        java.lang.AssertionError: 1 expectation failed. Expected status code <400> but was <200>. 

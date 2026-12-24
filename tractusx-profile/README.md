@@ -31,6 +31,11 @@ Since EDC 1.0.0 the set operators (`isAnyOf`, `isAllOf`, `isNoneOf`, `isPartOf`)
 ([#6355](https://github.com/eclipse-edc/Connector/pull/6355)), and a comma separated string arrives as a list of one
 string. So the expressions split every element of the list.
 
+Access policies use the Catena-X action `https://w3id.org/catenax/2025/9/policy/access`, usage policies the ODRL action `use`.
+EDC binds only `use` by itself, so the four terms allowed in access policies (`Membership`, `FrameworkAgreement`,
+`BusinessPartnerNumber`, `BusinessPartnerGroup`) carry `actions` in `cx-policy.json`. Do not remove it: Catena-X access
+policies depend on this binding, and the gate checks it.
+
 Not covered: `Dismantler.activityType` and `Dismantler.allowedBrands`, the pre-2025 (`cx-policy-legacy`) vocabulary.
 
 ## In this stack: the participant "plain"
@@ -54,12 +59,12 @@ Images: `ghcr.io/eclipse-edc/controlplane:1.0.0` and `controlplane-migrations:1.
 
 `plain.sh up` is idempotent. The participant context, profile association, data plane and demo data are upserted; the CEL expressions come from the configuration. It also keeps the DataService entry of plain's DID document on the current DSP address.
 
-### Gate (`plain-e2e.sh`), 2026-12-20: 12 passed, 0 failed
+### Gate (`plain-e2e.sh`), 2026-12-24: 14 passed, 0 failed
 
-This is the stack's own gate. The acceptance criterion for the migration is the end-to-end test suite of Tractus-X EDC, which has not run against the profile yet (see [Not done](#not-done)).
+This is the stack's own gate. The acceptance criterion for the migration is the end-to-end test suite of Tractus-X EDC, which passes in part (first run 24 December, 41 of 58 control plane tests: [e2e/RESULTS.md](e2e/RESULTS.md)).
 
-1. The 28 expressions are loaded as configured (`seed.py check`; tested after deleting them from the database and restarting), and 45 of 45 policy cases pass on the running engine.
-2. The Tractus-X consumer (BPNL000000000002, partner group tier1) sees both offers of plain: a BPN list and a partner group. The partner (BPNL000000000003, tier2) sees none.
+1. The 28 expressions are loaded as configured (`seed.py check`; tested after deleting them from the database and restarting), and 45 of 45 policy cases pass on the running engine. Access policies with the Catena-X action `access` are accepted, a policy with an unknown action is refused.
+2. The Tractus-X consumer (BPNL000000000002, partner group tier1) sees both offers of plain: a BPN list and a partner group. The partner (BPNL000000000003, tier2) sees none. The access policies of both offers use the action `access`.
 3. The consumer negotiates both offers under FrameworkAgreement, UsagePurpose, ContractReference and DataUsageEndDate: FINALIZED.
 4. HttpData-PULL transfer: STARTED. The consumer holds the access token issued by `siglet-plain`.
 5. plain as consumer (Management API v5): catalog of the Tractus-X provider, negotiation FINALIZED.
@@ -105,8 +110,8 @@ From Enrico Risa (EDC core team) in [Connector discussion #6341](https://github.
   `edc.iam.trustedissuer.cx.id`, and the CEL expressions from configuration. Tested with the gate (12 of 12), the 45
   policy cases and `e2e.sh` (18 of 18). The list-or-string guards in the expressions stay: the `EQ` cases still need them.
 - **The end-to-end tests of Tractus-X EDC** (`edc-tests/e2e`) against the profile: the maintainers' acceptance criterion
-  (23 Dec). The results above come from this stack's own gate and policy cases. Catalog, policy and negotiation tests
-  first; the transfer, EDR and token refresh tests need the Tractus-X data plane.
+  (23 Dec). First run 24 Dec: 41 of 58 control plane tests pass, what is missing is in [e2e/RESULTS.md](e2e/RESULTS.md).
+  The transfer, EDR and token refresh tests need the Tractus-X data plane or its APIs.
 - **The Tractus-X data plane on EDC 1.0:** the prerequisite for the switch, not part of the profile.
 - **The thin Tractus-X image from the BOM** for what stays code (presentation cache, connector discovery, DID
   self-registration): not built yet.

@@ -70,6 +70,28 @@ out=$(MGMT_URL=$PLAIN_MGMT MGMT_TOKEN=$(python3 tools/mgmt-token.py token) tract
 summary=$(echo "$out" | tail -1)
 if echo "$out" | grep -q '✗'; then ko "$summary"; echo "$out" | grep '✗'; else ok "$summary"; fi
 
+# the Catena-X action "access" is bound (edc.policy.cel.expressions.<alias>.actions), with every term Tractus-X EDC allows
+# in an access policy and without a constraint; an action nobody bound is still refused
+CX=https://w3id.org/catenax/2025/9/policy/
+policy_code() { # action constraint -> HTTP code of creating the policy; a created policy is deleted again
+  local t id=gate-access-$$ code
+  t=$(python3 tools/mgmt-token.py token)
+  code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$PLAIN_MGMT/v5/participants/plain/policydefinitions" -H "authorization: Bearer $t" -H 'content-type: application/json' \
+    -d "{$MGMT_CTX,\"@type\":\"PolicyDefinition\",\"@id\":\"$id\",\"policy\":{\"@type\":\"Set\",\"permission\":[{\"action\":\"$1\"$2}]}}")
+  [ "$code" = 200 ] && curl -s -o /dev/null -X DELETE "$PLAIN_MGMT/v5/participants/plain/policydefinitions/$id" -H "authorization: Bearer $t"
+  echo "$code"
+}
+term() { printf ',"constraint":[{"leftOperand":"%s%s","operator":"%s","rightOperand":%s}]' "$CX" "$1" "$2" "$3"; }
+bad=""
+code=$(policy_code "${CX}access" ""); [ "$code" = 200 ] || bad="$bad no-constraint:$code"
+code=$(policy_code "${CX}access" "$(term Membership eq '"active"')"); [ "$code" = 200 ] || bad="$bad Membership:$code"
+code=$(policy_code "${CX}access" "$(term FrameworkAgreement eq '"DataExchangeGovernance:1.0"')"); [ "$code" = 200 ] || bad="$bad FrameworkAgreement:$code"
+code=$(policy_code "${CX}access" "$(term BusinessPartnerNumber isAnyOf '["BPNL000000000002"]')"); [ "$code" = 200 ] || bad="$bad BusinessPartnerNumber:$code"
+code=$(policy_code "${CX}access" "$(term BusinessPartnerGroup isAnyOf '["tier1"]')"); [ "$code" = 200 ] || bad="$bad BusinessPartnerGroup:$code"
+[ -z "$bad" ] && ok "access policies with the Catena-X action access are accepted" || ko "access policies refused:$bad"
+code=$(policy_code "${CX}not-an-action" "$(term Membership eq '"active"')")
+[ "$code" = 400 ] && ok "a policy with an unknown action is refused (400)" || ko "policy with an unknown action: HTTP $code"
+
 step "2. catalog of plain: BPN list and partner group decide what is offered"
 got=$(catalog $CONSUMER)
 [ "$got" = "plain-asset-1 plain-asset-tier1" ] && ok "consumer (BPNL…002, tier1) sees both offers: $got" || ko "consumer sees '$got'"

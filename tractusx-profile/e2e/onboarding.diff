@@ -1,0 +1,61 @@
+--- plain.sh
++++ e2e-ctx.sh
+@@ -31,9 +31,9 @@
+ ISSUER_ADMIN=http://localhost:${ISSUER_ADMIN_PORT:-10013}/api/admin
+ BDRS_MGMT=http://localhost:18581/api/management
+ ISSUER_DID='did:web:issuerservice%3A10016:issuer'
+-CTX=plain
+-BPN=BPNL000000000004
+-DID='did:web:identityhub%3A7083:plain'
++CTX=${E2E_CTX}
++BPN=${E2E_BPN}
++DID="did:web:identityhub%3A7083:$CTX"
+ PROFILE=tractusx   # edc.dataspace.profiles.tractusx.name in tractusx-profile/profile.env
+ DSP="http://plain:8082/api/dsp/$CTX/$PROFILE"
+ export MGMT_URL=http://localhost:49181/api/mgmt
+@@ -125,7 +125,7 @@
+   [ -s .secrets/plain-mgmt-key.pem ] || python3 tools/mgmt-token.py init
+   ok "Management API issuer: .secrets/plain-mgmt-key.pem, JWKS in .secrets/plain-jwks"
+   docker --context orbstack exec -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_TOKEN=root "$($DC ps -q vault)" \
+-    vault kv put secret/plain-sts-client-secret content="$(cat ".secrets/$CTX")" >/dev/null
++    vault kv put secret/$CTX-sts-client-secret content="$(cat ".secrets/$CTX")" >/dev/null
+   ok "vault: plain-sts-client-secret"
+   $DC up -d plain >/dev/null 2>&1 || { $DC logs --tail 30 plain-migrations plain 2>&1 | tail -30; fail "compose up"; }
+   ok "migrations: $($DC logs plain-migrations 2>&1 | grep -oE 'Successfully applied [0-9]+ migrations?[^"]*|Schema .* is up to date[^"]*' | tail -1)"
+@@ -151,13 +151,13 @@
+   body="{$MGMT_CTX,\"@type\":\"ParticipantContextConfig\",\"entries\":{
+     \"edc.participant.id\":\"$DID\",\"edc.iam.issuer.id\":\"$DID\",
+     \"edc.iam.sts.oauth.token.url\":\"http://identityhub:7084/api/sts/token\",\"edc.iam.sts.oauth.client.id\":\"$DID\",
+-    \"edc.iam.sts.oauth.client.secret.alias\":\"plain-sts-client-secret\"},\"privateEntries\":{}}"
++    \"edc.iam.sts.oauth.client.secret.alias\":\"$CTX-sts-client-secret\"},\"privateEntries\":{}}"
+   code=$(v5 PUT /v5/participants/$CTX/config "$body")
+   [ "$code" = 204 ] && ok "config: participant id, STS client" || fail "config: HTTP $code $(head -c 300 "$V5_OUT")"
+   body="{$MGMT_CTX,\"@type\":\"AssociateDataspaceProfile\",\"profiles\":[\"$PROFILE\"]}"
+   code=$(v5 PUT /v5/participants/$CTX/profiles "$body")
+   [ "$code" = 204 ] && ok "dataspace profile $PROFILE (Tractus-X profile) associated" || fail "profiles: HTTP $code $(head -c 300 "$V5_OUT")"
+-  body="{$MGMT_CTX,\"dataplaneId\":\"siglet-plain\",\"endpoint\":\"http://siglet-plain:8081/api/v1/$CTX/dataflows\",\"profiles\":[\"HttpData-PULL\"]}"
++  body="{$MGMT_CTX,\"dataplaneId\":\"siglet-$CTX\",\"endpoint\":\"http://siglet-plain:8081/api/v1/$CTX/dataflows\",\"profiles\":[\"HttpData-PULL\"]}"
+   code=$(v5 PUT /v5/participants/$CTX/dataplanes "$body")
+   [ "$code" = 200 ] && ok "data plane siglet-plain (HttpData-PULL)" || fail "dataplanes: HTTP $code $(head -c 300 "$V5_OUT")"
+ }
+@@ -199,17 +199,6 @@
+     \"assetsSelector\":[{\"@type\":\"Criterion\",\"operandLeft\":\"https://w3id.org/edc/v0.0.1/ns/id\",\"operator\":\"=\",\"operandRight\":\"plain-asset-tier1\"}]}"
+ }
+ 
+-case "${1:-}" in
+-  up) onboard; start; participant; seed; log "plain is up: Management API v5 on $MGMT_URL (./plain.sh token), DSP $DSP" ;;
+-  test)
+-    log "policy unit tests (CEL engine of the running image)"
+-    MGMT_TOKEN=$(token) tractusx-profile/seed.py test | grep -E '✗|cases pass' | sed 's/^/  /'
+-    ./plain-e2e.sh ;;
+-  token) token ;;
+-  down) $DC rm -sf plain plain-jwks siglet-plain plain-migrations plain-db >/dev/null 2>&1; ok "plain stopped and removed" ;;
+-  purge)
+-    $DC rm -sf plain plain-jwks siglet-plain plain-migrations plain-db >/dev/null 2>&1
+-    docker --context orbstack compose exec -T postgres psql -q -U postgres -c "DROP DATABASE IF EXISTS plain" >/dev/null
+-    ok "plain removed, database dropped" ;;
+-  *) sed -n '13,24p' "$0"; exit 1 ;;
+-esac
++onboard
++docker --context orbstack exec -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_TOKEN=root "$($DC ps -q vault)" vault kv put "secret/$CTX-sts-client-secret" content="$(cat ".secrets/$CTX")" >/dev/null
++participant

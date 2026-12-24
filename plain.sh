@@ -174,16 +174,17 @@ seed() {
   upsert $p/partners consumer "{$MGMT_CTX,\"@type\":\"Partner\",\"@id\":\"consumer\",\"identity\":\"did:web:identityhub%3A7083:consumer\",\"name\":\"Consumer (Alice)\",\"properties\":{\"bpn\":\"BPNL000000000002\"},\"groupIds\":[\"tier1\"]}"
   upsert $p/partners partner "{$MGMT_CTX,\"@type\":\"Partner\",\"@id\":\"partner\",\"identity\":\"did:web:identityhub%3A7083:partner\",\"name\":\"Partner (Charlie)\",\"properties\":{\"bpn\":\"BPNL000000000003\"},\"groupIds\":[\"tier2\"]}"
 
+  # access policies use the Catena-X action "access", usage policies the ODRL action "use" (as Tractus-X EDC requires)
   # offer 1: Membership and a BPN list (two entries: the list form, not the compacted string)
   upsert $p/assets plain-asset-1 "{$MGMT_CTX,\"@type\":\"Asset\",\"@id\":\"plain-asset-1\",\"properties\":{\"description\":\"plain: Membership and BPN list\"},
     \"dataAddress\":{\"@type\":\"DataAddress\",\"type\":\"HttpData\",\"baseUrl\":\"http://backend:8080/plain\"}}"
-  upsert $p/policydefinitions cx-access-bpn "{$MGMT_CTX,\"@type\":\"PolicyDefinition\",\"@id\":\"cx-access-bpn\",\"policy\":{\"@type\":\"Set\",\"permission\":[{\"action\":\"use\",
+  upsert $p/policydefinitions cx-access-bpn "{$MGMT_CTX,\"@type\":\"PolicyDefinition\",\"@id\":\"cx-access-bpn\",\"policy\":{\"@type\":\"Set\",\"permission\":[{\"action\":\"${CX}access\",
     \"constraint\":[{\"@type\":\"LogicalConstraint\",\"and\":[{\"leftOperand\":\"${CX}Membership\",\"operator\":\"eq\",\"rightOperand\":\"active\"},
     {\"leftOperand\":\"${CX}BusinessPartnerNumber\",\"operator\":\"isAnyOf\",\"rightOperand\":[\"BPNL000000000001\",\"BPNL000000000002\"]}]}]}]}}"
   # offer 2: partner group tier1
   upsert $p/assets plain-asset-tier1 "{$MGMT_CTX,\"@type\":\"Asset\",\"@id\":\"plain-asset-tier1\",\"properties\":{\"description\":\"plain: partner group tier1\"},
     \"dataAddress\":{\"@type\":\"DataAddress\",\"type\":\"HttpData\",\"baseUrl\":\"http://backend:8080/plain/tier1\"}}"
-  upsert $p/policydefinitions cx-access-tier1 "{$MGMT_CTX,\"@type\":\"PolicyDefinition\",\"@id\":\"cx-access-tier1\",\"policy\":{\"@type\":\"Set\",\"permission\":[{\"action\":\"use\",
+  upsert $p/policydefinitions cx-access-tier1 "{$MGMT_CTX,\"@type\":\"PolicyDefinition\",\"@id\":\"cx-access-tier1\",\"policy\":{\"@type\":\"Set\",\"permission\":[{\"action\":\"${CX}access\",
     \"constraint\":[{\"@type\":\"LogicalConstraint\",\"and\":[{\"leftOperand\":\"${CX}Membership\",\"operator\":\"eq\",\"rightOperand\":\"active\"},
     {\"leftOperand\":\"${CX}BusinessPartnerGroup\",\"operator\":\"isAnyOf\",\"rightOperand\":[\"tier1\"]}]}]}]}}"
   # usage policy of both: Catena-X framework agreement, purpose, usage end, contract terms

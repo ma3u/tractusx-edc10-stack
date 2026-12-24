@@ -37,6 +37,11 @@ def call(method, path, body=None):
             return e.code, raw.decode(errors="replace")
 
 
+def as_list(v):
+    """JSON-LD may compact a list of one element to the element."""
+    return v if isinstance(v, list) else [] if v is None else [v]
+
+
 def load_set():
     with open(os.path.join(HERE, "policies", "cx-policy.json")) as f:
         s = json.load(f)
@@ -48,6 +53,8 @@ def body(ns, e):
          "expression": e["expression"], "supportedOperators": e["supportedOperators"], "description": e["description"]}
     if e.get("scopes"):
         b["scopes"] = e["scopes"]
+    if e.get("actions"):
+        b["actions"] = e["actions"]
     return b
 
 
@@ -84,6 +91,8 @@ def config():
                    ("description", e["description"]), ("supported.operators", ",".join(e["supportedOperators"]))]
         if e.get("scopes"):
             entries.append(("scopes", ",".join(e["scopes"])))
+        if e.get("actions"):
+            entries.append(("actions", ",".join(e["actions"])))
         lines += ["%s%s=%s" % (k, name, prop_escape(value)) for name, value in entries] + [""]
     with open(PROPERTIES, "w", encoding="ascii") as f:
         f.write("\n".join(lines))
@@ -107,6 +116,8 @@ def check():
             problem = "differs from cx-policy.json"
         elif sorted(x.get("supportedOperators") or []) != sorted(e["supportedOperators"]):
             problem = "operators %s" % x.get("supportedOperators")
+        elif sorted(as_list(x.get("actions"))) != sorted(e.get("actions", [])):
+            problem = "actions %s" % x.get("actions")
         else:
             problem = None
         failed += problem is not None

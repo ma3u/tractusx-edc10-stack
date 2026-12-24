@@ -35,7 +35,7 @@ cp ../forks/tractusx-edc/edc-controlplane/edc-controlplane-postgresql-hashicorp-
 ./ichub-journey.sh # ICHub journey on EDC 1.0: share a part type, then discover and read it as a partner (10 checks)
 ./ichub-mcp.sh     # ICHub's MCP add-on: list its 19 tools, call one (Claude Code: docs/ichub-mcp-claude-code.md)
 ./plain.sh up      # participant "plain": the upstream EDC 1.0 image + the Tractus-X profile, no Tractus-X EDC code
-./plain.sh test    # its 45 Catena-X policy cases and the gate against the Tractus-X connectors (11 checks)
+./plain.sh test    # its 45 Catena-X policy cases and the gate against the Tractus-X connectors (14 checks; run ./e2e.sh once before, it creates the provider's offers)
 ./stack.sh down    # the stack is ephemeral: IdentityHub and IssuerService keep their keys in memory
 ```
 

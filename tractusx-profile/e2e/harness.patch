@@ -1,0 +1,451 @@
+diff --git a/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/TestRuntimeConfiguration.java b/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/TestRuntimeConfiguration.java
+index b117cc65..62b5d0b3 100644
+--- a/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/TestRuntimeConfiguration.java
++++ b/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/TestRuntimeConfiguration.java
+@@ -21,15 +21,23 @@ package org.eclipse.tractusx.edc.tests;
+ 
+ public class TestRuntimeConfiguration {
+ 
++    /** Harness: one pair of participants per test module, so that modules can run in parallel. */
++    public static final String PAIR = switch (java.nio.file.Path.of(System.getProperty("user.dir")).getFileName().toString()) {
++        case "policy-tests" -> "b";
++        case "management-tests" -> "c";
++        case "bpn-event-tests", "edr-api-tests" -> "d";
++        case "transfer-tests" -> "e";
++        default -> "a";
++    };
+     public static final String BPN_SUFFIX = "-BPN";
+     public static final String BPN_PREFIX = "BPNL0000";
+     public static final String DID_PREFIX = "did:web:";
+     public static final String CONSUMER_NAME = "CONSUMER";
+-    public static final String CONSUMER_BPN = "BPNL0000CONSUMER";
+-    public static final String CONSUMER_DID = DID_PREFIX + CONSUMER_NAME;
++    public static final String CONSUMER_BPN = "BPNL000" + PAIR.toUpperCase() + "CONSUMER";
++    public static final String CONSUMER_DID = DID_PREFIX + "identityhub%3A7083:e2e-consumer-" + PAIR;
+     public static final String PROVIDER_NAME = "PROVIDER";
+-    public static final String PROVIDER_BPN = "BPNL0000PROVIDER";
+-    public static final String PROVIDER_DID = DID_PREFIX + PROVIDER_NAME;
++    public static final String PROVIDER_BPN = "BPNL000" + PAIR.toUpperCase() + "PROVIDER";
++    public static final String PROVIDER_DID = DID_PREFIX + "identityhub%3A7083:e2e-provider-" + PAIR;
+     public static final String DSP_2025 = "dataspace-protocol-http:2025-1";
+     public static final String DSP_2025_PATH = "/2025-1";
+ 
+diff --git a/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/participant/TractusxParticipantBase.java b/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/participant/TractusxParticipantBase.java
+index f1f26bf9..b688a745 100644
+--- a/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/participant/TractusxParticipantBase.java
++++ b/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/participant/TractusxParticipantBase.java
+@@ -109,6 +109,20 @@ public abstract class TractusxParticipantBase extends IdentityParticipant {
+                 .extract().jsonPath().getString("@id");
+     }
+ 
++    /** Harness: DSP address of the participant context on the profile image. */
++    @Override
++    public String getProtocolUrl() {
++        return "http://plain:8082/api/dsp/" + getProfileContext() + "/tractusx";
++    }
++
++    public String getProfileContext() {
++        return "e2e-" + name.toLowerCase() + "-" + org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration.PAIR;
++    }
++
++    public URI getManagementUri() {
++        return controlPlaneManagement.get();
++    }
++
+     @NotNull
+     public String getBpn() {
+         return bpn;
+diff --git a/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/runtimes/PostgresExtension.java b/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/runtimes/PostgresExtension.java
+index af3b62b5..ec4c8c5d 100644
+--- a/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/runtimes/PostgresExtension.java
++++ b/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/runtimes/PostgresExtension.java
+@@ -56,15 +56,12 @@ public class PostgresExtension implements BeforeAllCallback, AfterAllCallback {
+ 
+     @Override
+     public void beforeAll(ExtensionContext context) {
+-        postgreSqlContainer.start();
+-        postgreSqlContainer.waitingFor(Wait.forHealthcheck());
+-        this.createDatabases();
++        // harness: the profile image brings its own database
+     }
+ 
+     @Override
+     public void afterAll(ExtensionContext context) {
+-        postgreSqlContainer.stop();
+-        postgreSqlContainer.close();
++
+     }
+ 
+     public Config getConfig(String databaseName) {
+diff --git a/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/runtimes/ProfileRuntime.java b/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/runtimes/ProfileRuntime.java
+new file mode 100644
+index 00000000..61d552ae
+--- /dev/null
++++ b/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/runtimes/ProfileRuntime.java
+@@ -0,0 +1,343 @@
++/*
++ * Harness, not for contribution as is: runs the Tractus-X EDC end-to-end tests against the Tractus-X profile on the
++ * upstream EDC image. It replaces the embedded runtime of a participant by a small HTTP adapter on the participant's
++ * Management API address. Mappings (everything else passes unchanged):
++ *   /v4/...                          -> /v5/participants/{context}/...   with an OAuth2 token
++ *   "protocol": "dataspace-protocol-http:2025-1" -> "profile": "tractusx"
++ *   "@context": "..."                -> "@context": ["..."] (v5 accepts the list form only)
++ *   expanded EDC names in keys and @type (https://w3id.org/edc/v0.0.1/ns/QuerySpec) -> short names
++ *   offers in contract requests      -> compacted, as the v5 schema requires
++ *   /v3/business-partner-groups      -> partner groups and partners (by DID)
++ *   PolicyDefinitionStore.create, ContractDefinitionStore.save -> SQL insert, as the tests bypass the API there
++ */
++package org.eclipse.tractusx.edc.tests.runtimes;
++
++import org.eclipse.tractusx.edc.cx.CxCachedDocumentRegistry;
++import org.eclipse.tractusx.edc.jsonld.TxCachedDocumentRegistry;
++import com.fasterxml.jackson.databind.JsonNode;
++import jakarta.json.JsonObject;
++import java.util.List;
++import java.util.stream.Stream;
++import org.eclipse.edc.jsonld.TitaniumJsonLd;
++import org.eclipse.edc.jsonld.util.JacksonJsonLd;
++import org.eclipse.edc.spi.monitor.ConsoleMonitor;
++import org.junit.jupiter.api.extension.ParameterContext;
++import org.eclipse.edc.jsonld.CachedDocumentRegistry;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import com.fasterxml.jackson.databind.node.ObjectNode;
++import com.sun.net.httpserver.HttpExchange;
++import com.sun.net.httpserver.HttpServer;
++import org.eclipse.edc.connector.controlplane.contract.spi.offer.store.ContractDefinitionStore;
++import org.eclipse.edc.connector.controlplane.contract.spi.types.offer.ContractDefinition;
++import org.eclipse.edc.connector.controlplane.policy.spi.PolicyDefinition;
++import org.eclipse.edc.connector.controlplane.policy.spi.store.PolicyDefinitionStore;
++import org.eclipse.edc.jsonld.spi.JsonLd;
++import org.eclipse.edc.junit.extensions.EmbeddedRuntime;
++import org.eclipse.edc.junit.extensions.RuntimeExtension;
++import org.eclipse.edc.policy.model.Duty;
++import org.eclipse.edc.policy.model.Permission;
++import org.eclipse.edc.policy.model.Prohibition;
++import org.eclipse.edc.spi.result.StoreResult;
++import org.eclipse.tractusx.edc.tests.TestRuntimeConfiguration;
++import org.eclipse.tractusx.edc.tests.participant.TractusxParticipantBase;
++import org.junit.jupiter.api.extension.AfterAllCallback;
++import org.junit.jupiter.api.extension.AfterEachCallback;
++import org.junit.jupiter.api.extension.BeforeAllCallback;
++import org.junit.jupiter.api.extension.BeforeEachCallback;
++import org.junit.jupiter.api.extension.ExtensionContext;
++
++import java.io.IOException;
++import java.lang.reflect.Proxy;
++import java.net.InetSocketAddress;
++import java.net.URI;
++import java.net.http.HttpClient;
++import java.net.http.HttpRequest;
++import java.net.http.HttpResponse;
++import java.nio.charset.StandardCharsets;
++import java.util.Map;
++import java.util.concurrent.Executors;
++import java.util.concurrent.TimeUnit;
++
++public class ProfileRuntime extends RuntimeExtension implements BeforeAllCallback, AfterAllCallback, BeforeEachCallback, AfterEachCallback {
++
++    private static final String STACK = System.getenv("PROFILE_STACK");
++    private static final String IMAGE = "http://localhost:49181/api/mgmt";
++    private static final Map<String, String> DIDS = Map.of(
++            TestRuntimeConfiguration.CONSUMER_BPN, TestRuntimeConfiguration.CONSUMER_DID,
++            TestRuntimeConfiguration.PROVIDER_BPN, TestRuntimeConfiguration.PROVIDER_DID);
++    private static final ObjectMapper MAPPER = new ObjectMapper();
++    private static final JsonLd JSON_LD = jsonLd();
++    private static String token;
++
++    private final TractusxParticipantBase participant;
++    private final HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
++    private HttpServer server;
++
++    private static JsonLd jsonLd() {
++        var jsonLd = new TitaniumJsonLd(new ConsoleMonitor());
++        Stream.of(CachedDocumentRegistry.getDocuments(), TxCachedDocumentRegistry.getDocuments(), CxCachedDocumentRegistry.getDocuments())
++                .flatMap(d -> d).forEach(r -> r.onSuccess(c -> jsonLd.registerCachedDocument(c.url(), c.resource())));
++        jsonLd.registerContext("https://w3id.org/dspace/2025/1/odrl-profile.jsonld", "v5");
++        jsonLd.registerContext("https://w3id.org/catenax/2025/9/policy/context.jsonld", "v5");
++        return jsonLd;
++    }
++
++    public ProfileRuntime(TractusxParticipantBase participant) {
++        super(new EmbeddedRuntime(participant.getName()));
++        this.participant = participant;
++    }
++
++    @Override
++    public void beforeAll(ExtensionContext context) throws Exception {
++        token();
++        var uri = participant.getManagementUri();
++        server = HttpServer.create(new InetSocketAddress("localhost", uri.getPort()), 0);
++        server.setExecutor(Executors.newFixedThreadPool(8));
++        server.createContext(uri.getPath(), this::handle);
++        server.start();
++    }
++
++    @Override
++    public void afterAll(ExtensionContext context) {
++        server.stop(0);
++    }
++
++    @Override
++    public void beforeEach(ExtensionContext context) throws Exception {
++        wipe();
++    }
++
++    @Override
++    public void afterEach(ExtensionContext context) throws Exception {
++        wipe();
++    }
++
++    @Override
++    public boolean supportsParameter(ParameterContext parameter, ExtensionContext context) {
++        return false;
++    }
++
++    /** The offer as a v5 client sends it: compacted with the DSP ODRL profile and the Catena-X policy context. */
++    private static JsonNode offer(JsonNode policy) throws IOException {
++        var mapper = JacksonJsonLd.createObjectMapper();
++        var expanded = JSON_LD.expand(mapper.readValue(MAPPER.writeValueAsString(policy), JsonObject.class)).orElseThrow(f -> new IOException(f.getFailureDetail()));
++        var compacted = JSON_LD.compact(expanded, "v5").orElseThrow(f -> new IOException(f.getFailureDetail()));
++        var result = (ObjectNode) MAPPER.readTree(mapper.writeValueAsString(compacted));
++        for (var rule : List.of("permission", "prohibition", "obligation")) {
++            if (result.has(rule) && !result.get(rule).isArray()) {
++                var single = result.get(rule);
++                result.putArray(rule).add(single);
++            }
++        }
++        return result;
++    }
++
++    @Override
++    @SuppressWarnings("unchecked")
++    public <T> T getService(Class<T> clazz) {
++        if (clazz.equals(JsonLd.class)) {
++            return (T) participant.getJsonLd();
++        }
++        if (clazz.equals(PolicyDefinitionStore.class) || clazz.equals(ContractDefinitionStore.class)) {
++            return (T) Proxy.newProxyInstance(clazz.getClassLoader(), new Class<?>[]{clazz}, (proxy, method, args) -> {
++                if (method.getName().equals("create") && args[0] instanceof PolicyDefinition p) {
++                    insert(p);
++                    return StoreResult.success(p);
++                }
++                if (method.getName().equals("save") && args[0] instanceof ContractDefinition c) {
++                    insert(c);
++                    return StoreResult.success();
++                }
++                throw new UnsupportedOperationException("HARNESS: in-process access to " + method);
++            });
++        }
++        throw new UnsupportedOperationException("HARNESS: in-process service " + clazz.getName());
++    }
++
++    private void insert(PolicyDefinition definition) throws Exception {
++        var policy = definition.getPolicy();
++        sql("INSERT INTO edc_policydefinitions (policy_id, permissions, prohibitions, duties, policy_type, created_at, private_properties, participant_context_id, profiles) VALUES ("
++                + q(definition.getId()) + "," + rules(Permission.class, policy.getPermissions()) + "," + rules(Prohibition.class, policy.getProhibitions()) + "," + rules(Duty.class, policy.getObligations())
++                + "," + q("{\"@policytype\":\"set\"}")
++                + "," + System.currentTimeMillis() + ",'{}'," + q(participant.getProfileContext()) + ",'[]')");
++    }
++
++    private void insert(ContractDefinition definition) throws Exception {
++        sql("INSERT INTO edc_contract_definitions (contract_definition_id, access_policy_id, contract_policy_id, assets_selector, created_at, private_properties, participant_context_id) VALUES ("
++                + q(definition.getId()) + "," + q(definition.getAccessPolicyId()) + "," + q(definition.getContractPolicyId())
++                + "," + json(definition.getAssetsSelector()) + "," + System.currentTimeMillis() + ",'{}'," + q(participant.getProfileContext()) + ")");
++    }
++
++    private void wipe() throws Exception {
++        var in = " WHERE participant_context_id = " + q(participant.getProfileContext()) + ";";
++        sql("DELETE FROM edc_policy_monitor WHERE entry_id IN (SELECT transferprocess_id FROM edc_transfer_process" + in.replace(";", "") + ");"
++                + "DELETE FROM edc_transfer_process" + in + "DELETE FROM edc_contract_negotiation" + in
++                + "DELETE FROM edc_contract_agreement WHERE agr_participant_context_id = " + q(participant.getProfileContext()) + ";"
++                + "DELETE FROM edc_contract_definitions" + in + "DELETE FROM edc_policydefinitions" + in
++                + "DELETE FROM edc_asset" + in + "DELETE FROM edc_partner" + in + "DELETE FROM edc_partner_group" + in);
++    }
++
++    private static String rules(Class<?> type, java.util.List<?> rules) throws IOException {
++        return q(MAPPER.writerFor(MAPPER.getTypeFactory().constructCollectionType(java.util.List.class, type)).writeValueAsString(rules));
++    }
++
++    private static String json(Object value) throws IOException {
++        return q(MAPPER.writeValueAsString(value));
++    }
++
++    private static String q(String value) {
++        return "'" + value.replace("'", "''") + "'";
++    }
++
++    private static void sql(String sql) throws Exception {
++        run(sql, "docker", "--context", "orbstack", "exec", "-i", "tx-edc10-e2e-postgres-1", "psql", "-q", "-1", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "plain");
++    }
++
++    private static synchronized String token() throws Exception {
++        if (token == null) {
++            token = run("", "python3", STACK + "/tools/mgmt-token.py", "token").trim();
++        }
++        return token;
++    }
++
++    private static String run(String stdin, String... command) throws Exception {
++        var process = new ProcessBuilder(command).redirectErrorStream(true).start();
++        try (var out = process.getOutputStream()) {
++            out.write(stdin.getBytes(StandardCharsets.UTF_8));
++        }
++        var output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
++        if (!process.waitFor(60, TimeUnit.SECONDS) || process.exitValue() != 0) {
++            throw new IllegalStateException("HARNESS: " + command[0] + " failed: " + output);
++        }
++        return output;
++    }
++
++    private void handle(HttpExchange exchange) throws IOException {
++        try (exchange) {
++            var path = exchange.getRequestURI().getRawPath().substring(participant.getManagementUri().getPath().length());
++            var body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
++            HttpResponse<String> response;
++            if (path.startsWith("/v3/business-partner-groups")) {
++                response = businessPartnerGroups(exchange.getRequestMethod(), path, body);
++            } else {
++                if (path.startsWith("/v4/")) {
++                    path = context() + path.substring(3);
++                    body = profile(body);
++                }
++                response = send(exchange.getRequestMethod(), path, body);
++            }
++            var bytes = response.body().getBytes(StandardCharsets.UTF_8);
++            response.headers().firstValue("content-type").ifPresent(t -> exchange.getResponseHeaders().add("content-type", t));
++            exchange.sendResponseHeaders(response.statusCode(), bytes.length == 0 ? -1 : bytes.length);
++            if (bytes.length > 0) {
++                exchange.getResponseBody().write(bytes);
++            }
++        } catch (Exception e) {
++            e.printStackTrace();
++            throw new IOException(e);
++        }
++    }
++
++    private String context() {
++        return "/v5/participants/" + participant.getProfileContext();
++    }
++
++    private static String profile(String body) throws IOException {
++        if (body.isBlank() || !(MAPPER.readTree(body) instanceof ObjectNode node)) {
++            return body;
++        }
++        if (node.path("@context").isTextual()) {
++            var context = node.get("@context").asText();
++            node.putArray("@context").add(context);
++        }
++        body = MAPPER.writeValueAsString(node)
++                .replaceAll("\"https://w3id\\.org/edc/v0\\.0\\.1/ns/(\\w+)\"\\s*:", "\"$1\":")
++                .replaceAll("\"@type\"\\s*:\\s*\"https://w3id\\.org/edc/v0\\.0\\.1/ns/(\\w+)\"", "\"@type\":\"$1\"");
++        node = (ObjectNode) MAPPER.readTree(body);
++        if (node.has("protocol")) {
++            node.remove("protocol");
++            node.put("profile", "tractusx");
++        }
++        if (node.path("@type").asText().equals("ContractRequest") && node.has("policy")) {
++            node.set("policy", offer(node.get("policy")));
++        }
++        return MAPPER.writeValueAsString(node);
++    }
++
++    private HttpResponse<String> businessPartnerGroups(String method, String path, String body) throws Exception {
++        if (method.equals("DELETE")) {
++            return send(method, context() + "/partners/" + path.substring(path.lastIndexOf('/') + 1), "");
++        }
++        var request = MAPPER.readTree(body);
++        var bpn = request.get("@id").asText();
++        var partner = MAPPER.createObjectNode().put("@type", "Partner").put("@id", bpn).put("name", bpn)
++                .put("identity", DIDS.getOrDefault(bpn, "did:web:unknown:" + bpn));
++        partner.putArray("@context").add("https://w3id.org/edc/connector/management/v2");
++        partner.putObject("properties").put("bpn", bpn);
++        var ids = partner.putArray("groupIds");
++        for (var name : request.properties()) {
++            if (name.getKey().endsWith("groups")) {
++                for (var group : name.getValue()) {
++                    ids.add(group.asText());
++                    var g = MAPPER.createObjectNode().put("@type", "PartnerGroup").put("@id", group.asText()).put("name", group.asText());
++                    g.putArray("@context").add("https://w3id.org/edc/connector/management/v2");
++                    var created = send("POST", context() + "/partnergroups", MAPPER.writeValueAsString(g));
++                    if (created.statusCode() >= 400 && created.statusCode() != 409) {
++                        return created;
++                    }
++                }
++            }
++        }
++        var target = context() + "/partners" + (method.equals("PUT") ? "/" + bpn : "");
++        var response = send(method, target, MAPPER.writeValueAsString(partner));
++        return response.statusCode() == 200 ? new NoContent(response) : response;
++    }
++
++    private HttpResponse<String> send(String method, String path, String body) throws Exception {
++        var builder = HttpRequest.newBuilder(URI.create(IMAGE + path)).header("authorization", "Bearer " + token())
++                .method(method, body.isEmpty() ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
++        if (!body.isEmpty()) {
++            builder.header("content-type", "application/json");
++        }
++        var response = http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
++        if (response.statusCode() >= 400) {
++            System.out.println("PROFILE " + method + " " + path + " -> " + response.statusCode() + " " + response.body().substring(0, Math.min(600, response.body().length())));
++        }
++        return response;
++    }
++
++    /** Tractus-X EDC answers 204 where the partner API answers 200 with an id. */
++    private record NoContent(HttpResponse<String> response) implements HttpResponse<String> {
++        @Override public int statusCode() {
++            return 204;
++        }
++
++        @Override public String body() {
++            return "";
++        }
++
++        @Override public HttpRequest request() {
++            return response.request();
++        }
++
++        @Override public java.util.Optional<HttpResponse<String>> previousResponse() {
++            return response.previousResponse();
++        }
++
++        @Override public java.net.http.HttpHeaders headers() {
++            return response.headers();
++        }
++
++        @Override public java.util.Optional<javax.net.ssl.SSLSession> sslSession() {
++            return response.sslSession();
++        }
++
++        @Override public URI uri() {
++            return response.uri();
++        }
++
++        @Override public HttpClient.Version version() {
++            return response.version();
++        }
++    }
++}
+diff --git a/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/runtimes/Runtimes.java b/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/runtimes/Runtimes.java
+index 2f1c7710..c68dc609 100644
+--- a/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/runtimes/Runtimes.java
++++ b/edc-tests/e2e-fixtures/src/testFixtures/java/org/eclipse/tractusx/edc/tests/runtimes/Runtimes.java
+@@ -47,17 +47,7 @@ public interface Runtimes {
+     }
+ 
+     static RuntimeExtension pgRuntime(TractusxParticipantBase participant, PostgresExtension postgres, Supplier<Config> configurationProvider) {
+-        Function<String, String> bpnToDid = bpn -> DID_PREFIX + bpn.replace(BPN_SUFFIX, "");
+-        Function<String, String> didToBpn = did -> BPN_PREFIX + did.replace(DID_PREFIX, "");
+-        return new ParticipantRuntimeExtension(
+-                new EmbeddedRuntime(participant.getName(), ":edc-tests:runtime:runtime-postgresql")
+-                        .configurationProvider(() -> participant.getConfig().merge(postgres.getConfig(participant.getName())))
+-                        .configurationProvider(configurationProvider)
+-                        .registerServiceMock(AudienceResolver.class, remoteMessage -> Result.success(remoteMessage.getCounterPartyAddress()))
+-                        .registerServiceMock(BdrsClient.class, new MockBdrsClient(bpnToDid, didToBpn))
+-                        .registerSystemExtension(ServiceExtension.class, new MockIdentityServiceExtension(participant.getBpn(), participant.getDid()))
+-                        .registerServiceMock(DefaultParticipantIdExtractionFunction.class, ct -> "id")
+-        );
++        return new ProfileRuntime(participant);
+     }
+ 
+     static RuntimeExtension discoveryRuntimeFullDsp(TractusxParticipantBase participant) {
