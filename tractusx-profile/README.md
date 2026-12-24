@@ -1,6 +1,6 @@
 # Tractus-X profile for the upstream EDC 1.0 control plane
 
-What Tractus-X EDC added for Catena-X, as configuration. With it, a Catena-X connector needs no Tractus-X EDC code: the upstream release image `ghcr.io/eclipse-edc/controlplane:1.0.0` (EDC 1.0.0, one image for all deployments, features selected by configuration) plus this profile. Plan and background: ma3u/tractusx-edc10-stack#1. The recommendation of a Tractus-X profile came from the Eclipse EDC core team: Enrico Risa ([wolf4ood](https://github.com/wolf4ood)) confirmed the shape on 9 December 2026 ([Connector discussion #6341](https://github.com/eclipse-edc/Connector/discussions/6341); see "Upstream's answers" below), and the core team repeated it in a talk on 14 December. Enrico is their single point of contact.
+What Tractus-X EDC added for Catena-X, as configuration. With it, Tractus-X needs no control plane code of its own: the profile runs on the unmodified upstream release image `ghcr.io/eclipse-edc/controlplane:1.0.0` (EDC 1.0.0, one image for all deployments, features selected by configuration). Where a Catena-X connector needs the presentation cache, connector discovery or DID self-registration, the same profile runs on a thin Tractus-X image built from the upstream BOM plus these extensions (not built yet). The profile covers the control plane only: the Tractus-X data plane on EDC 1.0 is a separate prerequisite ([contribution plan](../CONTRIBUTION-PLAN.md), item 29). Plan and background: ma3u/tractusx-edc10-stack#1. The recommendation of a Tractus-X profile came from the Eclipse EDC core team: Enrico Risa ([wolf4ood](https://github.com/wolf4ood)) confirmed the shape on 9 December 2026 ([Connector discussion #6341](https://github.com/eclipse-edc/Connector/discussions/6341); see "Upstream's answers" below), and the core team repeated it in a talk on 14 December. Enrico is their single point of contact.
 
 Both halves are configuration, loaded by the runtime at start-up:
 
@@ -56,6 +56,8 @@ Images: `ghcr.io/eclipse-edc/controlplane:1.0.0` and `controlplane-migrations:1.
 
 ### Gate (`plain-e2e.sh`), 2026-12-20: 12 passed, 0 failed
 
+This is the stack's own gate. The acceptance criterion for the migration is the end-to-end test suite of Tractus-X EDC, which has not run against the profile yet (see [Not done](#not-done)).
+
 1. The 28 expressions are loaded as configured (`seed.py check`; tested after deleting them from the database and restarting), and 45 of 45 policy cases pass on the running engine.
 2. The Tractus-X consumer (BPNL000000000002, partner group tier1) sees both offers of plain: a BPN list and a partner group. The partner (BPNL000000000003, tier2) sees none.
 3. The consumer negotiates both offers under FrameworkAgreement, UsagePurpose, ContractReference and DataUsageEndDate: FINALIZED.
@@ -92,7 +94,7 @@ From Enrico Risa (EDC core team) in [Connector discussion #6341](https://github.
 | Shape of a profile | Yes: dataspace settings as configuration, policies as CEL expressions. Dataspace profiles and DCP scopes can also be managed through Management API v5. | Keep the shape. The global `edc.iam.trustedissuer.cx.id` is removed (20 Dec): the gate passes with the profile's trusted issuer alone. |
 | Seeding | A loader for CEL expressions from configuration is coming ([#6345](https://github.com/eclipse-edc/Connector/issues/6345)). Partners and partner groups stay a seed per participant. | Done 20 Dec: the loader is in 1.0.0 ([#6348](https://github.com/eclipse-edc/Connector/pull/6348)), and the 28 expressions ship as `policies/cx-policy.properties`. Partners and partner groups stay a seed per participant. |
 | POLICY scopes on provider messages | By design. POLICY scopes are used for catalog, contract and transfer requests only; DEFAULT scopes must be the same in every participant. Docs: [eclipse-edc.github.io#280](https://github.com/eclipse-edc/eclipse-edc.github.io/pull/280). | All scopes stay DEFAULT. |
-| Extensions | Build your own image from the BOM; CFM can deploy it. No presentation cache or custom DID lookup is planned upstream. | The planned route for what stays code (presentation cache, connector discovery, DID self-registration): a small Tractus-X image built from the upstream BOM, deployable with CFM. |
+| Extensions | Build your own image from the BOM; CFM can deploy it. No presentation cache or custom DID lookup is planned upstream. | The planned route for what stays code (presentation cache, connector discovery, DID self-registration): a thin Tractus-X image built from the upstream BOM, deployable with CFM. |
 | Policy modelling | Right as modelled. The right operand of `isAnyOf`, `isAllOf`, `isNoneOf` and `isPartOf` will always be a list ([#6347](https://github.com/eclipse-edc/Connector/issues/6347)). In 1.0.0 ([#6355](https://github.com/eclipse-edc/Connector/pull/6355)). A comma separated string stays one element, so the expressions keep the split (Tractus-X policies use that form) and apply it to every element. Without that, 3 of the 45 cases failed on 1.0.0. |
 | `/v5/celexpressions/test` | A bug in the request schema ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)); a PR is welcome. | Fixed in 1.0.0: the endpoint takes a list. `seed.py test` sends lists as lists. |
 | Health 404, `web.http.protocol.virtual` | From the image build of 7 December; both gone in the EDC 1.0.0 release image. | Nothing to report. The image has no `curl`, so the stack checks health with `wget`. |
@@ -102,7 +104,11 @@ From Enrico Risa (EDC core team) in [Connector discussion #6341](https://github.
 - **Done 20 Dec, after upstream's answers:** the profile name `tractusx` instead of the `2025-1` workaround, no global
   `edc.iam.trustedissuer.cx.id`, and the CEL expressions from configuration. Tested with the gate (12 of 12), the 45
   policy cases and `e2e.sh` (18 of 18). The list-or-string guards in the expressions stay: the `EQ` cases still need them.
-- **The Tractus-X image from the BOM** for what stays code (presentation cache, connector discovery, DID
+- **The end-to-end tests of Tractus-X EDC** (`edc-tests/e2e`) against the profile: the maintainers' acceptance criterion
+  (23 Dec). The results above come from this stack's own gate and policy cases. Catalog, policy and negotiation tests
+  first; the transfer, EDR and token refresh tests need the Tractus-X data plane.
+- **The Tractus-X data plane on EDC 1.0:** the prerequisite for the switch, not part of the profile.
+- **The thin Tractus-X image from the BOM** for what stays code (presentation cache, connector discovery, DID
   self-registration): not built yet.
 
 - **Token-checked data access:** `siglet-plain` points straight at the echo backend, because `tx-data-proxy` checks tokens for the Tractus-X provider only.

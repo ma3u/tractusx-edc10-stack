@@ -278,11 +278,11 @@
      "text": "What does this mean for Tractus-X EDC? On EDC 1.0, Tractus-X EDC becomes a profile."
     },
     {
-     "text": "This is the biggest change. There is no Tractus-X EDC release on EDC 1.0: you run the upstream EDC image, and the Tractus-X profile adds configuration, CEL policies and a partner seed.",
+     "text": "This is the biggest change. Tractus-X keeps no control plane code of its own: you run the upstream EDC control plane, and the Tractus-X profile adds configuration, CEL policies and a partner seed. The data plane has to come first.",
      "frag": 1
     },
     {
-     "text": "Tractus-X EDC main moved to EDC 0.18.2 on 1 December. That is the bridge. EDC 1.0.0 is out, so start now, with the profile.",
+     "text": "Tractus-X EDC main moved to EDC 0.18.2 on 1 December. That is the bridge. EDC 1.0.0 is out, so start testing the profile now, and switch once the data plane is there.",
      "frag": 2
     },
     {
@@ -583,11 +583,11 @@
      "frag": 4
     },
     {
-     "text": "What stays code, the presentation cache and the discovery, goes into a small Tractus-X image built from the BOM. That is the route the EDC core team named.",
+     "text": "What stays code, the presentation cache, the discovery and the DID registration, goes into a thin Tractus-X image built from the BOM. That is the route the EDC core team named.",
      "frag": 5
     },
     {
-     "text": "Token-checked data access, the TCKs, migration and Helm values are the next phase.",
+     "text": "Two big things are not done: the Tractus-X data plane on EDC 1.0, and the Tractus-X EDC end-to-end tests on the profile.",
      "frag": 6
     }
    ]
@@ -603,7 +603,7 @@
      "frag": 1
     },
     {
-     "text": "Wave two is the EDC 1.0 migration itself: the Tractus-X profile on the upstream EDC image, instead of a Tractus-X EDC release. The EDC team confirmed the shape; my fork stays the reference I test against. That is the one I need your decision on.",
+     "text": "Wave two is the EDC 1.0 migration itself. Agree first, then run the Tractus-X EDC end-to-end tests on the profile. The data plane is the prerequisite, and then comes the switch to the profile with a thin image.",
      "frag": 2
     },
     {
@@ -623,16 +623,16 @@
      "text": "Here is the roadmap. EDC 1.0.0 is out, and my fork, the stack and the profile already run on it."
     },
     {
-     "text": "Planning for Tractus-X R27.03 is closed, so R27.06 is the first release the migration can go into."
+     "text": "There are no target dates. The contributor circle agrees on the steps, and the release follows."
     },
     {
-     "text": "In January, a discussion in tractusx-edc; in February, a feature in sig-release; Open Planning on 24 February."
+     "text": "First, agree in the connector weekly. Then run the Tractus-X EDC end-to-end tests on the profile."
     },
     {
-     "text": "The profile goes upstream until the Feature Freeze on 5 May, and R27.06 ships on 16 June with a migration guide."
+     "text": "The data plane has to be on EDC 1.0 before anyone switches. Then come the profile and the thin image, with a migration guide."
     },
     {
-     "text": "For members, Tractus-X EDC 0.x stays supported for one more release, so they can upgrade partner by partner."
+     "text": "For members, Tractus-X EDC 0.x stays supported for at least one more release, so they can upgrade partner by partner."
     },
     {
      "text": "All of this is a proposal until the maintainers agree."

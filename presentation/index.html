@@ -1685,11 +1685,11 @@
           <div class="row body">
             <div class="card fragment" style="--c: var(--accent)">
               <span class="tag">THE PROFILE</span>
-              <p><b>The biggest change.</b> No Tractus-X EDC release on EDC 1.0: the upstream EDC image, plus the Tractus-X profile as configuration, CEL policies and a partner seed.</p>
+              <p><b>The biggest change.</b> No control plane code of its own: the upstream EDC control plane plus the Tractus-X profile (configuration, CEL policies, a partner seed). The data plane has to come first.</p>
             </div>
             <div class="card fragment" style="--c: var(--ok)">
               <span class="tag">SKIP AHEAD</span>
-              <p>EDC 0.18.2 is the bridge, and it gets a fix now and then. EDC 1.0.0 is out: start now, with the profile.</p>
+              <p>EDC 0.18.2 is the bridge, and it gets a fix now and then. EDC 1.0.0 is out: start testing the profile now, and switch once the data plane is there.</p>
             </div>
             <div class="card fragment" style="--c: var(--amber)">
               <span class="tag">YOUR APPS</span>
@@ -2274,10 +2274,10 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           </aside>
         </section>
 
-        <!-- Tractus-X profile: upstream image, no distribution -->
+        <!-- Tractus-X profile: upstream control plane, no control plane code of its own -->
         <section data-id-slide="tx-profile">
           <p class="eyebrow">THE BIGGEST CHANGE · CONFIRMED BY THE EDC CORE TEAM ON 9 DECEMBER · ON EDC 1.0.0 SINCE 20 DECEMBER</p>
-          <h2 class="h2">No Tractus-X EDC release: Tractus-X as a profile</h2>
+          <h2 class="h2">Tractus-X as a profile, not a control plane of its own</h2>
           <p class="stand">
             Upstream ships one control plane image for all deployments, features chosen by configuration. A
             fourth participant, <b>plain</b> (BPNL…004), runs it next to my Tractus-X connectors, with the
@@ -2356,13 +2356,13 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
               </tr>
               <tr class="fragment">
                 <td>Extensions</td>
-                <td class="new">The presentation cache and DID or BPN discovery stay code; nothing like them is planned upstream</td>
-                <td class="todo" style="width: 34%">Upstream's route: a small Tractus-X image built from the BOM, which CFM can still deploy</td>
+                <td class="new">Presentation cache, connector discovery and DID self-registration stay code; nothing like them is planned upstream</td>
+                <td class="todo" style="width: 34%">Upstream's route: a thin Tractus-X image, the upstream BOM plus these extensions, with the same profile. CFM can deploy it</td>
               </tr>
               <tr class="fragment">
                 <td>Not done</td>
-                <td class="new">Token-checked data access, the TCKs against the image, migration of 0.x BPN groups, Helm values</td>
-                <td class="todo" style="width: 34%">Phase 1 of the plan</td>
+                <td class="new">The Tractus-X data plane on EDC 1.0; the Tractus-X EDC end-to-end tests on the profile; the TCKs, migration of 0.x BPN groups, Helm values</td>
+                <td class="todo" style="width: 34%">The data plane is the prerequisite, the end-to-end tests are the acceptance criterion</td>
               </tr>
             </tbody>
           </table>
@@ -2370,29 +2370,30 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             [1:30] Three things come from Tractus-X EDC itself, and the profile covers them. The token
             interceptor is fixed in my port, so the profile has its own name. Upstream answered my questions:
             POLICY scopes on provider messages are by design, the CEL loader is in 1.0.0 and adopted, partners
-            stay a seed, and what stays code goes into a small Tractus-X image built from the BOM.
+            stay a seed, and what stays code goes into a thin Tractus-X image built from the BOM. Not done: the data
+            plane, which has to come before any switch, and the Tractus-X EDC end-to-end tests on the profile.
           </aside>
         </section>
 
         <!-- Tractus-X EDC on 1.0: contribution waves -->
         <section data-id-slide="tx-waves">
-          <p class="eyebrow">HOW I WOULD LIKE TO CONTRIBUTE · STATUS 20 DECEMBER 2026</p>
+          <p class="eyebrow">HOW I WOULD LIKE TO CONTRIBUTE · STATUS 24 DECEMBER 2026</p>
           <h2 class="h2">Small PRs, one topic each, in four waves</h2>
           <div class="timeline" style="grid-template-columns: repeat(4, 1fr)">
             <div class="tl fragment" style="--c: var(--ok)">
               <div class="d">WAVE 1 · NOW</div>
               <h3>Works on today's releases</h3>
               BDRS with VCDM 2.0, the TestLab CX-0126 cases, three ICHub fixes and its E2E test. Three issues: two upstream, one downstream.
-              <div class="gate">branches ready<br />BDRS PR #560 open</div>
+              <div class="gate">BDRS PR #560 and<br />TestLab PR #145 open</div>
             </div>
             <div class="tl fragment" style="--c: var(--accent)">
               <div class="d">WAVE 2 · AFTER YOUR YES</div>
               <h3>The EDC 1.0 migration</h3>
-              An issue in tractusx-edc first: the Tractus-X profile on the upstream EDC image instead of a Tractus-X EDC release, confirmed by the EDC team. My fork stays the test reference.
-              <div class="gate">profile on EDC 1.0.0:<br />45/45 policies, gate 12/12</div>
+              Agree first (discussion #3217). Then the Tractus-X EDC end-to-end tests on the profile, the data plane as the prerequisite, and the switch to the profile with a thin image.
+              <div class="gate">45/45 policies, own gate 12/12<br />E2E tests and data plane: open</div>
             </div>
             <div class="tl fragment" style="--c: var(--amber)">
-              <div class="d">WAVE 3 · AFTER WAVE 2</div>
+              <div class="d">WAVE 3 · ONCE WAVE 2 IS AGREED</div>
               <h3>SDK, TestLab, ICHub</h3>
               The SDK dialect for Management API v4, TestLab binding 1.0 connectors through it, ICHub on the SDK release.
             </div>
@@ -2414,29 +2415,29 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
           </p>
           <aside class="notes">
             [1:30] No mega PR. Wave 1 can be reviewed today, because it works on the current releases.
-            Wave 2 is the one I need your decision on: the profile on the upstream image, which the EDC team
-            confirmed on 9 December, or a PR series from the fork? And who owns 1.0 in tractusx-edc? Waves 3
-            and 4 follow from that.
+            Wave 2 is the one to agree on. Lars finds the proposal reasonable, with two conditions: the data plane
+            comes first, and the profile passes the Tractus-X EDC end-to-end tests. Who does the data plane is
+            open. Waves 3 and 4 follow from that.
           </aside>
         </section>
         <!-- Tractus-X EDC on 1.0: the roadmap (tools/roadmap-svg.py draws the picture) -->
         <section data-id-slide="tx-roadmap">
-          <p class="eyebrow">THE ROADMAP · PROPOSED, NOT YET AGREED · STATUS 20 DECEMBER 2026</p>
-          <h2 class="h2">From EDC 1.0.0 to Tractus-X R27.06</h2>
-          <img src="img/migration-roadmap.svg" alt="Roadmap of the migration to Eclipse EDC 1.0.0 in Tractus-X. Done in December 2026: EDC 1.0.0 released on 18 December, fork, stack and profile on 1.0.0. Community: a discussion in tractusx-edc until January, a feature in sig-release in February, Open Planning R27.06 on 24 February. My contributions: wave 1 now, wave 2 the profile upstream until the Feature Freeze on 5 May, wave 3 the SDK dialect until the release, wave 4 the collections after it. Members: the breaking changes announced on 24 February, the migration guide with R27.06 on 16 June, Tractus-X EDC 0.x supported until R27.09." style="display: block; width: 100%; max-height: 770px; object-fit: contain; margin-top: 14px; border-radius: 14px" />
+          <p class="eyebrow">THE ROADMAP · PROPOSED, NOT YET AGREED · STATUS 24 DECEMBER 2026</p>
+          <h2 class="h2">Four steps from EDC 1.0.0 to the switch</h2>
+          <img src="img/migration-roadmap.svg" alt="Steps of the migration to Eclipse EDC 1.0.0 in Tractus-X, without dates. Done in December 2026: fork, stack and profile on EDC 1.0.0. Step 1: agree on the steps in the connector weekly. Step 2: run the Tractus-X EDC end-to-end tests on the profile. Step 3, the prerequisite: the data plane on EDC 1.0. Step 4: switch to the profile and the thin image, release when ready. Alongside: wave 1 now, wave 3 the SDK dialect after step 1, wave 4 the collections, and members upgrade partner by partner after step 4." style="display: block; width: 100%; max-height: 770px; object-fit: contain; margin-top: 14px; border-radius: 14px" />
           <p class="foot">
             <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/CONTRIBUTION-PLAN.md" target="_blank" rel="noopener">The contribution plan</a>
             ·
-            <a href="https://github.com/orgs/eclipse-tractusx/projects/26/views/35" target="_blank" rel="noopener">Tractus-X release planning</a>
+            <a href="https://github.com/eclipse-tractusx/tractusx-edc/discussions/3217" target="_blank" rel="noopener">Discussion #3217</a>
             ·
-            <a href="https://eclipse-tractusx.github.io/docs/oss/release-process" target="_blank" rel="noopener">the release process</a>
+            Data plane: <a href="https://github.com/eclipse-tractusx/tractusx-edc/issues/2841" target="_blank" rel="noopener">#2841</a>, <a href="https://github.com/eclipse-tractusx/tractusx-edc/issues/2863" target="_blank" rel="noopener">#2863</a>
           </p>
           <aside class="notes">
-            [1:00] EDC 1.0.0 is out, and my fork, the stack and the profile run on it. Planning for R27.03 is closed, so
-            R27.06 is the first release this can go into. In January a discussion in tractusx-edc, in February a feature in
-            sig-release, Open Planning on 24 February. The profile goes upstream until the Feature Freeze on 5 May, the
-            release is on 16 June with a migration guide, and 0.x stays supported for one more release. All of it is a
-            proposal until the maintainers agree.
+            [1:00] EDC 1.0.0 is out, and my fork, the stack and the profile run on it. There are no target dates: the
+            contributor circle agrees on the steps, and the release follows. First agree in the connector weekly. Then run
+            the Tractus-X EDC end-to-end tests on the profile. The data plane has to be on EDC 1.0 before anyone switches.
+            The switch is accepted when all these tests pass. Then the profile and the thin image, with a migration guide, and 0.x stays supported for at least one more
+            release. All of it is a proposal until the maintainers agree.
           </aside>
         </section>
 
@@ -2463,7 +2464,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
               <tr class="fragment">
                 <td style="width: 8%">2</td>
                 <td style="width: 27%">Downstream: <a href="https://github.com/eclipse-tractusx/tractusx-edc" target="_blank" rel="noopener">eclipse-tractusx/tractusx-edc</a></td>
-                <td>Tractus-X EDC on EDC 1.0: a PR series of eight</td>
+                <td>The profile, the end-to-end tests, the thin image; the data plane first (who does it is open)</td>
                 <td class="todo" style="width: 34%"><a href="https://github.com/ma3u/tractusx-edc/tree/edc-1.0.0" target="_blank" rel="noopener">ma3u/tractusx-edc · edc-1.0.0</a></td>
               </tr>
               <tr class="fragment">

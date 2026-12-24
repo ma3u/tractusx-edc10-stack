@@ -1,116 +1,89 @@
 #!/usr/bin/env python3
-"""Draw presentation/img/migration-roadmap.svg, the roadmap of the migration to Eclipse EDC 1.0.0.
+"""Draw presentation/img/migration-roadmap.svg, the steps of the migration to Eclipse EDC 1.0.0.
 
-Dates from the Tractus-X release planning board (checked 20 Dec 2026). Run: python3 tools/roadmap-svg.py
+Steps without dates: the contributor circle agrees on the order, the release follows. Run: python3 tools/roadmap-svg.py
 """
-from datetime import date
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 OUT = Path(__file__).resolve().parent.parent / "presentation" / "img" / "migration-roadmap.svg"
 
 W, H = 1600, 760
-X0, X1 = 250, 1570                      # the time axis
-START, END = date(2026, 12, 1), date(2027, 10, 1)
 BG, CARD, RULE = "#0d1b26", "#172f42", "#2a4558"
 INK, BODY, MUTED = "#eef3f6", "#b9c7d1", "#8399a8"
 ACCENT, AMBER, OK, OLD = "#4fc3f7", "#f2b632", "#3fb950", "#a77bd1"
 SANS = "'DM Sans', Arial, Helvetica, sans-serif"
 HEAD = "'Sora', Verdana, Arial, sans-serif"
 
-
-def x(d):
-    return X0 + (X1 - X0) * (d - START).days / (END - START).days
-
-
 out = []
 
 
-def text(x_, y_, s, size=19, fill=BODY, weight=400, anchor="start", font=SANS):
-    out.append(f'<text x="{x_:.1f}" y="{y_:.1f}" font-family="{font}" font-size="{size}" font-weight="{weight}" '
-               f'fill="{fill}" text-anchor="{anchor}">{escape(s)}</text>')
+def text(x, y, s, size=19, fill=BODY, weight=400, font=SANS):
+    out.append(f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" font-weight="{weight}" '
+               f'fill="{fill}">{escape(s)}</text>')
 
 
-def bar(d0, d1, y_, label, color, sub=None, h=40):
-    x0, x1 = x(d0), x(d1)
-    out.append(f'<rect x="{x0:.1f}" y="{y_}" width="{x1 - x0:.1f}" height="{h}" rx="9" fill="{color}" fill-opacity="0.18" '
+def box(x, y, w, h, color, tag, title, lines, size=17):
+    out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{color}" fill-opacity="0.14" '
                f'stroke="{color}" stroke-width="2"/>')
-    # The label stays inside the box: the largest font size that fits (about 0.56 em per character in DM Sans/Arial).
-    for big, small in ((18, 15), (16.5, 14), (15, 13)):
-        if max(len(label) * big, len(sub or "") * small) * 0.56 + 24 <= x1 - x0:
-            break
-    else:
-        raise SystemExit("label too long for its bar (%.0f px): %r / %r" % (x1 - x0, label, sub))
-    text(x0 + 12, y_ + (17 if sub else 26), label, big, INK, 600)
-    if sub:
-        text(x0 + 12, y_ + 34, sub, small, BODY)
+    # Every line stays inside its box (about 0.56 em per character in DM Sans/Arial, 0.62 for the bold ones).
+    for s, em in [(tag, 15 * 0.66), *((t, 21 * 0.62) for t in title), *((t, size * 0.56) for t in lines)]:
+        if len(s) * em + 30 > w:
+            raise SystemExit(f"too long for its box ({w} px): {s!r}")
+    text(x + 16, y + 30, tag, 15, color, 700)
+    for i, t in enumerate(title):
+        text(x + 16, y + 60 + i * 26, t, 21, INK, 700, HEAD)
+    y0 = y + 60 + len(title) * 26 + 10
+    for i, t in enumerate(lines):
+        text(x + 16, y0 + i * 25, t, size, BODY)
 
 
-def milestone(d, y_, label, color, below=False, big=False, anchor="middle", dx=0):
-    cx, r = x(d), (13 if big else 10)
-    out.append(f'<path d="M{cx:.1f} {y_ - r} L{cx + r:.1f} {y_} L{cx:.1f} {y_ + r} L{cx - r:.1f} {y_} Z" fill="{color}"/>')
-    for i, line in enumerate(label.split("\n") if label else []):
-        ty = (y_ + r + 22 + i * 20) if below else (y_ - r - 10 - (len(label.split("\n")) - 1 - i) * 20)
-        text(cx + dx, ty, line, 17 if not big else 19, INK if big else BODY, 700 if big else 500, anchor)
+def arrow(x, y):
+    out.append(f'<path d="M{x} {y - 9} L{x + 14} {y} L{x} {y + 9} Z" fill="{MUTED}"/>')
 
 
 out.append(f'<rect width="{W}" height="{H}" rx="18" fill="{BG}"/>')
+text(30, 46, "The migration, step by step", 22, INK, 700, HEAD)
 
-# months
-m = date(2026, 12, 1)
-while m < END:
-    nxt = date(m.year + (m.month == 12), m.month % 12 + 1, 1)
-    out.append(f'<line x1="{x(m):.1f}" y1="50" x2="{x(m):.1f}" y2="690" stroke="{RULE}" stroke-width="1"/>')
-    text((x(m) + x(nxt)) / 2, 38, m.strftime("%b %Y") if m.month in (12, 1) else m.strftime("%b"), 17, MUTED, 600, "middle")
-    m = nxt
+BW, GAP, Y, BH = 288, 25, 70, 320
+STEPS = [
+    (OK, "DONE · DEC 2026", ["EDC 1.0.0", "runs"],
+     ["Fork, stack and profile", "on Eclipse EDC 1.0.0", "Policies 45 / 45,", "own gate 12 / 12", "Discussion #3217 open"]),
+    (ACCENT, "STEP 1 · AGREE", ["The steps and", "their order"],
+     ["Connector weekly,", "from January 2027", "The thin image", "Who does the data plane", "The review effort"]),
+    (ACCENT, "STEP 2 · TEST", ["Tractus-X EDC", "E2E tests"],
+     ["Run them on the profile", "Catalog, policy and", "negotiation first", "Bring the gaps", "to the weekly"]),
+    (AMBER, "STEP 3 · PREREQUISITE", ["The data plane", "on EDC 1.0"],
+     ["Take over the code", "(#2841), then the new", "signalling API (#2863)", "Transfer, EDR and", "token refresh tests"]),
+    (ACCENT, "STEP 4 · SWITCH", ["Profile and", "thin image"],
+     ["Accepted when all", "E2E tests pass", "Upstream BOM plus", "the few extensions", "Migration guide", "Release when ready"]),
+]
+for i, (color, tag, title, lines) in enumerate(STEPS):
+    x = 30 + i * (BW + GAP)
+    box(x, Y, BW, BH, color, tag, title, lines)
+    if i:
+        arrow(x - GAP + 5, Y + BH // 2)
 
-# lanes: (name, top, height)
-LANES = [("Tractus-X releases", 56, 130), ("Community", 194, 162), ("My contributions", 364, 162), ("Members", 534, 152)]
-for name, y_, h in LANES:
-    out.append(f'<rect x="20" y="{y_}" width="{W - 40}" height="{h}" rx="12" fill="{CARD}" fill-opacity="0.55"/>')
-    text(36, y_ + 32, name, 20, INK, 700, font=HEAD)
+text(30, 434, "Alongside", 22, INK, 700, HEAD)
+LW = (W - 60 - 3 * GAP) // 4
+LANES = [
+    (OK, "WAVE 1 · NOW", ["On today's releases"],
+     ["BDRS #560, TestLab #145,", "three ICHub fixes", "Needs no decision on EDC 1.0"]),
+    (AMBER, "WAVE 3 · AFTER STEP 1", ["SDK, TestLab, ICHub"],
+     ["Management API v4 dialect,", "then TestLab and the hub", "on the SDK release"]),
+    (OLD, "WAVE 4 · TO AGREE", ["Collections, stack"],
+     ["Bruno collections and the", "Docker Compose stack:", "where they live"]),
+    (OLD, "MEMBERS · AFTER STEP 4", ["Partner by partner"],
+     ["Tractus-X EDC 0.x supported", "for at least one release", "after the first on EDC 1.0"]),
+]
+for i, (color, tag, title, lines) in enumerate(LANES):
+    box(30 + i * (LW + GAP), 456, LW, 190, color, tag, title, lines)
 
-# today
-t = x(date(2026, 12, 20))
-out.append(f'<line x1="{t:.1f}" y1="50" x2="{t:.1f}" y2="690" stroke="{OK}" stroke-width="2" stroke-dasharray="6 6"/>')
-text(t + 6, 710, "today, 20 Dec", 15, OK, 600)
-
-# lane 1: releases (milestones above and below the middle line)
-yl = 121
-out.append(f'<line x1="{X0}" y1="{yl}" x2="{X1}" y2="{yl}" stroke="{RULE}" stroke-width="2"/>')
-milestone(date(2026, 12, 18), yl, "Eclipse EDC\n1.0.0, 18 Dec", OK, below=False, anchor="start", dx=-8)
-milestone(date(2027, 2, 24), yl, "Open Planning\nR27.06, 24 Feb", ACCENT, below=False)
-milestone(date(2027, 3, 17), yl, "R27.03, 17 Mar\n(planning closed)", MUTED, below=True)
-milestone(date(2027, 5, 5), yl, "Feature Freeze\n5 May", AMBER, below=False)
-milestone(date(2027, 5, 26), yl, "Open Planning\nR27.09, 26 May", MUTED, below=True)
-milestone(date(2027, 6, 16), yl, "R27.06\n16 Jun", ACCENT, below=False, big=True)
-milestone(date(2027, 9, 15), yl, "R27.09\n15 Sep", MUTED, below=False, anchor="end", dx=8)
-
-# lane 2: community
-bar(date(2026, 12, 20), date(2027, 2, 23), 226, "Discussion #3217", ACCENT, "then the sig-release feature")
-bar(date(2027, 2, 24), date(2027, 6, 16), 282, "R27.06: reviews, IP reviews, release tests", ACCENT, "lgblaumeiser, bmg13, AndrYurk · tests 13 May–3 Jun")
-
-# lane 3: my contributions
-bar(date(2026, 12, 2), date(2027, 2, 23), 380, "Wave 1: BDRS #560, TestLab, ICHub", OK, "on today's releases · AI disclosed")
-bar(date(2027, 6, 17), date(2027, 9, 15), 380, "Wave 4: collections, stack", OLD, "where they live: to agree")
-bar(date(2027, 2, 24), date(2027, 5, 4), 426, "Wave 2: the profile upstream", AMBER, "and the migration guide (TRG 1.09)")
-bar(date(2027, 3, 15), date(2027, 6, 16), 472, "Wave 3: SDK dialect, TestLab, ICHub", AMBER, "after an SDK release")
-text(36, 422, "Done: fork, stack and", 15, OK, 600)
-text(36, 442, "profile on EDC 1.0.0,", 15, OK, 600)
-text(36, 462, "CI run #37", 15, OK, 600)
-
-# lane 4: members
-milestone(date(2027, 2, 24), 620, "Announce the breaking\nchanges on tractusx-dev", AMBER, below=False, anchor="start", dx=-8)
-bar(date(2027, 6, 16), date(2027, 9, 15), 600, "Tractus-X EDC 0.x supported", OLD, "upgrade partner by partner")
-text(x(date(2027, 6, 16)) - 14, 566, "Migration guide, profile and tests", 17, BODY, 500, "end")
-text(x(date(2027, 6, 16)) - 14, 586, "ship with R27.06", 17, BODY, 500, "end")
-milestone(date(2027, 6, 16), 578, "", ACCENT)
-
-text(36, 745, "Proposed, not yet agreed with the maintainers. Release dates: Tractus-X release planning board, read 20 Dec 2026.",
-     16, MUTED)
+text(30, 690, "No target dates: the contributor circle agrees on the steps, and the release follows.", 18, BODY, 600)
+text(30, 722, "Proposed, not yet agreed with the maintainers. Status 24 Dec 2026.", 16, MUTED)
 
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" '
-       f'aria-label="Roadmap of the migration to Eclipse EDC 1.0.0 in Tractus-X, December 2026 to September 2027">\n'
+       f'aria-label="Steps of the migration to Eclipse EDC 1.0.0 in Tractus-X: agree, test, data plane, switch">\n'
        + "\n".join(out) + "\n</svg>\n")
 OUT.write_text(svg)
 print(OUT)
