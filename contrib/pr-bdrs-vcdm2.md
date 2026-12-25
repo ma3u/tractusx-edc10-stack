@@ -17,6 +17,7 @@ participant could read the directory.
 
 ## FURTHER NOTES
 
-- Tested against IdentityHub and IssuerService 1.0.0-RC8 and three EDC 1.0.0-RC8 connectors (Docker Compose), next to
-  the unit tests in this PR.
+- Tested against IdentityHub and IssuerService 1.0.0 and three connectors on Eclipse EDC 1.0.0 (Docker Compose,
+  credentials issued as VCDM 2.0 JOSE), next to the unit tests in this PR. Last run: 20 Dec 2026
+  ([CI run #37](https://github.com/ma3u/tractusx-edc10-stack/actions/runs/50606101762)).
 - The checks for VCDM 1.1 presentations are unchanged.

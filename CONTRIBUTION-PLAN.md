@@ -136,7 +136,7 @@ State, 20 Dec:
 | Push the rewritten branches, revalidate `eclipsefdn/eca` on #560 | done 18 Dec: all checks of #560 green |
 | Wave 2: move the fork to the final EDC 1.0 release, then contribute | EDC 1.0.0 released 18 Dec; fork and stack on 1.0.0 (branches `edc-1.0.0`), checks in [issue #2](https://github.com/ma3u/tractusx-edc10-stack/issues/2). 20 Dec: connectors on PostgreSQL and Vault (three fixes in the fork), TestLab, ICHub and the Bruno collections re-run; CI run #48 green on 21 Dec |
 
-The ECA check on #560 is green: wave 1 can go on (items 1, 3–8 and 27 are not opened yet).
+The ECA check on #560 is green, and everything in wave 1 is opened upstream (25 Dec). It now waits for reviews and answers.
 
 ## Warranty and liability
 
@@ -184,9 +184,9 @@ against the forks and upstream.
 | - | discussion | [Connector#6341](https://github.com/eclipse-edc/Connector/discussions/6341) (Dataspace Components) | - | - | answered 9 Dec by Enrico Risa (wolf4ood), who opened #6345–#6347, all in 1.0.0; talk with the core team 14 Dec | done |
 | 24 | PR | [tractusx-edc#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198) (Tractus-X) | `fix/token-interceptor-profile-name` | private address | closed 18 Dec, superseded by #3210 | none |
 
-**Wave 1: opened, or ready to open**
+**Wave 1: all opened**
 
-| # | Kind | Upstream | Branch in my fork or draft | Commits as | State, 20 Dec |
+| # | Kind | Upstream | Branch in my fork or draft | Commits as | State, 25 Dec |
 |---|---|---|---|---|---|
 | 1 | PR | [tractusx-testlab#145](https://github.com/eclipse-tractusx/tractusx-testlab/pull/145) | `contrib/cx0126-part-type-cases`, 2 commits (changelog and AI note added 21 Dec) | Sopra Steria | opened 21 Dec: AI disclosed, IP review requested, licence of the example folder asked; 4 / 4 cases on EDC 1.0.0 |
 | 3, 4, 5 | 3 PRs | industry-core-hub [#746](https://github.com/eclipse-tractusx/industry-core-hub/pull/746), [#747](https://github.com/eclipse-tractusx/industry-core-hub/pull/747), [#748](https://github.com/eclipse-tractusx/industry-core-hub/pull/748) | `contrib/dtr-empty-supplemental-semantic-ids`, `contrib/connector-require-https`, `contrib/backend-dependency-findings`, 1 commit each | Sopra Steria | opened 25 Dec on `main` (`5e59a98b`): AI disclosed, IP review requested; backend tests pass on each (638, 640, 637; 15 skipped, they need an S3 server). #748 overlaps with 7 Dependabot PRs, named in its text; its check `check-dependencies-backend` fails as on `main` (unverified packages, no push to forks) |
