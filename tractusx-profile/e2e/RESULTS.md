@@ -5,7 +5,8 @@ Tractus-X profile on the unmodified upstream image `ghcr.io/eclipse-edc/controlp
 IdentityHub and real DCP credentials.
 
 **State, 25 December: 50 of the 58 control plane tests that can be judged pass with the profile. The acceptance criterion
-is not met yet.** No code was added to the image. The first run, on 24 December, had 29.
+is not met yet.** No code was added to the image. The first run, on 24 December, had 29. With the
+[thin Tractus-X image](../../tractusx-image/README.md), one extension on the upstream image, it is 53 of 58.
 
 | Step | Tests passed |
 |---|---|
@@ -13,6 +14,7 @@ is not met yet.** No code was added to the image. The first run, on 24 December,
 | Catena-X action `access` bound (change 1 below) | 41 |
 | Policy rules of Tractus-X EDC as JSON schemas (change 4 below), 25 December | **50** |
 | With changes 2 and 3 as well, which are not in the profile | 53 (sum of separate runs) |
+| Thin image instead of the upstream image, without changes 2 and 3 ([result](result-thin-image.txt)) | **53** |
 
 The first run in detail, and the same run with changes 1 to 3:
 
@@ -51,12 +53,13 @@ from a run that already had change 1, which does not affect them, and with a sho
    the 30 valid policies are still accepted. As with Management API v4 of Tractus-X EDC, a policy needs the short
    Catena-X terms and an `@id`.
 
-## Still failing: 8 tests
+## Still failing on the upstream image: 8 tests
 
 - **Policy monitor and legacy policies, 3 tests:** they pass with changes 2 and 3 above, which are not in the profile.
 - **Kind of policy in a contract definition, 3 tests.** The image does not check that the access policy has the action
   `access` and the contract policy the action `use`, and does not forbid changing the action of a policy in use. That needs
-  a look at other stored objects, which a JSON schema can't do. In Tractus-X EDC it is an extension.
+  a look at other stored objects, which a JSON schema can't do. In Tractus-X EDC it is an extension. These 3 tests pass
+  with the [thin Tractus-X image](../../tractusx-image/README.md), which has this extension.
 - **Missing or empty asset selector, 2 tests.** With the optional schema of the profile (off by default, as in Tractus-X
   EDC) both requests are refused with HTTP 400. The tests still fail, because they compare the error text of the Tractus-X
   validator.

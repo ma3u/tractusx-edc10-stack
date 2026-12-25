@@ -417,8 +417,8 @@ profile, with the Tractus-X data plane on EDC 1.0.
   these tests.
 - A test that can't pass because EDC 1.0 dropped the feature (e.g. DSP 0.8, Management API v3) is adapted or removed only
   with the maintainers' agreement, and listed with the reason.
-- **State, 25 Dec: not met.** 50 of 58 control plane tests pass ([results](tractusx-profile/e2e/RESULTS.md), item 28), and
-  the data plane is missing (item 29).
+- **State, 25 Dec: not met.** 50 of 58 control plane tests pass ([results](tractusx-profile/e2e/RESULTS.md), item 28), 53 with
+  the thin image (item 25), and the data plane is missing (item 29).
 
 ### The approach: the Tractus-X profile
 
@@ -448,9 +448,9 @@ Risa).
 |---|---|---|---|---|---|
 | 23 | The Tractus-X profile: `profile.env`, the CEL policy set as configuration (28 left operands), the partner seed | upstream Tractus-X: tractusx-edc, or a repository of its own | [tractusx-profile/](tractusx-profile/) | proposal in discussion #3217 | runs in this stack; the switch needs items 28 and 29 |
 | 24 | The token interceptor tells DSP 0.8 by the message, not by `/2025-1` in the URL, so any profile name works | tractusx-edc | ma3u/tractusx-edc `edc-1.0` (`63d0b64a`), on upstream `main` as `fix/token-interceptor-profile-name` | PR [#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198), closed | superseded by [#3210](https://github.com/eclipse-tractusx/tractusx-edc/pull/3210) and the DSP 0.8 removal ([#2840](https://github.com/eclipse-tractusx/tractusx-edc/issues/2840)); keep only in the fork |
-| 25 | The thin Tractus-X image, built from the upstream BOM with what stays code: presentation cache, connector discovery, DID self-registration | tractusx-edc | not built yet | after 23 | the route the EDC core team named (#6341) |
+| 25 | The thin Tractus-X image, built from the upstream BOM with what stays code: presentation cache, connector discovery, DID self-registration | tractusx-edc | [tractusx-image/](tractusx-image/README.md), a local proof of concept | proposal, after 23 | 25 Dec: the upstream image plus one extension (policy kind in contract definitions), 53 of 58 control plane tests. The other three are not in it: the maintainers decide what Catena-X needs. The route the EDC core team named (#6341) |
 | 26 | `/v5/celexpressions/test` accepts any right operand, not only a string ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)) | upstream Eclipse EDC: Connector | - | - | fixed upstream in 1.0.0; `seed.py test` sends lists as lists |
-| 28 | The end-to-end tests of Tractus-X EDC (`edc-tests/e2e`) against the profile: the acceptance criterion | tractusx-edc | - | results first, then PRs | 25 Dec: 50 of 58 control plane tests pass (29 in the first run); the policy rules of Tractus-X EDC run as JSON schemas in the profile. Left: 3 tests need code (policy kind in contract definitions), 3 pass with settings not in the profile yet, 2 compare error texts |
+| 28 | The end-to-end tests of Tractus-X EDC (`edc-tests/e2e`) against the profile: the acceptance criterion | tractusx-edc | - | results first, then PRs | 25 Dec: 50 of 58 control plane tests pass (29 in the first run); the policy rules of Tractus-X EDC run as JSON schemas in the profile. Left: 3 tests need code (policy kind in contract definitions; they pass with the thin image, item 25: 53 of 58), 3 pass with settings not in the profile yet, 2 compare error texts |
 | 29 | The Tractus-X data plane on EDC 1.0: take over the code (#2841), then DPS as a controller layer (#2863). The prerequisite for the switch | tractusx-edc | none; experience from the Azure data plane in this stack | to agree | not started; who does it is open |
 
 Follow-ups in the profile once upstream lands its part:

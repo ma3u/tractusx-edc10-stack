@@ -118,8 +118,8 @@ From Enrico Risa (EDC core team) in [Connector discussion #6341](https://github.
   (23 Dec). State 25 Dec: 50 of 58 control plane tests pass, what is missing is in [e2e/RESULTS.md](e2e/RESULTS.md).
   The transfer, EDR and token refresh tests need the Tractus-X data plane or its APIs.
 - **The Tractus-X data plane on EDC 1.0:** the prerequisite for the switch, not part of the profile.
-- **The thin Tractus-X image from the BOM** for what stays code (presentation cache, connector discovery, DID
-  self-registration): not built yet.
+- **The thin Tractus-X image** for what stays code: a first version is in [tractusx-image/](../tractusx-image/README.md), with
+  one extension (53 of 58 tests). Presentation cache, connector discovery and DID self-registration are not in it.
 
 - **Token-checked data access:** `siglet-plain` points straight at the echo backend, because `tx-data-proxy` checks tokens for the Tractus-X provider only.
 - **TCKs:** the DSP, DCP and DPS TCKs against the image.
