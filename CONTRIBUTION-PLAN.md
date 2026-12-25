@@ -184,12 +184,12 @@ against the forks and upstream.
 | - | discussion | [Connector#6341](https://github.com/eclipse-edc/Connector/discussions/6341) (Dataspace Components) | - | - | answered 9 Dec by Enrico Risa (wolf4ood), who opened #6345–#6347, all in 1.0.0; talk with the core team 14 Dec | done |
 | 24 | PR | [tractusx-edc#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198) (Tractus-X) | `fix/token-interceptor-profile-name` | private address | closed 18 Dec, superseded by #3210 | none |
 
-**Ready, not opened yet (wave 1)**
+**Wave 1: opened, or ready to open**
 
 | # | Kind | Upstream | Branch in my fork or draft | Commits as | State, 20 Dec |
 |---|---|---|---|---|---|
 | 1 | PR | [tractusx-testlab#145](https://github.com/eclipse-tractusx/tractusx-testlab/pull/145) | `contrib/cx0126-part-type-cases`, 2 commits (changelog and AI note added 21 Dec) | Sopra Steria | opened 21 Dec: AI disclosed, IP review requested, licence of the example folder asked; 4 / 4 cases on EDC 1.0.0 |
-| 3, 4, 5 | 3 PRs | industry-core-hub | `fix/dtr-empty-supplemental-semantic-ids`, `feat/connector-require-https`, `chore/backend-dependency-findings`, 1 commit each | Sopra Steria | 25 Dec: rebased on `main` (`5e59a98b`) as local branches `contrib/dtr-empty-supplemental-semantic-ids`, `contrib/connector-require-https`, `contrib/backend-dependency-findings`; backend tests pass on each (638, 640, 637; 15 skipped, they need an S3 server). To do: push, open the PRs |
+| 3, 4, 5 | 3 PRs | industry-core-hub [#746](https://github.com/eclipse-tractusx/industry-core-hub/pull/746), [#747](https://github.com/eclipse-tractusx/industry-core-hub/pull/747), [#748](https://github.com/eclipse-tractusx/industry-core-hub/pull/748) | `contrib/dtr-empty-supplemental-semantic-ids`, `contrib/connector-require-https`, `contrib/backend-dependency-findings`, 1 commit each | Sopra Steria | opened 25 Dec on `main` (`5e59a98b`): AI disclosed, IP review requested; backend tests pass on each (638, 640, 637; 15 skipped, they need an S3 server). #748 overlaps with 7 Dependabot PRs, named in its text; its check `check-dependencies-backend` fails as on `main` (unverified packages, no push to forks) |
 | 6, 7 | 2 issues | IdentityHub | drafts in [contrib/](contrib/README.md) | - | reproduced on 1.0.0-RC8: reproduce on 1.0.0 first |
 | 8 | issue | bpn-did-resolution-service | draft in [contrib/](contrib/README.md) | - | ready |
 | 27 | issue | [tractusx-testlab#144](https://github.com/eclipse-tractusx/tractusx-testlab/issues/144), with the open Connector question inside | - | - | opened 21 Dec |
