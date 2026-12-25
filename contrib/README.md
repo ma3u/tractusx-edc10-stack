@@ -23,6 +23,6 @@ Note for the TestLab PR: upstream's `index.yaml` and `validate_dtr_filterability
 | 5 | PR | eclipse-tractusx/industry-core-hub | [`chore/backend-dependency-findings`](https://github.com/ma3u/industry-core-hub/tree/chore/backend-dependency-findings) | [pr-ichub-dependencies.md](pr-ichub-dependencies.md) | `pip check`; backend suite 637 passed |
 | 6 | issue [#1393](https://github.com/eclipse-edc/IdentityHub/issues/1393) (open) | eclipse-edc/IdentityHub | - | [issue-issuer-empty-claims.md](issue-issuer-empty-claims.md) | reproduced 25 Dec 2026 on EDC 1.0.0 |
 | 7 | issue [#1394](https://github.com/eclipse-edc/IdentityHub/issues/1394) (open) | eclipse-edc/IdentityHub | - | [issue-issuer-holder-did-id.md](issue-issuer-holder-did-id.md) | reproduced 25 Dec 2026 on EDC 1.0.0 |
-| 8 | issue | eclipse-tractusx/bpn-did-resolution-service | - | [issue-bdrs-bpn-format.md](issue-bdrs-bpn-format.md) | reproduced 2 Dec 2026 |
+| 8 | issue [#576](https://github.com/eclipse-tractusx/bpn-did-resolution-service/issues/576) (open) | eclipse-tractusx/bpn-did-resolution-service | - | [issue-bdrs-bpn-format.md](issue-bdrs-bpn-format.md) | reproduced 25 Dec 2026 on upstream `main` |
 
 Order: 2, 1, 6–8, 3–5.

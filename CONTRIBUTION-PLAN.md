@@ -191,7 +191,7 @@ against the forks and upstream.
 | 1 | PR | [tractusx-testlab#145](https://github.com/eclipse-tractusx/tractusx-testlab/pull/145) | `contrib/cx0126-part-type-cases`, 2 commits (changelog and AI note added 21 Dec) | Sopra Steria | opened 21 Dec: AI disclosed, IP review requested, licence of the example folder asked; 4 / 4 cases on EDC 1.0.0 |
 | 3, 4, 5 | 3 PRs | industry-core-hub [#746](https://github.com/eclipse-tractusx/industry-core-hub/pull/746), [#747](https://github.com/eclipse-tractusx/industry-core-hub/pull/747), [#748](https://github.com/eclipse-tractusx/industry-core-hub/pull/748) | `contrib/dtr-empty-supplemental-semantic-ids`, `contrib/connector-require-https`, `contrib/backend-dependency-findings`, 1 commit each | Sopra Steria | opened 25 Dec on `main` (`5e59a98b`): AI disclosed, IP review requested; backend tests pass on each (638, 640, 637; 15 skipped, they need an S3 server). #748 overlaps with 7 Dependabot PRs, named in its text; its check `check-dependencies-backend` fails as on `main` (unverified packages, no push to forks) |
 | 6, 7 | 2 issues | IdentityHub [#1393](https://github.com/eclipse-edc/IdentityHub/issues/1393), [#1394](https://github.com/eclipse-edc/IdentityHub/issues/1394) | drafts in [contrib/](contrib/README.md) | - | reproduced on 1.0.0 and posted on 25 Dec |
-| 8 | issue | bpn-did-resolution-service | draft in [contrib/](contrib/README.md) | - | ready |
+| 8 | issue | bpn-did-resolution-service [#576](https://github.com/eclipse-tractusx/bpn-did-resolution-service/issues/576) | draft in [contrib/](contrib/README.md) | - | reproduced on `main` (`3a18ab4`) and posted on 25 Dec, AI disclosed |
 | 27 | issue | [tractusx-testlab#144](https://github.com/eclipse-tractusx/tractusx-testlab/issues/144), with the open Connector question inside | - | - | opened 21 Dec |
 
 **Needs the community's decision first (waves 2–4)**
@@ -351,7 +351,7 @@ Notes:
 - **Item 1** passes against the 0.12.3 umbrella and against EDC 1.0. It doesn't depend on the SDK work.
 - **Item 2** is backward compatible: the presentation format follows the data model version. Without it, no EDC 1.0 participant can use BDRS. That makes it the first building block of the migration.
 - **Items 3–5** come out of one local commit and are split by topic for review.
-- **Items 6–8:** search for duplicates first. Each issue needs the exact versions (items 6 and 7: reproduced on IdentityHub and IssuerService 1.0.0 on 25 Dec, no duplicates found; BDRS from the 0.7.0 line with the VCDM 2.0 fix), steps to reproduce from the Bruno requests, the expected and the actual result.
+- **Items 6–8:** search for duplicates first. Each issue needs the exact versions (items 6 and 7: reproduced on IdentityHub and IssuerService 1.0.0 on 25 Dec, no duplicates found; item 8: reproduced on unmodified BDRS `main`, `3a18ab4`, on 25 Dec, no duplicates found), steps to reproduce from the Bruno requests, the expected and the actual result.
 
 ## Wave 2: the EDC 1.0 migration as the Tractus-X profile (agree first)
 
