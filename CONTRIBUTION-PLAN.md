@@ -234,7 +234,9 @@ Tractus-X EDC can release whenever something is ready, and a sig-release plannin
    [discussion #3217](https://github.com/eclipse-tractusx/tractusx-edc/discussions/3217) and the Connector contributor
    weekly (Tuesday 13:00; Lars invited me to the ones from January 2027) come before any code. To agree: the thin image,
    the data plane, the review effort. The profile decision and the data plane belong in a decision record
-   (`docs/development/decision-records` in tractusx-edc).
+   (`docs/development/decision-records` in tractusx-edc). Drafts, 25 Dec: the
+   [briefing for the weekly](contrib/briefing-connector-weekly.md) and the
+   [decision record](contrib/decision-record-edc-1.0.md).
 2. **Run the end-to-end tests of Tractus-X EDC on the profile** (item 28) and bring the list of gaps to the weekly.
 3. **The data plane on EDC 1.0** (item 29), before the switch.
 4. **Switch to the profile and the thin image** (items 23, 25) once all end-to-end tests pass, the transfer, EDR and
@@ -451,7 +453,7 @@ Risa).
 | 25 | The thin Tractus-X image, built from the upstream BOM with what stays code: presentation cache, connector discovery, DID self-registration | tractusx-edc | [tractusx-image/](tractusx-image/README.md), a local proof of concept | proposal, after 23 | 25 Dec: the upstream image plus one extension (policy kind in contract definitions), 53 of 58 control plane tests. The other three are not in it: the maintainers decide what Catena-X needs. The route the EDC core team named (#6341) |
 | 26 | `/v5/celexpressions/test` accepts any right operand, not only a string ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)) | upstream Eclipse EDC: Connector | - | - | fixed upstream in 1.0.0; `seed.py test` sends lists as lists |
 | 28 | The end-to-end tests of Tractus-X EDC (`edc-tests/e2e`) against the profile: the acceptance criterion | tractusx-edc | - | results first, then PRs | 25 Dec: 50 of 58 control plane tests pass (29 in the first run); the policy rules of Tractus-X EDC run as JSON schemas in the profile. Left: 3 tests need code (policy kind in contract definitions; they pass with the thin image, item 25: 53 of 58), 3 pass with settings not in the profile yet, 2 compare error texts |
-| 29 | The Tractus-X data plane on EDC 1.0: take over the code (#2841), then DPS as a controller layer (#2863). The prerequisite for the switch | tractusx-edc | none; experience from the Azure data plane in this stack | to agree | not started; who does it is open |
+| 29 | The Tractus-X data plane on EDC 1.0: take over the code (#2841), then DPS as a controller layer (#2863). The prerequisite for the switch | tractusx-edc | none; experience from the Azure data plane in this stack | to agree | not started; who does it is open. Size: 16 data plane modules of EDC 0.18.2 have no 1.0.0 version, 120 files, about 10,000 lines ([briefing](contrib/briefing-connector-weekly.md#the-data-plane-in-numbers)) |
 
 Follow-ups in the profile once upstream lands its part:
 

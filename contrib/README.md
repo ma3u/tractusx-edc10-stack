@@ -19,3 +19,11 @@ opened on 25 Dec 2026; each file here matches the text upstream on that day.
 | 6 | issue [#1393](https://github.com/eclipse-edc/IdentityHub/issues/1393) (open) | eclipse-edc/IdentityHub | - | [issue-issuer-empty-claims.md](issue-issuer-empty-claims.md) | reproduced 25 Dec 2026 on EDC 1.0.0 |
 | 7 | issue [#1394](https://github.com/eclipse-edc/IdentityHub/issues/1394) (open) | eclipse-edc/IdentityHub | - | [issue-issuer-holder-did-id.md](issue-issuer-holder-did-id.md) | reproduced 25 Dec 2026 on EDC 1.0.0 |
 | 8 | issue [#576](https://github.com/eclipse-tractusx/bpn-did-resolution-service/issues/576) (open) | eclipse-tractusx/bpn-did-resolution-service | - | [issue-bdrs-bpn-format.md](issue-bdrs-bpn-format.md) | reproduced 25 Dec 2026 on upstream `main` |
+
+## Next: drafts for the Connector weekly
+
+Not posted or sent. For step 1 of [From agreement to release](../CONTRIBUTION-PLAN.md#from-agreement-to-release):
+
+- [briefing-connector-weekly.md](briefing-connector-weekly.md): what runs, what is missing, the data plane in numbers,
+  the questions
+- [decision-record-edc-1.0.md](decision-record-edc-1.0.md): the draft decision record for tractusx-edc
