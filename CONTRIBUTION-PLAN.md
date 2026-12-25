@@ -190,7 +190,7 @@ against the forks and upstream.
 |---|---|---|---|---|---|
 | 1 | PR | [tractusx-testlab#145](https://github.com/eclipse-tractusx/tractusx-testlab/pull/145) | `contrib/cx0126-part-type-cases`, 2 commits (changelog and AI note added 21 Dec) | Sopra Steria | opened 21 Dec: AI disclosed, IP review requested, licence of the example folder asked; 4 / 4 cases on EDC 1.0.0 |
 | 3, 4, 5 | 3 PRs | industry-core-hub [#746](https://github.com/eclipse-tractusx/industry-core-hub/pull/746), [#747](https://github.com/eclipse-tractusx/industry-core-hub/pull/747), [#748](https://github.com/eclipse-tractusx/industry-core-hub/pull/748) | `contrib/dtr-empty-supplemental-semantic-ids`, `contrib/connector-require-https`, `contrib/backend-dependency-findings`, 1 commit each | Sopra Steria | opened 25 Dec on `main` (`5e59a98b`): AI disclosed, IP review requested; backend tests pass on each (638, 640, 637; 15 skipped, they need an S3 server). #748 overlaps with 7 Dependabot PRs, named in its text; its check `check-dependencies-backend` fails as on `main` (unverified packages, no push to forks) |
-| 6, 7 | 2 issues | IdentityHub | drafts in [contrib/](contrib/README.md) | - | reproduced on 1.0.0-RC8: reproduce on 1.0.0 first |
+| 6, 7 | 2 issues | IdentityHub [#1393](https://github.com/eclipse-edc/IdentityHub/issues/1393), [#1394](https://github.com/eclipse-edc/IdentityHub/issues/1394) | drafts in [contrib/](contrib/README.md) | - | reproduced on 1.0.0 and posted on 25 Dec |
 | 8 | issue | bpn-did-resolution-service | draft in [contrib/](contrib/README.md) | - | ready |
 | 27 | issue | [tractusx-testlab#144](https://github.com/eclipse-tractusx/tractusx-testlab/issues/144), with the open Connector question inside | - | - | opened 21 Dec |
 
@@ -341,8 +341,8 @@ Details: [docs/industry-core-on-edc10.md](docs/industry-core-on-edc10.md).
 | 3 | ICHub: the registry returns `supplementalSemanticIds: []` but rejects it on write, so re-sharing a twin fails | upstream Tractus-X: [eclipse-tractusx/industry-core-hub](https://github.com/eclipse-tractusx/industry-core-hub) | part of `52cd1061` | bug-fix PR | small |
 | 4 | ICHub: `provider.connector.require_https` switch (default `true`) for local http stacks | industry-core-hub | part of `52cd1061` | PR | small |
 | 5 | ICHub: HIGH dependency findings (anyio, certifi, cryptography, urllib3, …; remove the unused python-jose and ecdsa) | industry-core-hub | `52cd1061`, `1ceccd8b` without the SDK branch pin | PR | small |
-| 6 | Finding: IssuerService approves an issuance without attested claims, then retries the mapping up to 80 times while the holder stays `REQUESTED` | upstream Eclipse EDC: [eclipse-edc/IdentityHub](https://github.com/eclipse-edc/IdentityHub) | onboarding collection, folder 03 | issue | - |
-| 7 | Finding: the issuer admin API can't delete a holder whose id is a DID (`%3A` in the path gives 400/404) | upstream Eclipse EDC: eclipse-edc/IdentityHub | onboarding collection | issue | - |
+| 6 | Finding: if a required claim is missing, the IssuerService retries the mapping up to 80 times (about six hours) before it rejects the request; reproduced on EDC 1.0.0 on 25 Dec | upstream Eclipse EDC: [eclipse-edc/IdentityHub](https://github.com/eclipse-edc/IdentityHub) | onboarding collection, folder 03 | issue | - |
+| 7 | Finding: the issuer admin API can't read, patch or delete a holder whose id contains `%3A` (400/404); reproduced on EDC 1.0.0 on 25 Dec | upstream Eclipse EDC: eclipse-edc/IdentityHub | onboarding collection | issue | - |
 | 8 | Finding: the BDRS management API stores a malformed BPN (204) | upstream Tractus-X: bpn-did-resolution-service | onboarding collection, folder 03 | issue | - |
 | 27 | Finding: on EDC 1.0.0 with SQL stores a participant can't negotiate with itself. `edc_contract_agreement` is `UNIQUE (agr_agreement_id, agr_participant_context_id)`, so in a negotiation inside one participant context the consumer side can't store the agreement the provider side already stored (duplicate key, 400, the provider terminates); the in-memory store allows it. TestLab's `dataplane-callback` smoke test does exactly that (engine connector to its own DSP endpoint). Since 21 Dec `smoke.sh` skips it as a known finding, so the stack's CI shows the rest; `KNOWN= ./smoke.sh` runs it | tractusx-testlab (a partner connector in the infrastructure); the open question for Eclipse EDC: Connector (memory and SQL store disagree) goes into the issue | `smoke.sh` on the stack, 20 Dec | issue, target to decide | - |
 
@@ -351,7 +351,7 @@ Notes:
 - **Item 1** passes against the 0.12.3 umbrella and against EDC 1.0. It doesn't depend on the SDK work.
 - **Item 2** is backward compatible: the presentation format follows the data model version. Without it, no EDC 1.0 participant can use BDRS. That makes it the first building block of the migration.
 - **Items 3–5** come out of one local commit and are split by topic for review.
-- **Items 6–8:** search for duplicates first. Each issue needs the exact versions (reproduced on IdentityHub and IssuerService 1.0.0-RC8: reproduce again on 1.0.0 before opening; BDRS from the 0.7.0 line with the VCDM 2.0 fix), steps to reproduce from the Bruno requests, the expected and the actual result.
+- **Items 6–8:** search for duplicates first. Each issue needs the exact versions (items 6 and 7: reproduced on IdentityHub and IssuerService 1.0.0 on 25 Dec, no duplicates found; BDRS from the 0.7.0 line with the VCDM 2.0 fix), steps to reproduce from the Bruno requests, the expected and the actual result.
 
 ## Wave 2: the EDC 1.0 migration as the Tractus-X profile (agree first)
 

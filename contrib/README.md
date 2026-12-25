@@ -21,8 +21,8 @@ Note for the TestLab PR: upstream's `index.yaml` and `validate_dtr_filterability
 | 3 | PR | eclipse-tractusx/industry-core-hub | [`fix/dtr-empty-supplemental-semantic-ids`](https://github.com/ma3u/industry-core-hub/tree/fix/dtr-empty-supplemental-semantic-ids) | [pr-ichub-supplemental-semantic-ids.md](pr-ichub-supplemental-semantic-ids.md) | new test fails without the fix; backend suite 637 passed |
 | 4 | PR | eclipse-tractusx/industry-core-hub | [`feat/connector-require-https`](https://github.com/ma3u/industry-core-hub/tree/feat/connector-require-https) | [pr-ichub-require-https.md](pr-ichub-require-https.md) | 3 new tests, config tests |
 | 5 | PR | eclipse-tractusx/industry-core-hub | [`chore/backend-dependency-findings`](https://github.com/ma3u/industry-core-hub/tree/chore/backend-dependency-findings) | [pr-ichub-dependencies.md](pr-ichub-dependencies.md) | `pip check`; backend suite 637 passed |
-| 6 | issue | eclipse-edc/IdentityHub | - | [issue-issuer-empty-claims.md](issue-issuer-empty-claims.md) | reproduced 2 Dec 2026 |
-| 7 | issue | eclipse-edc/IdentityHub | - | [issue-issuer-holder-did-id.md](issue-issuer-holder-did-id.md) | reproduced 2 Dec 2026 |
+| 6 | issue [#1393](https://github.com/eclipse-edc/IdentityHub/issues/1393) (open) | eclipse-edc/IdentityHub | - | [issue-issuer-empty-claims.md](issue-issuer-empty-claims.md) | reproduced 25 Dec 2026 on EDC 1.0.0 |
+| 7 | issue [#1394](https://github.com/eclipse-edc/IdentityHub/issues/1394) (open) | eclipse-edc/IdentityHub | - | [issue-issuer-holder-did-id.md](issue-issuer-holder-did-id.md) | reproduced 25 Dec 2026 on EDC 1.0.0 |
 | 8 | issue | eclipse-tractusx/bpn-did-resolution-service | - | [issue-bdrs-bpn-format.md](issue-bdrs-bpn-format.md) | reproduced 2 Dec 2026 |
 
 Order: 2, 1, 6–8, 3–5.
