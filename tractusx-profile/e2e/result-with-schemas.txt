@@ -1,0 +1,153 @@
+## CatalogTest 8 tests 0 failed 0 errors 0 skipped 28.569 s
+   ok   2.526 Verify that the consumer receives only the offers he is permitted to (using the legacy CX policy) 
+   ok   0.901 Verify that the consumer receives only the offers he is permitted to (using the legacy BPN validation) 
+   ok   0.442 Consumer gets catalog from the provider. No constraints. 
+   ok   22.587 Catalog with 1000 offers 
+   ok   0.397 Verify that the consumer receives only the offers he is permitted to (using BPN group validation) 
+   ok   0.503 Verify that the consumer receives only the offers he is permitted to (using the new BPN validation) 
+   ok   0.458 Multiple ContractDefinitions exist for one Asset 
+   ok   0.554 Verify that the consumer receives only the offers he is permitted to (using the legacy BPN validation) 
+## PolicyDefinitionEndToEndTest 78 tests 39 failed 0 errors 0 skipped 23.742 s
+   FAIL 0.537 "MembershipCredential" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.411 "MembershipCredential" 
+   FAIL 0.325 "DataExchangeGovernance use case" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.311 "DataExchangeGovernance use case" 
+   FAIL 0.28 "Affiliates Region" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.526 "Affiliates Region" 
+   FAIL 0.351 "Affiliates Region (IS_ANY_OF, one element)" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.242 "Affiliates Region (IS_ANY_OF, one element)" 
+   FAIL 0.248 "Affiliates BPNL" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.24 "Affiliates BPNL" 
+   FAIL 0.205 "Data Frequency" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.252 "Data Frequency" 
+   FAIL 0.285 "Data Usage End Date" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.24 "Data Usage End Date" 
+   FAIL 0.308 "Data Usage End Date Definition" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.34 "Data Usage End Date Definition" 
+   FAIL 0.347 "Data Usage End Duration Days" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.39 "Data Usage End Duration Days" 
+   FAIL 0.425 "Jurisdiction Location" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.358 "Jurisdiction Location" 
+   FAIL 0.304 "Jurisdiction Location Reference" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.325 "Jurisdiction Location Reference" 
+   FAIL 0.43 "Liability" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.391 "Liability" 
+   FAIL 0.344 "Liability" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.361 "Liability" 
+   FAIL 0.393 "Precedence" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.348 "Precedence" 
+   FAIL 0.244 "Usage Purpose" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.244 "Usage Purpose" 
+   FAIL 0.249 "Version Changes" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.243 "Version Changes" 
+   FAIL 0.257 "Warranty" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.253 "Warranty" 
+   FAIL 0.239 "Warranty Definition" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.256 "Warranty Definition" 
+   FAIL 0.236 "Warranty Duration Months" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.28 "Warranty Duration Months" 
+   FAIL 0.268 "Exclusive Usage" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.316 "Exclusive Usage" 
+   FAIL 0.253 "Contract reference" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.243 "Contract reference" 
+   FAIL 0.248 "ContractTermination" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.279 "ContractTermination" 
+   FAIL 0.252 "Confidential Information Measures" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.256 "Confidential Information Measures" 
+   FAIL 0.241 "Confidential Information Sharing" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.282 "Confidential Information Sharing" 
+   FAIL 0.247 "Business Partner Group" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.259 "Business Partner Group" 
+   FAIL 0.258 "Business Partner Number" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.323 "Business Partner Number" 
+   FAIL 0.274 "Empty Policy" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.317 "Empty Policy" 
+   FAIL 0.248 "Access policy with empty permission" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.268 "Access policy with empty permission" 
+   FAIL 0.282 "Enforce data usage end date 1 day in the future" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.303 "Enforce data usage end date 1 day in the future" 
+   FAIL 0.379 "Enforce data usage end date 1 second in the future" 
+        org.opentest4j.AssertionFailedError: expected: 200 but was: 404
+   ok   0.312 "Enforce data usage end date 1 second in the future" 
+   FAIL 0.252 "Usage policy with empty permission" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   ok   0.705 "Usage policy with empty permission" 
+   FAIL 0.293 "Policy with different actions types" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   ok   0.254 "Policy with different actions types" 
+   FAIL 0.247 "Policy with unknown actions types" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   ok   0.271 "Policy with unknown actions types" 
+   FAIL 0.25 "Access Policy with prohibition rule" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   ok   0.277 "Access Policy with prohibition rule" 
+   FAIL 0.275 "Access policy permission with not allowed constraints" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   ok   0.264 "Access policy permission with not allowed constraints" 
+   FAIL 0.247 "Usage policy permission with not allowed constraints" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   ok   0.255 "Usage policy permission with not allowed constraints" 
+   FAIL 0.238 "Usage policy prohibition with not allowed constraints" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   ok   0.261 "Usage policy prohibition with not allowed constraints" 
+   FAIL 0.254 "Usage policy obligation with not allowed constraints" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   ok   0.312 "Usage policy obligation with not allowed constraints" 
+   FAIL 0.277 "Policy with mutually exclusive constraints" 
+        org.opentest4j.AssertionFailedError: expected: 400 but was: 404
+   ok   0.258 "Policy with mutually exclusive constraints" 
+   > 39 x PROFILE POST /v3/policydefinitions -> 404 <html>
+   > 1 x PROFILE POST /v5/participants/e2e-provider-b/policydefinitions -> 400 [{"invalidValue":null,"message":"must be the constant value 'access'","path":"/policy/permission/0/action","type":"ValidationFailure"},{"invalidValue":null,"message":"required property 'constraint' not found","path":"/policy/permission/0","type":"ValidationFailure"}]
+   > 1 x PROFILE POST /v5/participants/e2e-provider-b/policydefinitions -> 400 [{"invalidValue":null,"message":"must be the constant value 'access'","path":"/policy/permission/1/action","type":"ValidationFailure"},{"invalidValue":null,"message":"must be valid to one and only one schema, but 0 are valid","path":"/policy/permission/1/constraint/0","type":"ValidationFailure"},{"invalidValue":null,"message":"must be valid to one 
+   > 1 x PROFILE POST /v5/participants/e2e-provider-b/policydefinitions -> 400 [{"invalidValue":null,"message":"must be the constant value 'access'","path":"/policy/permission/0/action","type":"ValidationFailure"},{"invalidValue":null,"message":"must be the constant value 'use'","path":"/policy/permission/0/action","type":"ValidationFailure"}]
+   > 1 x PROFILE POST /v5/participants/e2e-provider-b/policydefinitions -> 400 [{"invalidValue":null,"message":"must have at most 0 items but found 1","path":"/policy/prohibition","type":"ValidationFailure"},{"invalidValue":null,"message":"must be the constant value 'use'","path":"/policy/prohibition/0/action","type":"ValidationFailure"},{"invalidValue":null,"message":"must be valid to one and only one schema, but 0 are valid
+   > 1 x PROFILE POST /v5/participants/e2e-provider-b/policydefinitions -> 400 [{"invalidValue":null,"message":"must be valid to one and only one schema, but 0 are valid","path":"/policy/permission/0/constraint/0","type":"ValidationFailure"},{"invalidValue":null,"message":"must be valid to one and only one schema, but 0 are valid","path":"/policy/permission/0/constraint/0/and/0","type":"ValidationFailure"},{"invalidValue":nul
+   > 2 x PROFILE POST /v5/participants/e2e-provider-b/policydefinitions -> 400 [{"invalidValue":null,"message":"must be the constant value 'access'","path":"/policy/permission/0/action","type":"ValidationFailure"},{"invalidValue":null,"message":"must be valid to one and only one schema, but 0 are valid","path":"/policy/permission/0/constraint/0","type":"ValidationFailure"},{"invalidValue":null,"message":"must be valid to one 
+   > 1 x PROFILE POST /v5/participants/e2e-provider-b/policydefinitions -> 400 [{"invalidValue":null,"message":"must have at most 0 items but found 1","path":"/policy/prohibition","type":"ValidationFailure"},{"invalidValue":null,"message":"must be valid to one and only one schema, but 0 are valid","path":"/policy/prohibition/0/constraint/0","type":"ValidationFailure"},{"invalidValue":null,"message":"must be valid to one and o
+   > 1 x PROFILE POST /v5/participants/e2e-provider-b/policydefinitions -> 400 [{"invalidValue":null,"message":"must have at most 0 items but found 1","path":"/policy/obligation","type":"ValidationFailure"},{"invalidValue":null,"message":"required property 'rightOperand' not found","path":"/policy/obligation/0/constraint/0","type":"ValidationFailure"},{"invalidValue":null,"message":"required property 'operator' not found","pa
+## ContractDefinitionPoliciesValidatorsTest 5 tests 3 failed 0 errors 0 skipped 2.258 s
+   ok   1.147 shouldPass_whenUpdatingReferencedPolicyWithoutChangingItsType() 
+   ok   0.254 shouldPass_whenContractDefinitionHasCorrectPolicies() 
+   FAIL 0.192 shouldFail_whenContractPolicyDefinedAsAccessPolicy() 
+        java.lang.AssertionError: 1 expectation failed. Expected status code <400> but was <200>. 
+   FAIL 0.229 shouldFail_whenUpdatingPolicyThatIsReferencedByContractDefinition() 
+        java.lang.AssertionError: 1 expectation failed. Expected status code <400> but was <204>. 
+   FAIL 0.264 shouldFail_whenAccessPolicyDefinedAsContractPolicy() 
+        java.lang.AssertionError: 1 expectation failed. Expected status code <400> but was <200>. 
+## EmptyAssetSelectorValidatorTest 3 tests 2 failed 0 errors 0 skipped 0.855 s
+   FAIL 0.472 Provider gets 400 when empty asset selector is used 
+        java.lang.AssertionError: 1 expectation failed. JSON path message doesn't match. Expected: iterable containing ["array 'https://w3id.org/edc/v0.0.1/ns/assetsSelector' should at least contains '1' elements"] Actual: <[must have at least 1 items but found 0]> 
+   ok   0.204 Provider gets 200 when asset selector has a valid criterion 
+   FAIL 0.16 Provider gets 400 when no asset selector is used 
+        java.lang.AssertionError: 1 expectation failed. JSON path message doesn't match. Expected: iterable containing ["mandatory array 'https://w3id.org/edc/v0.0.1/ns/assetsSelector' is missing"] Actual: <[required property 'assetsSelector' not found]> 
+   > 1 x PROFILE POST /v5/participants/e2e-provider-c/contractdefinitions -> 400 [{"invalidValue":null,"message":"must have at least 1 items but found 0","path":"/assetsSelector","type":"ValidationFailure"}]
+   > 1 x PROFILE POST /v5/participants/e2e-provider-c/contractdefinitions -> 400 [{"invalidValue":null,"message":"required property 'assetsSelector' not found","path":"","type":"ValidationFailure"}]

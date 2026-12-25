@@ -61,7 +61,7 @@ contributions of their own. Everything goes upstream as a **Sopra Steria contrib
   thin image: the upstream BOM plus these extensions ([the approach](#the-approach-the-tractus-x-profile)). My
   Tractus-X EDC fork stays the test reference and the source of findings.
 - **Prerequisite: the data plane.** Without a Tractus-X data plane on EDC 1.0 there is no switch (item 29).
-- **Acceptance: the end-to-end tests of Tractus-X EDC** pass on the profile (item 28). First run 24 Dec: 41 of 58 control plane tests, [results](tractusx-profile/e2e/RESULTS.md).
+- **Acceptance: the end-to-end tests of Tractus-X EDC** pass on the profile (item 28). State 25 Dec: 50 of 58 control plane tests, [results](tractusx-profile/e2e/RESULTS.md).
 - Two issues on the upstream image, opened 9 Dec:
   [eclipse-cfm/platform-images#26](https://github.com/eclipse-cfm/platform-images/issues/26) (health check) and
   [#27](https://github.com/eclipse-cfm/platform-images/issues/27) (DSP settings for the virtual control plane).
@@ -189,7 +189,7 @@ against the forks and upstream.
 | # | Kind | Upstream | Branch in my fork or draft | Commits as | State, 20 Dec |
 |---|---|---|---|---|---|
 | 1 | PR | [tractusx-testlab#145](https://github.com/eclipse-tractusx/tractusx-testlab/pull/145) | `contrib/cx0126-part-type-cases`, 2 commits (changelog and AI note added 21 Dec) | Sopra Steria | opened 21 Dec: AI disclosed, IP review requested, licence of the example folder asked; 4 / 4 cases on EDC 1.0.0 |
-| 3, 4, 5 | 3 PRs | industry-core-hub | `fix/dtr-empty-supplemental-semantic-ids`, `feat/connector-require-https`, `chore/backend-dependency-findings`, 1 commit each | Sopra Steria | 2 commits behind `main`: rebase before opening |
+| 3, 4, 5 | 3 PRs | industry-core-hub | `fix/dtr-empty-supplemental-semantic-ids`, `feat/connector-require-https`, `chore/backend-dependency-findings`, 1 commit each | Sopra Steria | 25 Dec: rebased on `main` (`5e59a98b`) as local branches `contrib/dtr-empty-supplemental-semantic-ids`, `contrib/connector-require-https`, `contrib/backend-dependency-findings`; backend tests pass on each (638, 640, 637; 15 skipped, they need an S3 server). To do: push, open the PRs |
 | 6, 7 | 2 issues | IdentityHub | drafts in [contrib/](contrib/README.md) | - | reproduced on 1.0.0-RC8: reproduce on 1.0.0 first |
 | 8 | issue | bpn-did-resolution-service | draft in [contrib/](contrib/README.md) | - | ready |
 | 27 | issue | [tractusx-testlab#144](https://github.com/eclipse-tractusx/tractusx-testlab/issues/144), with the open Connector question inside | - | - | opened 21 Dec |
@@ -199,7 +199,7 @@ against the forks and upstream.
 | # | Kind | Upstream | Source | Commits as | Before it can go |
 |---|---|---|---|---|---|
 | 23 | discussion [#3217](https://github.com/eclipse-tractusx/tractusx-edc/discussions/3217), then PRs: the Tractus-X profile | tractusx-edc | [tractusx-profile/](tractusx-profile/) in this repository | private address | agree in the connector weekly; items 28 and 29; the profile files get Sopra Steria headers when they move upstream |
-| 28 | test results, then PRs where the tests need a change | tractusx-edc `edc-tests` | first run 24 Dec: 41 of 58 control plane tests pass | - | nothing for the checks at creation time; the transfer and EDR tests wait for the data plane (item 29) |
+| 28 | test results, then PRs where the tests need a change | tractusx-edc `edc-tests` | 25 Dec: 50 of 58 control plane tests pass, by configuration alone | - | a decision on the check of the policy kind in contract definitions (an extension today); the transfer and EDR tests wait for the data plane (item 29) |
 | 29 | the Tractus-X data plane on EDC 1.0 | tractusx-edc ([#2841](https://github.com/eclipse-tractusx/tractusx-edc/issues/2841), [#2863](https://github.com/eclipse-tractusx/tractusx-edc/issues/2863)) | none for the Tractus-X data plane | - | who does it, and in which steps |
 | 17 | issue, then PR | tractusx-sdk | `sopra-steria/feat/edc-1.0-management-api-v4` (6 commits, on `main`), `sopra-steria/feat/edc-1.0-neptune-0.8.x` (7 commits, on `release/0.8.x`); local, not pushed | Sopra Steria (re-authored 20 Dec, headers added; tests 1078 and 888 passed) | the decision on wave 2 |
 | 18 | PR | tractusx-testlab | `sopra-steria/feat/edc-1.0-management-api-v4` (3 commits on `main`, without the CX-0126 commit of item 1); local, not pushed | Sopra Steria (re-authored 20 Dec, headers and the AI note `AGENTS.md` asks for; unit tests 3143 passed) | after 17 |
@@ -417,7 +417,7 @@ profile, with the Tractus-X data plane on EDC 1.0.
   these tests.
 - A test that can't pass because EDC 1.0 dropped the feature (e.g. DSP 0.8, Management API v3) is adapted or removed only
   with the maintainers' agreement, and listed with the reason.
-- **State, 24 Dec: not met.** In the first run, 41 of 58 control plane tests pass ([results](tractusx-profile/e2e/RESULTS.md), item 28), and
+- **State, 25 Dec: not met.** 50 of 58 control plane tests pass ([results](tractusx-profile/e2e/RESULTS.md), item 28), and
   the data plane is missing (item 29).
 
 ### The approach: the Tractus-X profile
@@ -450,7 +450,7 @@ Risa).
 | 24 | The token interceptor tells DSP 0.8 by the message, not by `/2025-1` in the URL, so any profile name works | tractusx-edc | ma3u/tractusx-edc `edc-1.0` (`63d0b64a`), on upstream `main` as `fix/token-interceptor-profile-name` | PR [#3198](https://github.com/eclipse-tractusx/tractusx-edc/pull/3198), closed | superseded by [#3210](https://github.com/eclipse-tractusx/tractusx-edc/pull/3210) and the DSP 0.8 removal ([#2840](https://github.com/eclipse-tractusx/tractusx-edc/issues/2840)); keep only in the fork |
 | 25 | The thin Tractus-X image, built from the upstream BOM with what stays code: presentation cache, connector discovery, DID self-registration | tractusx-edc | not built yet | after 23 | the route the EDC core team named (#6341) |
 | 26 | `/v5/celexpressions/test` accepts any right operand, not only a string ([#6346](https://github.com/eclipse-edc/Connector/issues/6346)) | upstream Eclipse EDC: Connector | - | - | fixed upstream in 1.0.0; `seed.py test` sends lists as lists |
-| 28 | The end-to-end tests of Tractus-X EDC (`edc-tests/e2e`) against the profile: the acceptance criterion | tractusx-edc | - | results first, then PRs | first run 24 Dec, 41 of 58 control plane tests pass; next: the checks when policies and contract definitions are created |
+| 28 | The end-to-end tests of Tractus-X EDC (`edc-tests/e2e`) against the profile: the acceptance criterion | tractusx-edc | - | results first, then PRs | 25 Dec: 50 of 58 control plane tests pass (29 in the first run); the policy rules of Tractus-X EDC run as JSON schemas in the profile. Left: 3 tests need code (policy kind in contract definitions), 3 pass with settings not in the profile yet, 2 compare error texts |
 | 29 | The Tractus-X data plane on EDC 1.0: take over the code (#2841), then DPS as a controller layer (#2863). The prerequisite for the switch | tractusx-edc | none; experience from the Azure data plane in this stack | to agree | not started; who does it is open |
 
 Follow-ups in the profile once upstream lands its part:

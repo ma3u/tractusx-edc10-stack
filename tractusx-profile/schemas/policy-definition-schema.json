@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "title": "Catena-X policy in a PolicyDefinition",
+  "$comment": "Binds the Catena-X policy schema of Tractus-X EDC (cx-policy/) to the policy of a PolicyDefinition. Used in profile.env.",
+  "type": "object",
+  "properties": {
+    "policy": {
+      "$ref": "https://w3id.org/catenax/2025/9/policy/schema/policy-schema.json"
+    }
+  },
+  "required": [
+    "policy"
+  ]
+}

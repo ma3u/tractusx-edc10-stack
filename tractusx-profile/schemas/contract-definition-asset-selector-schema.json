@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "title": "ContractDefinition with a non-empty assetsSelector",
+  "$comment": "Optional, as in Tractus-X EDC (tx.edc.validator.contractdefinitions.block-empty-asset-selector, default false). See profile.env.",
+  "type": "object",
+  "properties": {
+    "assetsSelector": {
+      "type": "array",
+      "minItems": 1
+    }
+  },
+  "required": [
+    "assetsSelector"
+  ]
+}

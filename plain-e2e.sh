@@ -72,25 +72,43 @@ if echo "$out" | grep -q '✗'; then ko "$summary"; echo "$out" | grep '✗'; el
 
 # the Catena-X action "access" is bound (edc.policy.cel.expressions.<alias>.actions), with every term Tractus-X EDC allows
 # in an access policy and without a constraint; an action nobody bound is still refused
-CX=https://w3id.org/catenax/2025/9/policy/
-policy_code() { # action constraint -> HTTP code of creating the policy; a created policy is deleted again
-  local t id=gate-access-$$ code
+POLICY_CTX='"@context":["https://w3id.org/edc/connector/management/v2","https://w3id.org/catenax/2025/9/policy/context.jsonld"]'
+policy_code() { # rules of the policy -> HTTP code (and error type) of creating it; a created policy is deleted again
+  local t id=gate-policy-$$ out code
   t=$(python3 tools/mgmt-token.py token)
-  code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$PLAIN_MGMT/v5/participants/plain/policydefinitions" -H "authorization: Bearer $t" -H 'content-type: application/json' \
-    -d "{$MGMT_CTX,\"@type\":\"PolicyDefinition\",\"@id\":\"$id\",\"policy\":{\"@type\":\"Set\",\"permission\":[{\"action\":\"$1\"$2}]}}")
-  [ "$code" = 200 ] && curl -s -o /dev/null -X DELETE "$PLAIN_MGMT/v5/participants/plain/policydefinitions/$id" -H "authorization: Bearer $t"
-  echo "$code"
+  out=$(curl -s -w '\n%{http_code}' -X POST "$PLAIN_MGMT/v5/participants/plain/policydefinitions" -H "authorization: Bearer $t" -H 'content-type: application/json' \
+    -d "{$POLICY_CTX,\"@type\":\"PolicyDefinition\",\"@id\":\"$id\",\"policy\":{\"@type\":\"Set\",\"@id\":\"$id-policy\",$1}}")
+  code=${out##*$'\n'}
+  if [ "$code" = 200 ]; then
+    curl -s -o /dev/null -X DELETE "$PLAIN_MGMT/v5/participants/plain/policydefinitions/$id" -H "authorization: Bearer $t"; echo 200
+  else
+    echo "$code $(echo "$out" | grep -o '"type":"[A-Za-z]*"' | head -1 | cut -d'"' -f4)"
+  fi
 }
-term() { printf ',"constraint":[{"leftOperand":"%s%s","operator":"%s","rightOperand":%s}]' "$CX" "$1" "$2" "$3"; }
+rule() { printf '"%s":[{"action":"%s"%s}]' "$1" "$2" "${3:+,\"constraint\":[$3]}"; }
+term() { printf '{"leftOperand":"%s","operator":"%s","rightOperand":%s}' "$1" "$2" "$3"; }
+member=$(term Membership eq '"active"')
 bad=""
-code=$(policy_code "${CX}access" ""); [ "$code" = 200 ] || bad="$bad no-constraint:$code"
-code=$(policy_code "${CX}access" "$(term Membership eq '"active"')"); [ "$code" = 200 ] || bad="$bad Membership:$code"
-code=$(policy_code "${CX}access" "$(term FrameworkAgreement eq '"DataExchangeGovernance:1.0"')"); [ "$code" = 200 ] || bad="$bad FrameworkAgreement:$code"
-code=$(policy_code "${CX}access" "$(term BusinessPartnerNumber isAnyOf '["BPNL000000000002"]')"); [ "$code" = 200 ] || bad="$bad BusinessPartnerNumber:$code"
-code=$(policy_code "${CX}access" "$(term BusinessPartnerGroup isAnyOf '["tier1"]')"); [ "$code" = 200 ] || bad="$bad BusinessPartnerGroup:$code"
+accept() { local c; c=$(policy_code "$2"); [ "$c" = 200 ] || bad="$bad $1:$c"; }
+refuse() { local c; c=$(policy_code "$2"); [ "$c" = "400 ValidationFailure" ] || bad="$bad $1:$c"; }
+accept no-constraint "$(rule permission access)"
+accept Membership "$(rule permission access "$member")"
+accept FrameworkAgreement "$(rule permission access "$(term FrameworkAgreement eq '"DataExchangeGovernance:1.0"')")"
+accept BusinessPartnerNumber "$(rule permission access "$(term BusinessPartnerNumber isAnyOf '["BPNL000000000002"]')")"
+accept BusinessPartnerGroup "$(rule permission access "$(term BusinessPartnerGroup isAnyOf '["tier1"]')")"
 [ -z "$bad" ] && ok "access policies with the Catena-X action access are accepted" || ko "access policies refused:$bad"
-code=$(policy_code "${CX}not-an-action" "$(term Membership eq '"active"')")
-[ "$code" = 400 ] && ok "a policy with an unknown action is refused (400)" || ko "policy with an unknown action: HTTP $code"
+# the policy rules of Tractus-X EDC (JSON schemas, tractusx-profile/schemas)
+bad=""
+refuse unknown-action "$(rule permission not-an-action "$member")"
+refuse access-with-prohibition "$(rule permission access "$member"),$(rule prohibition use "$(term UsageRestriction isAllOf '["cx.manipulation.forbidden:1"]')")"
+refuse usage-term-in-access-policy "$(rule permission access "$(term UsagePurpose isAnyOf '["cx.core.industrycore:1"]')")"
+refuse usage-without-constraint "$(rule permission use)"
+end_date=$(term DataUsageEndDate eq '"2099-12-31T23:59:59Z"')
+end_days=$(term DataUsageEndDurationDays eq '"10"')
+two_ends='{"and":['$end_date','$end_days']}'
+refuse two-usage-ends "$(rule permission use "$two_ends")"
+refuse full-iri "$(rule permission access "$(term https://w3id.org/catenax/2025/9/policy/Membership eq '"active"')")"
+[ -z "$bad" ] && ok "policies against the Catena-X rules are refused (6 cases, ValidationFailure)" || ko "not refused as expected:$bad"
 
 step "2. catalog of plain: BPN list and partner group decide what is offered"
 got=$(catalog $CONSUMER)

@@ -38,7 +38,8 @@ PROFILE=tractusx   # edc.dataspace.profiles.tractusx.name in tractusx-profile/pr
 DSP="http://plain:8082/api/dsp/$CTX/$PROFILE"
 export MGMT_URL=http://localhost:49181/api/mgmt
 MGMT_CTX='"@context":["https://w3id.org/edc/connector/management/v2"]'
-CX=https://w3id.org/catenax/2025/9/policy/
+# the JSON schemas of the profile (as Tractus-X EDC) want the short Catena-X terms, no full IRIs, and an @id on the policy
+POLICY_CTX='"@context":["https://w3id.org/edc/connector/management/v2","https://w3id.org/catenax/2025/9/policy/context.jsonld"]'
 
 log() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok() { printf '  \033[32m✓\033[0m %s\n' "$*"; }
@@ -178,22 +179,22 @@ seed() {
   # offer 1: Membership and a BPN list (two entries: the list form, not the compacted string)
   upsert $p/assets plain-asset-1 "{$MGMT_CTX,\"@type\":\"Asset\",\"@id\":\"plain-asset-1\",\"properties\":{\"description\":\"plain: Membership and BPN list\"},
     \"dataAddress\":{\"@type\":\"DataAddress\",\"type\":\"HttpData\",\"baseUrl\":\"http://backend:8080/plain\"}}"
-  upsert $p/policydefinitions cx-access-bpn "{$MGMT_CTX,\"@type\":\"PolicyDefinition\",\"@id\":\"cx-access-bpn\",\"policy\":{\"@type\":\"Set\",\"permission\":[{\"action\":\"${CX}access\",
-    \"constraint\":[{\"@type\":\"LogicalConstraint\",\"and\":[{\"leftOperand\":\"${CX}Membership\",\"operator\":\"eq\",\"rightOperand\":\"active\"},
-    {\"leftOperand\":\"${CX}BusinessPartnerNumber\",\"operator\":\"isAnyOf\",\"rightOperand\":[\"BPNL000000000001\",\"BPNL000000000002\"]}]}]}]}}"
+  upsert $p/policydefinitions cx-access-bpn "{$POLICY_CTX,\"@type\":\"PolicyDefinition\",\"@id\":\"cx-access-bpn\",\"policy\":{\"@type\":\"Set\",\"@id\":\"cx-access-bpn-policy\",\"permission\":[{\"action\":\"access\",
+    \"constraint\":[{\"@type\":\"LogicalConstraint\",\"and\":[{\"leftOperand\":\"Membership\",\"operator\":\"eq\",\"rightOperand\":\"active\"},
+    {\"leftOperand\":\"BusinessPartnerNumber\",\"operator\":\"isAnyOf\",\"rightOperand\":[\"BPNL000000000001\",\"BPNL000000000002\"]}]}]}]}}"
   # offer 2: partner group tier1
   upsert $p/assets plain-asset-tier1 "{$MGMT_CTX,\"@type\":\"Asset\",\"@id\":\"plain-asset-tier1\",\"properties\":{\"description\":\"plain: partner group tier1\"},
     \"dataAddress\":{\"@type\":\"DataAddress\",\"type\":\"HttpData\",\"baseUrl\":\"http://backend:8080/plain/tier1\"}}"
-  upsert $p/policydefinitions cx-access-tier1 "{$MGMT_CTX,\"@type\":\"PolicyDefinition\",\"@id\":\"cx-access-tier1\",\"policy\":{\"@type\":\"Set\",\"permission\":[{\"action\":\"${CX}access\",
-    \"constraint\":[{\"@type\":\"LogicalConstraint\",\"and\":[{\"leftOperand\":\"${CX}Membership\",\"operator\":\"eq\",\"rightOperand\":\"active\"},
-    {\"leftOperand\":\"${CX}BusinessPartnerGroup\",\"operator\":\"isAnyOf\",\"rightOperand\":[\"tier1\"]}]}]}]}}"
+  upsert $p/policydefinitions cx-access-tier1 "{$POLICY_CTX,\"@type\":\"PolicyDefinition\",\"@id\":\"cx-access-tier1\",\"policy\":{\"@type\":\"Set\",\"@id\":\"cx-access-tier1-policy\",\"permission\":[{\"action\":\"access\",
+    \"constraint\":[{\"@type\":\"LogicalConstraint\",\"and\":[{\"leftOperand\":\"Membership\",\"operator\":\"eq\",\"rightOperand\":\"active\"},
+    {\"leftOperand\":\"BusinessPartnerGroup\",\"operator\":\"isAnyOf\",\"rightOperand\":[\"tier1\"]}]}]}]}}"
   # usage policy of both: Catena-X framework agreement, purpose, usage end, contract terms
-  upsert $p/policydefinitions cx-usage "{$MGMT_CTX,\"@type\":\"PolicyDefinition\",\"@id\":\"cx-usage\",\"policy\":{\"@type\":\"Set\",\"permission\":[{\"action\":\"use\",
+  upsert $p/policydefinitions cx-usage "{$POLICY_CTX,\"@type\":\"PolicyDefinition\",\"@id\":\"cx-usage\",\"policy\":{\"@type\":\"Set\",\"@id\":\"cx-usage-policy\",\"permission\":[{\"action\":\"use\",
     \"constraint\":[{\"@type\":\"LogicalConstraint\",\"and\":[
-      {\"leftOperand\":\"${CX}FrameworkAgreement\",\"operator\":\"eq\",\"rightOperand\":\"DataExchangeGovernance:1.0\"},
-      {\"leftOperand\":\"${CX}UsagePurpose\",\"operator\":\"isAnyOf\",\"rightOperand\":[\"cx.core.industrycore:1\"]},
-      {\"leftOperand\":\"${CX}ContractReference\",\"operator\":\"isAllOf\",\"rightOperand\":[\"x12345\"]},
-      {\"leftOperand\":\"${CX}DataUsageEndDate\",\"operator\":\"eq\",\"rightOperand\":\"2099-12-31T23:59:59Z\"}]}]}]}}"
+      {\"leftOperand\":\"FrameworkAgreement\",\"operator\":\"eq\",\"rightOperand\":\"DataExchangeGovernance:1.0\"},
+      {\"leftOperand\":\"UsagePurpose\",\"operator\":\"isAnyOf\",\"rightOperand\":[\"cx.core.industrycore:1\"]},
+      {\"leftOperand\":\"ContractReference\",\"operator\":\"isAllOf\",\"rightOperand\":[\"x12345\"]},
+      {\"leftOperand\":\"DataUsageEndDate\",\"operator\":\"eq\",\"rightOperand\":\"2099-12-31T23:59:59Z\"}]}]}]}}"
   upsert $p/contractdefinitions cx-def-bpn "{$MGMT_CTX,\"@type\":\"ContractDefinition\",\"@id\":\"cx-def-bpn\",\"accessPolicyId\":\"cx-access-bpn\",\"contractPolicyId\":\"cx-usage\",
     \"assetsSelector\":[{\"@type\":\"Criterion\",\"operandLeft\":\"https://w3id.org/edc/v0.0.1/ns/id\",\"operator\":\"=\",\"operandRight\":\"plain-asset-1\"}]}"
   upsert $p/contractdefinitions cx-def-tier1 "{$MGMT_CTX,\"@type\":\"ContractDefinition\",\"@id\":\"cx-def-tier1\",\"accessPolicyId\":\"cx-access-tier1\",\"contractPolicyId\":\"cx-usage\",

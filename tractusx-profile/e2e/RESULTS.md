@@ -1,15 +1,20 @@
 # Tractus-X EDC end-to-end tests against the profile
 
-First run, 24 December 2026. Tests: `eclipse-tractusx/tractusx-edc`, `main` at `53862d1c` (based on EDC 0.18.2). Target: the
+First run 24 December 2026, last run 25 December 2026. Tests: `eclipse-tractusx/tractusx-edc`, `main` at `53862d1c` (based on EDC 0.18.2). Target: the
 Tractus-X profile on the unmodified upstream image `ghcr.io/eclipse-edc/controlplane:1.0.0`, with PostgreSQL, Vault,
 IdentityHub and real DCP credentials.
 
-**Update, 24 December, later:** change 1 below (`access`) is now in the profile. With it, **41 of 58** pass: the "with
-configuration changes" column, except the policy monitor and legacy tests (3), which need changes 2 and 3. Catalog, policy
-and contract definition tests were run again (`result-with-access.txt`); the monitor and legacy tests were not.
+**State, 25 December: 50 of the 58 control plane tests that can be judged pass with the profile. The acceptance criterion
+is not met yet.** No code was added to the image. The first run, on 24 December, had 29.
 
-**The acceptance criterion is not met yet.** Of the 58 control plane tests that can be judged, 29 pass with the profile
-as committed, and 44 pass with the configuration changes below. No code was added to the image.
+| Step | Tests passed |
+|---|---|
+| First run, 24 December | 29 |
+| Catena-X action `access` bound (change 1 below) | 41 |
+| Policy rules of Tractus-X EDC as JSON schemas (change 4 below), 25 December | **50** |
+| With changes 2 and 3 as well, which are not in the profile | 53 (sum of separate runs) |
+
+The first run in detail, and the same run with changes 1 to 3:
 
 | Suite | Tests | As committed | With configuration changes |
 |---|---|---|---|
@@ -40,17 +45,21 @@ from a run that already had change 1, which does not affect them, and with a sho
    these expressions the API accepts new policies with the two terms (HTTP 200), although nobody can fulfil them.
 3. **The policy monitor runs once per hour by default.** The tests set `edc.policy.monitor.period=PT5S`. With the same
    setting, expired policies end the transfer. Which interval suits production has to be decided.
+4. **The Catena-X policy rules were not checked when a policy is created.** Tractus-X EDC has these rules as JSON schemas,
+   and EDC 1.0.0 loads additional schemas by configuration (`edc.mgmt.api.schema.<group>.*`). In the profile since
+   25 December, with the schemas unchanged ([schemas/](../schemas/README.md)). All 9 tests with invalid policies pass, and
+   the 30 valid policies are still accepted. As with Management API v4 of Tractus-X EDC, a policy needs the short
+   Catena-X terms and an `@id`.
 
-## Still failing: 14 tests
+## Still failing: 8 tests
 
-- **Invalid policies, 9 tests.** Four are accepted, although Tractus-X EDC rejects them: a usage policy with an empty
-  permission, different actions in one policy, an access policy with a prohibition, and mutually exclusive constraints.
-  Five are rejected, but with the error type `InvalidRequest` instead of `ValidationFailure`.
-- **Contract definitions, 5 tests.** The image does not check that the access policy has the action `access` and the
-  contract policy the action `use`, does not forbid changing the action of a policy in use, and does not block a
-  missing or empty asset selector. In Tractus-X EDC these are extensions.
-- To examine next: EDC 1.0.0 can register JSON schemas at runtime, and Tractus-X EDC has its policy rules as JSON
-  schemas. That could cover part of this by configuration (not tested).
+- **Policy monitor and legacy policies, 3 tests:** they pass with changes 2 and 3 above, which are not in the profile.
+- **Kind of policy in a contract definition, 3 tests.** The image does not check that the access policy has the action
+  `access` and the contract policy the action `use`, and does not forbid changing the action of a policy in use. That needs
+  a look at other stored objects, which a JSON schema can't do. In Tractus-X EDC it is an extension.
+- **Missing or empty asset selector, 2 tests.** With the optional schema of the profile (off by default, as in Tractus-X
+  EDC) both requests are refused with HTTP 400. The tests still fail, because they compare the error text of the Tractus-X
+  validator.
 
 ## Needs a decision or the data plane
 
