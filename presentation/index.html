@@ -1820,7 +1820,7 @@
               </tr>
               <tr class="fragment">
                 <td>Tractus-X profile</td>
-                <td class="new" style="color: var(--ok)">45 / 45 · 12 / 12</td>
+                <td class="new" style="color: var(--ok)">45 / 45 · 14 / 14 (25 Dec)</td>
                 <td class="todo">The upstream EDC 1.0.0 image with the Tractus-X profile, beside the stack</td>
               </tr>
             </tbody>
@@ -2298,7 +2298,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             </div>
             <div class="card fragment" style="--c: var(--ok)">
               <span class="tag">RESULT</span>
-              <p><b>45 / 45</b> policy cases on the image's CEL engine. Gate <b>12 / 12</b>: policies as configured, catalog by BPN and partner group, negotiation, pull transfer, plain as consumer, restart.</p>
+              <p><b>45 / 45</b> policy cases on the image's CEL engine. Gate <b>14 / 14</b>: policies as configured and checked, catalog by BPN and partner group, negotiation, pull transfer, plain as consumer, restart.</p>
             </div>
           </div>
           <p class="foot">
@@ -2313,8 +2313,8 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
             <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/CONTRIBUTION-PLAN.md" target="_blank" rel="noopener">The contribution plan</a>
           </p>
           <aside class="notes">
-            [1:30] The EDC core team told me: no downstream distribution, upstream images and a profile.
-            I tried it the same day. On 9 December Enrico Risa confirmed the shape and opened a CEL loader
+            [1:30] The EDC core team recommends upstream images and a profile. What still needs code goes
+            into a thin Tractus-X image. I tried the profile the same day. On 9 December Enrico Risa confirmed the shape and opened a CEL loader
             issue; it is in EDC 1.0.0. Now the whole profile is configuration, and only partners stay a seed
             per participant. A plain upstream image talks to my Tractus-X connectors under Catena-X policies,
             both ways.
@@ -2377,20 +2377,20 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
 
         <!-- Tractus-X EDC on 1.0: contribution waves -->
         <section data-id-slide="tx-waves">
-          <p class="eyebrow">HOW I WOULD LIKE TO CONTRIBUTE · STATUS 24 DECEMBER 2026</p>
+          <p class="eyebrow">HOW I WOULD LIKE TO CONTRIBUTE · STATUS 25 DECEMBER 2026</p>
           <h2 class="h2">Small PRs, one topic each, in four waves</h2>
           <div class="timeline" style="grid-template-columns: repeat(4, 1fr)">
             <div class="tl fragment" style="--c: var(--ok)">
               <div class="d">WAVE 1 · NOW</div>
               <h3>Works on today's releases</h3>
               BDRS with VCDM 2.0, the TestLab CX-0126 cases, three ICHub fixes and its E2E test. Three issues: two upstream, one downstream.
-              <div class="gate">BDRS PR #560 and<br />TestLab PR #145 open</div>
+              <div class="gate">BDRS #560, TestLab #145,<br />ICHub #746–#748 open</div>
             </div>
             <div class="tl fragment" style="--c: var(--accent)">
               <div class="d">WAVE 2 · AFTER YOUR YES</div>
               <h3>The EDC 1.0 migration</h3>
               Agree first (discussion #3217). Then the Tractus-X EDC end-to-end tests on the profile, the data plane as the prerequisite, and the switch to the profile with a thin image.
-              <div class="gate">45/45 policies, own gate 12/12<br />E2E tests and data plane: open</div>
+              <div class="gate">45/45 policies, own gate 14/14<br />E2E tests and data plane: open</div>
             </div>
             <div class="tl fragment" style="--c: var(--amber)">
               <div class="d">WAVE 3 · ONCE WAVE 2 IS AGREED</div>
@@ -2422,7 +2422,7 @@ TOTAL      <span style="color: var(--ok)">✓ PASS</span>  12/12</pre>
         </section>
         <!-- Tractus-X EDC on 1.0: the roadmap (tools/roadmap-svg.py draws the picture) -->
         <section data-id-slide="tx-roadmap">
-          <p class="eyebrow">THE ROADMAP · PROPOSED, NOT YET AGREED · STATUS 24 DECEMBER 2026</p>
+          <p class="eyebrow">THE ROADMAP · PROPOSED, NOT YET AGREED · STATUS 25 DECEMBER 2026</p>
           <h2 class="h2">Four steps from EDC 1.0.0 to the switch</h2>
           <img src="img/migration-roadmap.svg" alt="Steps of the migration to Eclipse EDC 1.0.0 in Tractus-X, without dates. Done in December 2026: fork, stack and profile on EDC 1.0.0. Step 1: agree on the steps in the connector weekly. Step 2: run the Tractus-X EDC end-to-end tests on the profile. Step 3, the prerequisite: the data plane on EDC 1.0. Step 4: switch to the profile and the thin image, release when ready. Alongside: wave 1 now, wave 3 the SDK dialect after step 1, wave 4 the collections, and members upgrade partner by partner after step 4." style="display: block; width: 100%; max-height: 770px; object-fit: contain; margin-top: 14px; border-radius: 14px" />
           <p class="foot">

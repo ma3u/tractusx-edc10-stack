@@ -33,7 +33,7 @@ contributions of their own. Everything goes upstream as a **Sopra Steria contrib
   the profile has to pass the end-to-end tests of Tractus-X EDC; release dates matter less than agreeing on the steps.
   This page follows that since 24 Dec.
 
-**Status 24 Dec 2026.** The work sits in public forks and repos of `ma3u`. Upstream so far:
+**Status 25 Dec 2026.** The work sits in public forks and repos of `ma3u`. Upstream so far:
 
 - [bpn-did-resolution-service#560](https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560) (item 2)
   is open and waits for review. Since 18 Dec its commits carry the Sopra Steria address and headers, and all checks
@@ -443,8 +443,8 @@ Risa).
 - With the profile, most of the policy and DCP code of Tractus-X EDC becomes profile data. Which repository carries
   the profile is the maintainers' decision.
 - In this stack: participant `plain` on the upstream release image `ghcr.io/eclipse-edc/controlplane:1.0.0`, with
-  the profile named `tractusx` and the CEL expressions loaded from configuration: 45 / 45 policy cases, gate 12 / 12
-  (20 Dec). Source: [tractusx-profile/](tractusx-profile/README.md).
+  the profile named `tractusx` and the CEL expressions loaded from configuration: 45 / 45 policy cases, gate 14 / 14
+  (25 Dec). Source: [tractusx-profile/](tractusx-profile/README.md).
 
 | # | Piece | Upstream target | Source in my forks | Type | State |
 |---|---|---|---|---|---|

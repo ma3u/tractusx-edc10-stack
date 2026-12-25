@@ -48,7 +48,7 @@ text(30, 46, "The migration, step by step", 22, INK, 700, HEAD)
 BW, GAP, Y, BH = 288, 25, 70, 320
 STEPS = [
     (OK, "DONE · DEC 2026", ["EDC 1.0.0", "runs"],
-     ["Fork, stack and profile", "on Eclipse EDC 1.0.0", "Policies 45 / 45,", "own gate 12 / 12", "Discussion #3217 open"]),
+     ["Fork, stack and profile", "on Eclipse EDC 1.0.0", "Policies 45 / 45,", "own gate 14 / 14", "Discussion #3217 open"]),
     (ACCENT, "STEP 1 · AGREE", ["The steps and", "their order"],
      ["Connector weekly,", "from January 2027", "The thin image", "Who does the data plane", "The review effort"]),
     (ACCENT, "STEP 2 · TEST", ["Tractus-X EDC", "E2E tests"],
@@ -80,7 +80,7 @@ for i, (color, tag, title, lines) in enumerate(LANES):
     box(30 + i * (LW + GAP), 456, LW, 190, color, tag, title, lines)
 
 text(30, 690, "No target dates: the contributor circle agrees on the steps, and the release follows.", 18, BODY, 600)
-text(30, 722, "Proposed, not yet agreed with the maintainers. Status 24 Dec 2026.", 16, MUTED)
+text(30, 722, "Proposed, not yet agreed with the maintainers. Status 25 Dec 2026.", 16, MUTED)
 
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" '
        f'aria-label="Steps of the migration to Eclipse EDC 1.0.0 in Tractus-X: agree, test, data plane, switch">\n'

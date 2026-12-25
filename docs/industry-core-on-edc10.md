@@ -448,8 +448,9 @@ Not run again on RC9: the ICHub backend unit tests; their last results are in th
 
 ### Tractus-X profile on the upstream EDC image, 7 December 2026
 
-The EDC core team's direction: no downstream distribution, but upstream images and a *profile*, a set of configuration
-loaded into the runtime ([#1](https://github.com/ma3u/tractusx-edc10-stack/issues/1)). The Tractus-X profile carries
+The EDC core team recommends upstream images and a *profile*, a set of configuration loaded into the runtime
+([#1](https://github.com/ma3u/tractusx-edc10-stack/issues/1)). What still needs code goes into a
+[thin Tractus-X image](../tractusx-image/README.md), added on 25 December. The Tractus-X profile carries
 what Tractus-X EDC added for Catena-X. The stack runs it as a fourth participant, `plain` (BPNL000000000004): the upstream control plane image
 `ghcr.io/eclipse-cfm/platform-images/controlplane` (EDC 1.0.0-SNAPSHOT, pinned by digest; since 1.0.0 the release
 image `ghcr.io/eclipse-edc/controlplane:1.0.0`, see [EDC 1.0.0](#edc-100-20-december-2026)) with PostgreSQL and its

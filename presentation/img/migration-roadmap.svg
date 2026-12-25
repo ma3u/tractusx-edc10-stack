@@ -8,7 +8,7 @@
 <text x="46" y="192" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#b9c7d1">Fork, stack and profile</text>
 <text x="46" y="217" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#b9c7d1">on Eclipse EDC 1.0.0</text>
 <text x="46" y="242" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#b9c7d1">Policies 45 / 45,</text>
-<text x="46" y="267" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#b9c7d1">own gate 12 / 12</text>
+<text x="46" y="267" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#b9c7d1">own gate 14 / 14</text>
 <text x="46" y="292" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#b9c7d1">Discussion #3217 open</text>
 <rect x="343" y="70" width="288" height="320" rx="12" fill="#4fc3f7" fill-opacity="0.14" stroke="#4fc3f7" stroke-width="2"/>
 <text x="359" y="100" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#4fc3f7">STEP 1 · AGREE</text>
@@ -77,5 +77,5 @@
 <text x="1219" y="577" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#b9c7d1">for at least one release</text>
 <text x="1219" y="602" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#b9c7d1">after the first on EDC 1.0</text>
 <text x="30" y="690" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#b9c7d1">No target dates: the contributor circle agrees on the steps, and the release follows.</text>
-<text x="30" y="722" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#8399a8">Proposed, not yet agreed with the maintainers. Status 24 Dec 2026.</text>
+<text x="30" y="722" font-family="'DM Sans', Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#8399a8">Proposed, not yet agreed with the maintainers. Status 25 Dec 2026.</text>
 </svg>

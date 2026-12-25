@@ -194,12 +194,13 @@ The stack expects its sibling checkouts next to it (`../forks`, `../repos`, `../
   hardened, which brought the critical findings from 21 to 2 (both not exploitable in the registry).
 - **Industry Core Hub:** runs on the stack with the SDK dialect `neptune` carried onto ICHub's SDK line (0.8.5). What it
   took is in [INDUSTRY-CORE-PLAN.md](INDUSTRY-CORE-PLAN.md), Phase 5.
-- **Tractus-X profile instead of Tractus-X EDC:** the EDC core team's direction is upstream images plus a profile (a
-  set of configuration), no downstream distribution ([#1](https://github.com/ma3u/tractusx-edc10-stack/issues/1)). The
+- **Tractus-X profile instead of an own control plane:** the EDC core team recommends upstream images plus a profile (a
+  set of configuration, [#1](https://github.com/ma3u/tractusx-edc10-stack/issues/1)). What still needs code goes into a
+  [thin Tractus-X image](tractusx-image/README.md), the upstream image plus a few extensions. The
   participant `plain` runs that: the upstream control plane image with the Tractus-X profile
   ([tractusx-profile/](tractusx-profile/README.md)), that is the Catena-X dataspace settings as configuration and the
-  28 Catena-X left operands as CEL expressions. It passes 45 of 45 policy cases and its gate against the Tractus-X EDC 1.0 connectors (11 of 11: catalog by BPN and partner group,
-  negotiation, pull transfer, plain as consumer, persistence). Interop findings and what is not done are in its README.
+  28 Catena-X left operands as CEL expressions. It passes 45 of 45 policy cases and its gate against the Tractus-X EDC 1.0 connectors
+  (14 of 14: policy rules, catalog by BPN and partner group, negotiation, pull transfer, plain as consumer, persistence). Interop findings and what is not done are in its README.
 - **Contributing upstream:** what goes to which Eclipse repository, and in which order, is in
   [CONTRIBUTION-PLAN.md](CONTRIBUTION-PLAN.md).
 - **Demo:** preparation, a 15-minute flow and troubleshooting for the Tractus-X Community Days are in
