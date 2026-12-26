@@ -20,6 +20,9 @@ opened on 25 Dec 2026; each file here matches the text upstream on that day.
 | 7 | issue [#1394](https://github.com/eclipse-edc/IdentityHub/issues/1394) (open) | eclipse-edc/IdentityHub | - | [issue-issuer-holder-did-id.md](issue-issuer-holder-did-id.md) | reproduced 25 Dec 2026 on EDC 1.0.0 |
 | 8 | issue [#576](https://github.com/eclipse-tractusx/bpn-did-resolution-service/issues/576) (open) | eclipse-tractusx/bpn-did-resolution-service | - | [issue-bdrs-bpn-format.md](issue-bdrs-bpn-format.md) | reproduced 25 Dec 2026 on upstream `main` |
 
+Posted 26 Dec 2026: the [comment on tractusx-sdk#247](https://github.com/eclipse-tractusx/tractusx-sdk/issues/247#issuecomment-8094566415) about the scope of item 17, text in
+[comment-sdk-247-neptune.md](comment-sdk-247-neptune.md).
+
 ## Next: drafts
 
 Not posted or sent. The briefing and the decision record are for step 1 of
@@ -27,5 +30,4 @@ Not posted or sent. The briefing and the decision record are for step 1 of
 
 - [briefing-connector-weekly.md](briefing-connector-weekly.md): what runs, what is missing, the data plane in numbers,
   the questions
-- [comment-sdk-247-neptune.md](comment-sdk-247-neptune.md): the comment on tractusx-sdk#247, item 17
 - [decision-record-edc-1.0.md](decision-record-edc-1.0.md): the draft decision record for tractusx-edc

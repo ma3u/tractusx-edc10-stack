@@ -1,4 +1,4 @@
-<!-- DRAFT, 26 Dec 2026, not posted. Comment on eclipse-tractusx/tractusx-sdk#247
+<!-- Posted 26 Dec 2026. Comment on eclipse-tractusx/tractusx-sdk#247
      "Adapt new management API V4 from EDC 0.13.0 `neptune`" -->
 
 I have a working `neptune` dialect for Management API v4 and would like to contribute it. First I'd like to agree on the scope.
