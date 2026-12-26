@@ -1,7 +1,7 @@
 # Wave 1: opened upstream
 
 The texts of my first upstream contributions from [CONTRIBUTION-PLAN.md](../CONTRIBUTION-PLAN.md). The last one was
-opened on 25 Dec 2026; each file here matches the text upstream on that day.
+opened on 26 Dec 2026; each file here matches the text upstream on that day.
 
 - **Commits:** authored and signed off as `Matthias Buchhorn-Roth <matthias.buchhorn@sopra.com>`, with the Sopra Steria
   copyright in the headers (see [Sopra Steria as the contributor](../CONTRIBUTION-PLAN.md#sopra-steria-as-the-contributor)).
@@ -19,6 +19,9 @@ opened on 25 Dec 2026; each file here matches the text upstream on that day.
 | 6 | issue [#1393](https://github.com/eclipse-edc/IdentityHub/issues/1393) (open) | eclipse-edc/IdentityHub | - | [issue-issuer-empty-claims.md](issue-issuer-empty-claims.md) | reproduced 25 Dec 2026 on EDC 1.0.0 |
 | 7 | issue [#1394](https://github.com/eclipse-edc/IdentityHub/issues/1394) (open) | eclipse-edc/IdentityHub | - | [issue-issuer-holder-did-id.md](issue-issuer-holder-did-id.md) | reproduced 25 Dec 2026 on EDC 1.0.0 |
 | 8 | issue [#576](https://github.com/eclipse-tractusx/bpn-did-resolution-service/issues/576) (open) | eclipse-tractusx/bpn-did-resolution-service | - | [issue-bdrs-bpn-format.md](issue-bdrs-bpn-format.md) | reproduced 25 Dec 2026 on upstream `main` |
+| 30 | PR [#749](https://github.com/eclipse-tractusx/industry-core-hub/pull/749) (open) | eclipse-tractusx/industry-core-hub | [`contrib/partner-already-exists-409`](https://github.com/ma3u/industry-core-hub/tree/contrib/partner-already-exists-409) | [pr-ichub-partner-409.md](pr-ichub-partner-409.md) | 500 reproduced on `main` with Postgres; 2 new tests; backend suite 639 passed |
+| 31 | PR [#750](https://github.com/eclipse-tractusx/industry-core-hub/pull/750) (open) | eclipse-tractusx/industry-core-hub | [`contrib/catalog-part-not-found-404`](https://github.com/ma3u/industry-core-hub/tree/contrib/catalog-part-not-found-404) | [pr-ichub-catalog-part-404.md](pr-ichub-catalog-part-404.md) | 500 reproduced on `main` with Postgres; 2 new tests; backend suite 639 passed |
+| 32 | PR [#751](https://github.com/eclipse-tractusx/industry-core-hub/pull/751) (open) | eclipse-tractusx/industry-core-hub | [`contrib/frontend-healthcheck-ipv4`](https://github.com/ma3u/industry-core-hub/tree/contrib/frontend-healthcheck-ipv4) | [pr-ichub-frontend-healthcheck.md](pr-ichub-frontend-healthcheck.md) | both commands run in the base image with the `nginx.conf` of `main` |
 
 Posted 26 Dec 2026: the [comment on tractusx-sdk#247](https://github.com/eclipse-tractusx/tractusx-sdk/issues/247#issuecomment-8094566415) about the scope of item 17, text in
 [comment-sdk-247-neptune.md](comment-sdk-247-neptune.md).

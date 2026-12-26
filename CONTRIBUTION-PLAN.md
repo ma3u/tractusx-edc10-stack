@@ -136,7 +136,7 @@ State, 20 Dec:
 | Push the rewritten branches, revalidate `eclipsefdn/eca` on #560 | done 18 Dec: all checks of #560 green |
 | Wave 2: move the fork to the final EDC 1.0 release, then contribute | EDC 1.0.0 released 18 Dec; fork and stack on 1.0.0 (branches `edc-1.0.0`), checks in [issue #2](https://github.com/ma3u/tractusx-edc10-stack/issues/2). 20 Dec: connectors on PostgreSQL and Vault (three fixes in the fork), TestLab, ICHub and the Bruno collections re-run; CI run #48 green on 21 Dec |
 
-The ECA check on #560 is green, and everything in wave 1 is opened upstream (25 Dec). It now waits for reviews and answers.
+The ECA check on #560 is green, and everything in wave 1 is opened upstream (25 Dec; items 30–32 on 26 Dec). It now waits for reviews and answers.
 
 ## Warranty and liability
 
@@ -194,6 +194,17 @@ against the forks and upstream.
 | 8 | issue | bpn-did-resolution-service [#576](https://github.com/eclipse-tractusx/bpn-did-resolution-service/issues/576) | draft in [contrib/](contrib/README.md) | - | reproduced on `main` (`3a18ab4`) and posted on 25 Dec, AI disclosed |
 | 27 | issue | [tractusx-testlab#144](https://github.com/eclipse-tractusx/tractusx-testlab/issues/144), with the open Connector question inside | - | - | opened 21 Dec |
 
+The red check "Test Report Summary" on #746–#748 is not about the code: the job can't write its comment on a PR from a
+fork (403), and it fails on PRs from other forks too. The tests themselves are green.
+
+**Wave 1, found when splitting item 19: opened 26 Dec**
+
+| # | Kind | Upstream | Branch in my fork and text | Commits as | State, 26 Dec |
+|---|---|---|---|---|---|
+| 30 | PR | [industry-core-hub#749](https://github.com/eclipse-tractusx/industry-core-hub/pull/749) | `contrib/partner-already-exists-409`, [text](contrib/pr-ichub-partner-409.md) | Sopra Steria | 500 reproduced on `main` (`5e59a98b`) with Postgres, 409 with the fix; 639 backend tests pass |
+| 31 | PR | [industry-core-hub#750](https://github.com/eclipse-tractusx/industry-core-hub/pull/750) | `contrib/catalog-part-not-found-404`, [text](contrib/pr-ichub-catalog-part-404.md) | Sopra Steria | 500 reproduced on `main` with Postgres, 404 with the fix; 639 backend tests pass |
+| 32 | PR | [industry-core-hub#751](https://github.com/eclipse-tractusx/industry-core-hub/pull/751) | `contrib/frontend-healthcheck-ipv4`, [text](contrib/pr-ichub-frontend-healthcheck.md) | Sopra Steria | failing check reproduced in the base image with the `nginx.conf` of `main` |
+
 **Needs the community's decision first (waves 2–4)**
 
 | # | Kind | Upstream | Source | Commits as | Before it can go |
@@ -203,7 +214,7 @@ against the forks and upstream.
 | 29 | the Tractus-X data plane on EDC 1.0 | tractusx-edc ([#2841](https://github.com/eclipse-tractusx/tractusx-edc/issues/2841), [#2863](https://github.com/eclipse-tractusx/tractusx-edc/issues/2863)) | none for the Tractus-X data plane | - | who does it, and in which steps |
 | 17 | [comment on tractusx-sdk#247](https://github.com/eclipse-tractusx/tractusx-sdk/issues/247#issuecomment-8094566415) (posted 26 Dec), then PRs | tractusx-sdk | `sopra-steria/feat/edc-1.0-management-api-v4` (7 commits, on `main`), `sopra-steria/feat/edc-1.0-neptune-0.8.x` (8 commits, on `release/0.8.x`); local, not pushed | Sopra Steria (re-authored 20 Dec, headers added; tests 1078 and 888 passed) | the decision on wave 2 |
 | 18 | PR | tractusx-testlab | `sopra-steria/feat/edc-1.0-management-api-v4` (3 commits on `main`, without the CX-0126 commit of item 1); local, not pushed | Sopra Steria (re-authored 20 Dec, headers and the AI note `AGENTS.md` asks for; unit tests 3143 passed) | after 17 |
-| 19 | PR | industry-core-hub | `sopra-steria/feat/edc-1.0-local-stack` (7 commits, rebased on `main` 20 Dec); local, not pushed | Sopra Steria (re-authored 20 Dec, headers added; backend tests 664 passed) | after an SDK release; split first: it also carries the dependency fix of item 5 and touches the files of item 4 |
+| 19 | PR | industry-core-hub | `sopra-steria/feat/edc-1.0-local-stack` (7 commits, rebased on `main` 20 Dec); local, not pushed | Sopra Steria (re-authored 20 Dec, headers added; backend tests 664 passed) | after an SDK release. Split on 26 Dec: items 3–5 and 30–32 go on their own. The 500 when unsharing a twin is already fixed in [#719](https://github.com/eclipse-tractusx/industry-core-hub/pull/719), so that commit is no PR of mine; it also removes the partner's access in the registry, which #719 leaves to [#331](https://github.com/eclipse-tractusx/industry-core-hub/issues/331). What stays here: the SDK release and the MCP tool `get_connector_info` |
 | 20–22 | collections, stack, CX-0127 cases | umbrella, starter kit, TestLab | the ma3u Bruno repos and this stack | private address; these repositories have no licence file yet | agree where they live; then re-author, license and add headers |
 | - | test reference, not contributed | - | ma3u/tractusx-edc `edc-1.0.0`, 50 commits | both addresses | nothing: it stays a fork |
 
@@ -347,6 +358,9 @@ Details: [docs/industry-core-on-edc10.md](docs/industry-core-on-edc10.md).
 | 7 | Finding: the issuer admin API can't read, patch or delete a holder whose id contains `%3A` (400/404); reproduced on EDC 1.0.0 on 25 Dec | upstream Eclipse EDC: eclipse-edc/IdentityHub | onboarding collection | issue | - |
 | 8 | Finding: the BDRS management API stores a malformed BPN (204) | upstream Tractus-X: bpn-did-resolution-service | onboarding collection, folder 03 | issue | - |
 | 27 | Finding: on EDC 1.0.0 with SQL stores a participant can't negotiate with itself. `edc_contract_agreement` is `UNIQUE (agr_agreement_id, agr_participant_context_id)`, so in a negotiation inside one participant context the consumer side can't store the agreement the provider side already stored (duplicate key, 400, the provider terminates); the in-memory store allows it. TestLab's `dataplane-callback` smoke test does exactly that (engine connector to its own DSP endpoint). Since 21 Dec `smoke.sh` skips it as a known finding, so the stack's CI shows the rest; `KNOWN= ./smoke.sh` runs it | tractusx-testlab (a partner connector in the infrastructure); the open question for Eclipse EDC: Connector (memory and SQL store disagree) goes into the issue | `smoke.sh` on the stack, 20 Dec | issue, target to decide | - |
+| 30 | ICHub: registering a BPNL twice answers 500 instead of 409 | industry-core-hub | `contrib/partner-already-exists-409` | PR [#749](https://github.com/eclipse-tractusx/industry-core-hub/pull/749), open | +46 |
+| 31 | ICHub: reading a catalog part that does not exist answers 500 instead of 404 | industry-core-hub | `contrib/catalog-part-not-found-404` | PR [#750](https://github.com/eclipse-tractusx/industry-core-hub/pull/750), open | +66 |
+| 32 | ICHub: the frontend container is reported unhealthy because the health check uses IPv6 | industry-core-hub | `contrib/frontend-healthcheck-ipv4` | PR [#751](https://github.com/eclipse-tractusx/industry-core-hub/pull/751), open | 1 line |
 
 Notes:
 
