@@ -273,7 +273,10 @@ What the migration changes for anyone running a Tractus-X EDC connector:
 - the Tractus-X data plane (public API v2, token refresh) lost its base in EDC 1.0. It has to be there before members
   switch (item 29); what changes for them depends on how it is built;
 - policies become CEL expressions, the BPN groups a partner seed;
-- the database schema changes; the path for an existing 0.x database is still to be shown.
+- the database schema changes, and EDC 1.0.0 has no upgrade in place. A
+  [first script](tools/db-migration/README.md) (26 Dec) copies the data of Tractus-X EDC 0.13.0 into the new schema:
+  assets, policies, contract definitions, agreements and partner groups arrive. Running transfers have to be started
+  again, and agreements made over DSP 0.8 negotiated again. A transfer on a copied agreement is not tested yet.
 
 Tractus-X has **no documented lead time** for announcing breaking changes in products today.
 [sig-release#1781](https://github.com/eclipse-tractusx/sig-release/issues/1781) (breaking-change management) and
