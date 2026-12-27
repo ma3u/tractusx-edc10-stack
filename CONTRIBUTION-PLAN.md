@@ -274,9 +274,11 @@ What the migration changes for anyone running a Tractus-X EDC connector:
   switch (item 29); what changes for them depends on how it is built;
 - policies become CEL expressions, the BPN groups a partner seed;
 - the database schema changes, and EDC 1.0.0 has no upgrade in place. A
-  [first script](tools/db-migration/README.md) (26 Dec) copies the data of Tractus-X EDC 0.13.0 into the new schema:
+  [first script](tools/db-migration/README.md) (26 and 27 Dec) copies the data of Tractus-X EDC 0.13.0 into the new schema:
   assets, policies, contract definitions, agreements and partner groups arrive. Running transfers have to be started
-  again, and agreements made over DSP 0.8 negotiated again. A transfer on a copied agreement is not tested yet.
+  again, and agreements made over DSP 0.8 negotiated again. Tested on 27 Dec with both sides migrated:
+  copied policies decide correctly, and a new transfer on a copied agreement starts. Policies with several values need
+  rewriting, which the script does. A partner still on 0.13.0 is not tested yet.
 
 Tractus-X has **no documented lead time** for announcing breaking changes in products today.
 [sig-release#1781](https://github.com/eclipse-tractusx/sig-release/issues/1781) (breaking-change management) and

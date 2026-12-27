@@ -32,13 +32,36 @@ BEGIN
     IF n > 0 THEN RAISE EXCEPTION '% business partners have no DID in bpn_did: their group policies would stop working', n; END IF;
 END $$;
 
+-- Tractus-X EDC 0.13.0 stores an operand with several values as [{"@value": {"valueType": "STRING", "string": "a", ...}}, ...],
+-- EDC 1.0 as ["a", ...]. It does not match the old form, so such a policy would decide wrongly: unwrap the values.
+CREATE FUNCTION pg_temp.unwrap(j jsonb) RETURNS jsonb LANGUAGE plpgsql IMMUTABLE AS $$
+BEGIN
+    IF jsonb_typeof(j) = 'array' THEN
+        RETURN coalesce((SELECT jsonb_agg(pg_temp.unwrap(e) ORDER BY n) FROM jsonb_array_elements(j) WITH ORDINALITY AS x(e, n)), '[]');
+    ELSIF jsonb_typeof(j) = 'object' THEN
+        IF j #>> '{@value,valueType}' = 'STRING' THEN RETURN j #> '{@value,string}'; END IF;
+        RETURN coalesce((SELECT jsonb_object_agg(k, pg_temp.unwrap(v)) FROM jsonb_each(j) AS x(k, v)), '{}');
+    END IF;
+    RETURN j;
+END $$;
+-- everything else stays as it is, and an unknown form stops the migration
+CREATE FUNCTION pg_temp.policy(j json) RETURNS json LANGUAGE plpgsql IMMUTABLE AS $$
+DECLARE r json := j;
+BEGIN
+    IF j::text LIKE '%"@value"%' THEN
+        r := pg_temp.unwrap(j::jsonb)::json;
+        IF r::text LIKE '%"@value"%' THEN RAISE EXCEPTION 'operand in an unknown form: %', left(r::text, 500); END IF;
+    END IF;
+    RETURN r;
+END $$;
+
 INSERT INTO edc_asset (asset_id, created_at, properties, private_properties, data_address, participant_context_id, dataplane_metadata)
 SELECT asset_id, coalesce(created_at, 0), properties, private_properties, data_address, participant_context_id, dataplane_metadata
 FROM :"old".edc_asset;
 
 INSERT INTO edc_policydefinitions (policy_id, created_at, permissions, prohibitions, duties, profiles, inherits_from, assigner, assignee, target,
                                    policy_type, private_properties, participant_context_id)
-SELECT policy_id, coalesce(created_at, 0), permissions, prohibitions, duties, profiles, inherits_from, assigner, assignee, target,
+SELECT policy_id, coalesce(created_at, 0), pg_temp.policy(permissions), pg_temp.policy(prohibitions), pg_temp.policy(duties), profiles, inherits_from, assigner, assignee, target,
        policy_type, private_properties, participant_context_id
 FROM :"old".edc_policydefinitions;
 
@@ -49,7 +72,7 @@ FROM :"old".edc_contract_definitions;
 -- the retirement moves from a table of Tractus-X EDC into the agreement; both store epoch seconds
 INSERT INTO edc_contract_agreement (agr_id, provider_agent_id, consumer_agent_id, signing_date, start_date, end_date, asset_id, policy,
                                     agr_participant_context_id, agr_agreement_id, claims, retired, retirement_reason, retirement_date)
-SELECT a.agr_id, a.provider_agent_id, a.consumer_agent_id, a.signing_date, a.start_date, a.end_date, a.asset_id, a.policy,
+SELECT a.agr_id, a.provider_agent_id, a.consumer_agent_id, a.signing_date, a.start_date, a.end_date, a.asset_id, pg_temp.policy(a.policy),
        a.agr_participant_context_id, a.agr_agreement_id, a.claims,
        r.contract_agreement_id IS NOT NULL, r.reason, coalesce(r.agreement_retirement_date, 0)
 FROM :"old".edc_contract_agreement a
@@ -59,7 +82,7 @@ INSERT INTO edc_contract_negotiation (id, created_at, updated_at, correlation_id
                                       state_count, state_timestamp, error_detail, agreement_id, contract_offers, callback_addresses, trace_context,
                                       pending, protocol_messages, participant_context_id)
 SELECT id, coalesce(created_at, 0), coalesce(updated_at, created_at, 0), correlation_id, counterparty_id, counterparty_address, protocol, type, state,
-       state_count, state_timestamp, error_detail, agreement_id, contract_offers, callback_addresses, trace_context,
+       state_count, state_timestamp, error_detail, agreement_id, pg_temp.policy(contract_offers), callback_addresses, trace_context,
        pending, protocol_messages, participant_context_id
 FROM :"old".edc_contract_negotiation
 WHERE state IN (1200, 1400);
