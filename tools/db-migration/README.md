@@ -1,7 +1,7 @@
 # Database: from Tractus-X EDC 0.13.0 to Eclipse EDC 1.0.0
 
 A proof of concept for the open point "the path for an existing 0.x database" in the
-[contribution plan](../../CONTRIBUTION-PLAN.md#breaking-changes-for-members). Tested on 26 and 27 Dec 2026 with test data only.
+[contribution plan](../../CONTRIBUTION-PLAN.md#breaking-changes-for-members). Tested from 26 to 28 Dec 2026 with test data only.
 Not for production.
 
 ## Result
@@ -29,16 +29,36 @@ Not for production.
 Tractus-X EDC 0.13.0 stores a list such as two partner groups or two usage purposes as
 `[{"@value": {"valueType": "STRING", "string": "a", ...}}, ...]`, EDC 1.0.0 as `["a", ...]`. EDC 1.0.0 with the Tractus-X
 profile cannot evaluate the old form and refuses: the offer disappears for everybody, and transfers on such an agreement
-are terminated. The script therefore rewrites these lists in policies, agreements and stored offers, and stops if it finds
-a form it does not know. The first version (26 Dec) copied them unchanged; do not use it.
+are terminated. The consumer of such an offer stores the same list as text (`[{@value={chars=a, string=a, ...}}, ...]`),
+because Tractus-X EDC 0.13.0 sends it that way. The script rewrites both forms in policies, agreements and stored offers,
+and stops if it finds a form it does not know. Do not use the versions before 28 Dec: the first one (26 Dec) copied both
+forms unchanged, the second one (27 Dec) the text form.
+
+## Partners that stay on Tractus-X EDC 0.13.0
+
+Members can switch one by one: a migrated connector and a partner on Tractus-X EDC 0.13.0 work together over DSP 2025-1, in
+both directions and on the agreements they already have. The migrated side has to see to four things:
+
+1. **Tell partners the new DSP address.** It changes from `<host>/api/v1/dsp/2025-1` to
+   `<host>/api/dsp/<participant context id>/tractusx`. Requests to the old address fail.
+2. **Set `tx_renewal_support = true` in siglet**, for each transfer type. Without it, siglet refuses the data address of a
+   0.13.0 provider and the transfer is terminated. The switch changes what siglet sends and what it accepts, so all
+   connectors with siglet in a data space need the same value.
+3. **Give siglet a signing key of the participant**, or it cannot refresh the token of a 0.13.0 provider and access ends
+   when the first token expires (five minutes by default). The key is an Ed25519 key in Vault's transit engine, registered
+   in siglet (`POST /key-mappings`) and published in the participant's DID document (IdentityHub, `PUT .../keypairs`).
+4. **Use a wallet that accepts both scope names.** Tractus-X EDC 0.13.0 asks for credentials with
+   `org.eclipse.tractusx.vc.type`, the profile with `org.eclipse.dspace.dcp.vc.type`. The IdentityHub of this stack maps the
+   first one by configuration (`edc.identityhub.scope.tractusx.*`). Other wallets are not tested.
 
 ## Limits
 
 - **Agreements made over DSP 0.8 will not work in 1.0.** They name the parties by BPN, and EDC 1.0.0 compares the DID of
   the partner with the agreement (`ContractValidationServiceImpl`). The script warns; they have to be negotiated again.
   This comes from reading the code, not from a test.
-- **Not tested:** a migrated connector with a partner that still runs Tractus-X EDC 0.13.0 or the Tractus-X EDC 1.0 port. In
-  the test both sides were migrated and ran the upstream image.
+- **Partners that only speak DSP 0.8** cannot talk to a migrated connector: the profile offers DSP 2025-1 only.
+- **Not tested:** partners on Tractus-X EDC 0.12.x or older or on the Tractus-X EDC 1.0 port, push transfers, and the finding of
+  the new address through connector discovery.
 - A retired agreement is retired on the provider's side only, as in 0.13.0. The consumer learns it when the provider
   refuses the transfer.
 - Older versions first upgrade to Tractus-X EDC 0.13.0, whose own migrations bring the schema to the expected state.
@@ -79,3 +99,12 @@ and credentials of this stack (IdentityHub, IssuerService) and siglet as the dat
   refuses a forged one;
 - a transfer on the retired agreement is refused;
 - a new negotiation on a copied offer is finalized, and refused for a partner outside the group.
+
+On 28 Dec only one side was migrated. Provider, consumer and partner started as Tractus-X EDC 0.13.0 with PostgreSQL, the
+0.13.0 data plane and the credentials of this stack, and made their agreements. All checks passed:
+
+- **migrated consumer, provider on 0.13.0** (15 checks): catalog, transfers on the copied agreements with data from the
+  0.13.0 data plane, refusal of the retired agreement, new negotiations, and token refresh after the token had expired;
+- **migrated provider, consumer on 0.13.0** (10 checks): catalog with the right offers only, transfers on copied and new
+  agreements, access tokens that siglet accepts (and forged ones it refuses), and token refresh;
+- **both migrated** (3 checks): catalog, transfer on the copied agreement, refusal of the retired one.

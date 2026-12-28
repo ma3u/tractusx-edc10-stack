@@ -268,17 +268,19 @@ What the migration changes for anyone running a Tractus-X EDC connector:
 - the Tractus-X EDC control plane images give way to the upstream image, or to a thin Tractus-X image built from the
   upstream BOM, with the Tractus-X profile;
 - Management API v3 is gone (v4, or v5 for multi-participant runtimes), and so is the EDR API under `/v3/edrs`;
-- DSP 0.8 is gone ([#2840](https://github.com/eclipse-tractusx/tractusx-edc/issues/2840)): partners on 0.x connectors
-  can no longer talk to a 1.0 connector;
+- DSP 0.8 is gone ([#2840](https://github.com/eclipse-tractusx/tractusx-edc/issues/2840)): partners that
+  only speak DSP 0.8 can no longer talk to a 1.0 connector. Partners on Tractus-X EDC 0.13.0 can, over DSP 2025-1 (tested
+  28 Dec, see [what the migrated side has to set up](tools/db-migration/README.md#partners-that-stay-on-tractus-x-edc-0130)):
+  members can switch one by one, but each one gets a new DSP address its partners need;
 - the Tractus-X data plane (public API v2, token refresh) lost its base in EDC 1.0. It has to be there before members
   switch (item 29); what changes for them depends on how it is built;
 - policies become CEL expressions, the BPN groups a partner seed;
 - the database schema changes, and EDC 1.0.0 has no upgrade in place. A
-  [first script](tools/db-migration/README.md) (26 and 27 Dec) copies the data of Tractus-X EDC 0.13.0 into the new schema:
+  [first script](tools/db-migration/README.md) (26 to 28 Dec) copies the data of Tractus-X EDC 0.13.0 into the new schema:
   assets, policies, contract definitions, agreements and partner groups arrive. Running transfers have to be started
-  again, and agreements made over DSP 0.8 negotiated again. Tested on 27 Dec with both sides migrated:
-  copied policies decide correctly, and a new transfer on a copied agreement starts. Policies with several values need
-  rewriting, which the script does. A partner still on 0.13.0 is not tested yet.
+  again, and agreements made over DSP 0.8 negotiated again. Tested with both sides migrated
+  and with one side still on 0.13.0: copied policies decide correctly, and a new transfer on a copied agreement starts.
+  Policies with several values need rewriting, which the script does.
 
 Tractus-X has **no documented lead time** for announcing breaking changes in products today.
 [sig-release#1781](https://github.com/eclipse-tractusx/sig-release/issues/1781) (breaking-change management) and

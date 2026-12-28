@@ -34,6 +34,21 @@ END $$;
 
 -- Tractus-X EDC 0.13.0 stores an operand with several values as [{"@value": {"valueType": "STRING", "string": "a", ...}}, ...],
 -- EDC 1.0 as ["a", ...]. It does not match the old form, so such a policy would decide wrongly: unwrap the values.
+-- The consumer of such an offer stores the same list as text: "[{@value={chars=a, string=a, valueType=STRING}}, ...]".
+CREATE FUNCTION pg_temp.unwrap_text(s text) RETURNS jsonb LANGUAGE plpgsql IMMUTABLE AS $$
+DECLARE v text[];
+BEGIN
+    SELECT array_agg(m[1] ORDER BY n) INTO v
+    FROM regexp_matches(s, 'string=(.*?)(?:, valueType=STRING)?\}\}', 'g') WITH ORDINALITY AS x(m, n);
+    -- accepted only if the values, written the old way again, give exactly the same text
+    IF s IN ((SELECT '[' || string_agg(format('{@value={chars=%s, string=%s, valueType=STRING}}', e, e), ', ' ORDER BY n) || ']'
+              FROM unnest(v) WITH ORDINALITY AS x(e, n)),
+             (SELECT '[' || string_agg(format('{@value={valueType=STRING, chars=%s, string=%s}}', e, e), ', ' ORDER BY n) || ']'
+              FROM unnest(v) WITH ORDINALITY AS x(e, n))) THEN
+        RETURN to_jsonb(v);
+    END IF;
+    RAISE EXCEPTION 'operand in an unknown form: %', left(s, 500);
+END $$;
 CREATE FUNCTION pg_temp.unwrap(j jsonb) RETURNS jsonb LANGUAGE plpgsql IMMUTABLE AS $$
 BEGIN
     IF jsonb_typeof(j) = 'array' THEN
@@ -41,6 +56,8 @@ BEGIN
     ELSIF jsonb_typeof(j) = 'object' THEN
         IF j #>> '{@value,valueType}' = 'STRING' THEN RETURN j #> '{@value,string}'; END IF;
         RETURN coalesce((SELECT jsonb_object_agg(k, pg_temp.unwrap(v)) FROM jsonb_each(j) AS x(k, v)), '{}');
+    ELSIF jsonb_typeof(j) = 'string' AND j #>> '{}' LIKE '%{@value=%' THEN
+        RETURN pg_temp.unwrap_text(j #>> '{}');
     END IF;
     RETURN j;
 END $$;
@@ -48,7 +65,7 @@ END $$;
 CREATE FUNCTION pg_temp.policy(j json) RETURNS json LANGUAGE plpgsql IMMUTABLE AS $$
 DECLARE r json := j;
 BEGIN
-    IF j::text LIKE '%"@value"%' THEN
+    IF j::text LIKE '%"@value"%' OR j::text LIKE '%{@value=%' THEN
         r := pg_temp.unwrap(j::jsonb)::json;
         IF r::text LIKE '%"@value"%' THEN RAISE EXCEPTION 'operand in an unknown form: %', left(r::text, 500); END IF;
     END IF;

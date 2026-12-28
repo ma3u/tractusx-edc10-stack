@@ -84,6 +84,7 @@ The stack's own `e2e.sh` stays at 18 of 18 with plain running, and no `401` show
 | Tractus-X `token-interceptor` stripped `Bearer ` from DSP calls unless the URL contained `/2025-1` | Fixed in my Tractus-X EDC 1.0 port (`63d0b64a`: DSP 0.8 told by the message), as the EDC team advised. So the profile has its own name since 20 Dec: `tractusx`, path `/api/dsp/<participant>/tractusx`. Upstream Tractus-X EDC drops DSP 0.8 altogether ([#2840](https://github.com/eclipse-tractusx/tractusx-edc/issues/2840)) |
 | Tractus-X sends `https://w3id.org/tractusx/auth/v1.0.0` in DSP messages | Cached document `jsonld/tx-auth-v1.jsonld` |
 | IdentityHub 1.0 scope alias | `org.eclipse.dspace.dcp.vc.type:<Type>:read` only |
+| Partners on Tractus-X EDC 0.13.0 | Work over DSP 2025-1 (28 Dec), if siglet has `tx_renewal_support = true` and a signing key of the participant. `config/siglet-plain.toml` does not set them yet. See [Partners that stay on 0.13.0](../tools/db-migration/README.md#partners-that-stay-on-tractus-x-edc-0130) |
 | BPN | Read from the BpnCredential, so BpnCredential is a DEFAULT scope. plain is in BDRS for the Tractus-X connectors |
 | POLICY DCP scopes (prefix mapping) were not applied to the provider's agreement message | All scopes are DEFAULT, otherwise a Tractus-X consumer asking for the DataExchangeGovernanceCredential is refused. Upstream: by design, POLICY scopes apply only to catalog, contract and transfer requests; DEFAULT scopes are dataspace-wide and must be the same in every participant, so DEFAULT is the right fix |
 
